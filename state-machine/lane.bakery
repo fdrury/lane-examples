@@ -1,2 +1,10 @@
 // The project root of the state machine example: `use local` paths, such
 // as `crossing`, start here.
+
+project state_machine {
+    lane: "0.0.1",
+}
+
+program state_machine {
+    start: state_machine__state_machine_status,
+}

@@ -1,2 +1,10 @@
 // The project root of the Rosetta Code example: `use local` paths, such
 // as `roman` and `sorting`, start here.
+
+project rosetta_code {
+    lane: "0.0.1",
+}
+
+program rosetta_code {
+    start: rosetta_code__rosetta_code_status,
+}

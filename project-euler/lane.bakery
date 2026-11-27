@@ -1,2 +1,10 @@
 // The project root of the Project Euler example: `use local` paths, such
 // as `numbers`, start here.
+
+project project_euler {
+    lane: "0.0.1",
+}
+
+program project_euler {
+    start: project_euler__project_euler_status,
+}

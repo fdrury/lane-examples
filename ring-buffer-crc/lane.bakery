@@ -1,2 +1,10 @@
 // The project root of the ring buffer and CRC example: `use local` paths,
 // such as `ring` and `crc`, start here.
+
+project ring_buffer_crc {
+    lane: "0.0.1",
+}
+
+program ring_buffer_crc {
+    start: ring_buffer_crc__ring_buffer_crc_status,
+}
