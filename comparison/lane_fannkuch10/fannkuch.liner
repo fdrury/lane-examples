@@ -1,0 +1,11 @@
+// fannkuch-redux, from the Computer Language Benchmarks Game: for every
+// permutation of 0 to n - 1, in the benchmark's order, flip the first
+// element's value plus one elements over until 0 comes first, and count
+// the flips.
+
+// The most elements a permutation may have.
+constant ELEMENT_LIMIT__COUNT_I := 12;
+
+// The checksum and the most flips for permutations of `elements__count_i`
+// elements.
+function fannkuch__fannkuch_result(elements__count_i range 1 to ELEMENT_LIMIT__COUNT_I);

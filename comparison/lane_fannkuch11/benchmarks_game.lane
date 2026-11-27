@@ -1,0 +1,26 @@
+use local fannkuch { fannkuch__fannkuch_result };
+
+// The Computer Language Benchmarks Game
+// (https://benchmarksgame-team.pages.debian.net/benchmarksgame/):
+// fannkuch-redux for 7 elements, printed in the benchmark's form and
+// compared with its published output for 7 ("228" and
+// "Pfannkuchen(7) = 16"). The run fails if they differ.
+// Run: lane run benchmarks_game.lane --start benchmarks_game__benchmarks_game_status
+
+// The size, and the published results for it.
+constant ELEMENTS__COUNT_I := 11;
+constant PUBLISHED_CHECKSUM__COUNT_I := 556_355;
+constant PUBLISHED_MAXIMUM_FLIPS__COUNT_I := 51;
+
+procedure benchmarks_game__benchmarks_game_status(void) {
+    constant RESULT__FANNKUCH_RESULT := fannkuch__fannkuch_result(ELEMENTS__COUNT_I);
+    write_output("{RESULT__FANNKUCH_RESULT.checksum__count_i}\n");
+    write_output("Pfannkuchen({ELEMENTS__COUNT_I}) = {RESULT__FANNKUCH_RESULT.maximum_flips__count_i}\n");
+    start context_check if (RESULT__FANNKUCH_RESULT.checksum__count_i == PUBLISHED_CHECKSUM__COUNT_I)
+            and (RESULT__FANNKUCH_RESULT.maximum_flips__count_i == PUBLISHED_MAXIMUM_FLIPS__COUNT_I) {
+        return MATCHED__BENCHMARKS_GAME_STATUS;
+    } else {
+        write_output("differs from the published output\n");
+        return DIFFERED__BENCHMARKS_GAME_STATUS;
+    } end context_check
+}

@@ -1,0 +1,74 @@
+// fannkuch-redux: the body of the function that fannkuch.liner lists,
+// with its comment there. The permutations come in the order of the
+// benchmark's programs: `counts__count_i` is a mixed-radix counter, and
+// each step rotates the first `rotated__count_i + 1` elements of the
+// permutation left by one.
+
+constant EVEN__COUNT_I := 2;
+
+function fannkuch__fannkuch_result(elements__count_i range 1 to ELEMENT_LIMIT__COUNT_I) {
+    variable permutation__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I - 1 := { all 0 };
+    variable counts__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I := { all 0 };
+    variable rotated__count_i range 1 to ELEMENT_LIMIT__COUNT_I := elements__count_i;
+    variable permutations__count_i range 0 to 1_000_000_000 := 0;
+    variable Result__Fannkuch_Result := Fannkuch_Result {
+        checksum__count_i := 0,
+        maximum_flips__count_i := 0,
+    };
+    start context_start if context_start.restarts() < elements__count_i {
+        permutation__count_i[first + context_start.restarts()] := context_start.restarts();
+        restart context_start;
+    } end context_start
+    start context_permutations {
+        variable flipped__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I - 1 := permutation__count_i;
+        variable flips__count_i range 0 to 1000 := 0;
+        // Reset the counter's digits below the one that just moved.
+        start context_reset if rotated__count_i > 1 {
+            counts__count_i[first + (rotated__count_i - 1)] := rotated__count_i;
+            rotated__count_i := rotated__count_i - 1;
+            restart context_reset;
+        } end context_reset
+        // Flip until 0 is first.
+        start context_flips if flipped__count_i[first] != 0 {
+            variable low__count_i range 0 to ELEMENT_LIMIT__COUNT_I := 0;
+            variable high__count_i range -1 to ELEMENT_LIMIT__COUNT_I := flipped__count_i[first];
+            start context_reverse if low__count_i < high__count_i {
+                constant LOW_VALUE__COUNT_I := flipped__count_i[first + low__count_i];
+                flipped__count_i[first + low__count_i] := flipped__count_i[first + high__count_i];
+                flipped__count_i[first + high__count_i] := LOW_VALUE__COUNT_I;
+                low__count_i := low__count_i + 1;
+                high__count_i := high__count_i - 1;
+                restart context_reverse;
+            } end context_reverse
+            flips__count_i := flips__count_i + 1;
+            restart context_flips;
+        } end context_flips
+        Result__Fannkuch_Result.maximum_flips__count_i := maximum(Result__Fannkuch_Result.maximum_flips__count_i, flips__count_i);
+        start context_sign if (permutations__count_i rem EVEN__COUNT_I) == 0 {
+            Result__Fannkuch_Result.checksum__count_i := Result__Fannkuch_Result.checksum__count_i + flips__count_i;
+            leave context_sign;
+        } else {
+            Result__Fannkuch_Result.checksum__count_i := Result__Fannkuch_Result.checksum__count_i - flips__count_i;
+            leave context_sign;
+        } end context_sign
+        // The next permutation: rotate, and carry while a digit runs out.
+        start context_next {
+            return Result__Fannkuch_Result if rotated__count_i == elements__count_i;
+            start context_rotate {
+                constant FIRST__COUNT_I := permutation__count_i[first];
+                start context_shift if context_shift.restarts() < rotated__count_i {
+                    permutation__count_i[first + context_shift.restarts()] := permutation__count_i[first + (context_shift.restarts() + 1)];
+                    restart context_shift;
+                } end context_shift
+                permutation__count_i[first + rotated__count_i] := FIRST__COUNT_I;
+                counts__count_i[first + rotated__count_i] := counts__count_i[first + rotated__count_i] - 1;
+                leave context_rotate;
+            } end context_rotate
+            leave context_next if counts__count_i[first + rotated__count_i] > 0;
+            rotated__count_i := rotated__count_i + 1;
+            restart context_next;
+        } end context_next
+        permutations__count_i := permutations__count_i + 1;
+        restart context_permutations;
+    } end context_permutations
+}

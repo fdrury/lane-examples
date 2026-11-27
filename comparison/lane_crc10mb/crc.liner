@@ -1,0 +1,25 @@
+// Two CRCs, a byte at a time, as a receiver checks a frame while its
+// bytes arrive, and hex digits to show them.
+// CRC-32 (IEEE 802.3, also called CRC-32/ISO-HDLC): polynomial
+// 0x04C11DB7 with the bits reflected, start 0xFFFFFFFF, and every bit
+// flipped at the end. CRC-16/CCITT-FALSE: polynomial 0x1021, most
+// significant bit first, start 0xFFFF, nothing flipped at the end.
+
+// What each CRC starts from.
+constant CRC32_START__BITS32 := 0xffff_ffff;
+constant CRC16_START__BITS16 := 0xffff;
+
+// The CRC-32 so far, going on from `crc__bits32`, after one more byte.
+function crc32_after__bits32(crc__bits32, byte__byte);
+
+// The CRC-32 of a message whose bytes gave `crc__bits32`.
+function crc32_finished__bits32(crc__bits32);
+
+// The CRC-16/CCITT-FALSE so far, going on from `crc__bits16`, after one
+// more byte. Nothing is flipped at the end, so it is also the finished
+// CRC.
+function crc16_after__bits16(crc__bits16, byte__byte);
+
+// The last `digits__count_i` hex digits of a value, in capitals, such
+// as "CBF43926".
+function hex_digits__text(value__bits32, digits__count_i range 1 to 8);

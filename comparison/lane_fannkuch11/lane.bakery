@@ -1,0 +1,10 @@
+// The project root of the Benchmarks Game example: `use local` paths,
+// such as `fannkuch`, start here.
+
+project benchmarks_game {
+    lane: "0.0.1",
+}
+
+program benchmarks_game {
+    start: benchmarks_game__benchmarks_game_status,
+}

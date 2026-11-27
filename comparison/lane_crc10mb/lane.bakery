@@ -1,0 +1,9 @@
+// Scratch benchmark project: CRC-32 over 10 MB (see COMPARISON.md).
+
+project crc_bench {
+    lane: "0.0.1",
+}
+
+program crc_bench {
+    start: crc_bench__crc_bench_status,
+}

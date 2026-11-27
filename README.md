@@ -32,7 +32,7 @@ files; contexts are `start context_` lines.
 statements, decisions and MC/DC from the one script. Hanoi and
 Ackermann keep their pending work on an explicit stack, since Lane has
 no recursion (R5); bounded recursion is decided but not built (LN-065).
-fannkuch-redux for 10 elements takes 4.7 s natively and 77 s on the VM
+fannkuch-redux for 10 elements takes 0.83 s natively and 34 s on the VM
 (LN-708).
 
 ## Findings
