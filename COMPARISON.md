@@ -3,7 +3,11 @@
 Measured on 2026-11-27 with the stage 0 compiler (`cargo build --release`).
 Everything needed to repeat it is in `comparison/`. New findings are
 LN-750 to LN-752 in `language/docs/findings.md`; LN-708 was rewritten
-with these numbers.
+with these numbers. Speed (section 1) and size (section 2) were measured
+again the same day after the native optimisation rules (design notes
+13.1a; LN-830 to LN-834), with "before" and "after" columns: before is
+the compiler without the rules, rebuilt and timed in the same sessions
+as after, and Ada was added (`gnat` was installed by then).
 
 ## Machine
 
@@ -12,11 +16,12 @@ with these numbers.
 | CPU | Intel Core i7-10750H, 6 cores / 12 threads, 2.6 GHz base |
 | Memory | 15.8 GB |
 | OS | Windows 11 Home 10.0.26300; WSL2 Ubuntu 24.04 for C |
-| Load | `nproc` 12; Windows CPU about 14% when sampled; WSL load average 0.00 (other agents were working, lightly) |
-| Compilers | Lane stage 0 (this branch); `gcc` 13.3.0 (WSL); `rustc` 1.100.0 (Windows, MSVC target); **no `gnat`, and no `rustc` in WSL** |
+| Load | `nproc` 12; Windows CPU about 14% when sampled; WSL load average 0.00 (other agents were working, lightly). For the before and after runs: Windows CPU 28% to 65%, WSL load average 0.5 to 1.3 (other agents building and testing), so each figure is the lowest of several rounds of 5 |
+| Compilers | Lane stage 0 (this branch); `gcc` 13.3.0 (WSL); `rustc` 1.100.0 (Windows, MSVC target); GNAT 13.3.0 (WSL, `gnatmake -O2 -gnat2012`, default checks on), for speed only; **no `rustc` in WSL** |
 
-Ada was skipped for everything that needs a compiler (`which gnat` found
-nothing and nothing was installed).
+Ada's line counts (section 3) are Rosetta Code's; Ada's speed figures
+are of `comparison/fannkuch.adb` and `crc.adb`, written for the second
+run in the C versions' algorithm.
 
 ### Which program ran where
 
@@ -27,47 +32,72 @@ Lane builds both targets, so each Lane program was timed twice:
 - **Windows .exe** (the default), run beside the Rust program, which is a
   Windows program because Rust is only installed on Windows.
 
-Lane's two targets differ by under 10% (0.83 s against 0.90 s), so
-reading across (Rust against C) is fair to within that. WSL timings come
-from `date` around the run, Windows timings from `Measure-Command`; both
-include process start, about 20 to 30 ms on Windows.
+Lane's two targets differ by under 25% (0.45 s against 0.56 s after,
+0.90 s against 1.15 s before), so reading across (Rust against C) is
+fair to within that. WSL timings come from `date` around the run,
+Windows timings from `Measure-Command`; both include process start,
+about 20 to 30 ms on Windows.
 
 ## 1. Speed
 
 Single-threaded fannkuch-redux, the same algorithm in all versions (the
 rotation-and-counter order of `benchmarks-game/fannkuch.lane`; the
-sources are `comparison/fannkuch.c` and `fannkuch.rs`). The checksums
-agree everywhere: 73196 and `Pfannkuchen(10) = 38`; 556355 and
-`Pfannkuchen(11) = 51`. Minimum of 5 runs, seconds.
+sources are `comparison/fannkuch.c`, `fannkuch.rs` and `fannkuch.adb`).
+The checksums agree everywhere: 73196 and `Pfannkuchen(10) = 38`; 556355
+and `Pfannkuchen(11) = 51`. Minimum of 5 runs, seconds. Before: the
+templates alone; after: with the fixed rules of design notes 13.1a.
 
-| | N = 10 | N = 11 | against C (N = 11) |
+| Lane native | N = 10 before | N = 10 after | N = 11 before | N = 11 after | after against C (N = 11) |
+|---|---:|---:|---:|---:|---:|
+| Linux ELF (WSL) | 0.902 | 0.448 | 13.387 | 6.016 | 2.1 |
+| Windows .exe | 1.149 | 0.559 | 13.409 | 5.375 | 2.2 against Rust |
+
+| Others | N = 10 | N = 11 | against C (N = 11) |
 |---|---:|---:|---:|
-| C, `gcc -O2` (WSL) | 0.189 | 2.333 | 1.0 |
-| Lane native, Linux ELF (WSL) | 0.828 | 11.036 | 4.7 |
-| Rust, `rustc -O` (Windows) | 0.168 | 2.027 | 0.9 |
-| Lane native, Windows .exe | 0.901 | 11.735 | 5.0 (5.8 against Rust) |
-| Lane VM (`lane run`) | 34.43 (runs 34.4 to 36.3) | not run | 182 at N = 10 |
+| C, `gcc -O2` (WSL) | 0.194 | 2.823 | 1.0 |
+| Ada, GNAT `-O2`, checks on (WSL) | 0.168 | 2.234 | 0.8 |
+| Rust, `rustc -O` (Windows) | 0.193 | 2.400 | 0.9 |
+| Lane VM (`lane run`, first run) | 34.43 (runs 34.4 to 36.3) | not run | 182 at N = 10 |
 
-N = 10 is 3.6 million permutations: Lane native takes about 230 ns for
-each, C about 52 ns. The VM at N = 11 would take about 8 minutes, over
-the 2 minute limit, so it was not run. Rust keeps its bounds checks, as
-Lane does, so the gap is not the checks (LN-708, LN-752).
+N = 10 is 3.6 million permutations: Lane native takes about 125 ns for
+each after (250 ns before), C about 54 ns. The VM at N = 11 would take
+about 8 minutes, over the 2 minute limit, so it was not run. Rust and
+Ada keep their bounds checks, as Lane does, so the gap is not the
+checks (LN-708, LN-752). The C, Ada and Rust figures are of this second
+run; the first run's were 0.189 / 2.333 (C) and 0.168 / 2.027 (Rust).
 
 CRC-32 of 10,000,000 generated bytes (byte `i` is `i rem 251`), a bit at
 a time as `ring-buffer-crc/crc.lane` does it (scratch project
-`comparison/lane_crc10mb`; `crc.c`, `crc.rs`). All print `8196C3B3`.
-Minimum of 5 runs, seconds; the VM was run once.
+`comparison/lane_crc10mb`; `crc.c`, `crc.rs`, `crc.adb`). All print
+`8196C3B3`. Minimum of 5 runs, seconds; the VM was run once.
 
-| | seconds | against C |
+| Lane native | before | after | after against C |
+|---|---:|---:|---:|
+| Linux ELF (WSL) | 0.924 | 0.479 | 5.5 |
+| Windows .exe | 1.083 | 0.600 | 20 against Rust |
+
+| Others | seconds | against C |
 |---|---:|---:|
-| C, `gcc -O2` (WSL) | 0.089 | 1.0 |
-| Lane native, Linux ELF (WSL) | 0.969 | 10.9 |
+| C, `gcc -O2` (WSL) | 0.087 | 1.0 |
+| Ada, GNAT `-O2`, checks on (WSL) | 0.090 | 1.0 |
 | Rust, `rustc -O` (Windows) | 0.030 (mostly process start) | 0.3 |
-| Lane native, Windows .exe | 0.950 | 10.7 (32 against Rust) |
-| Lane VM | 19.1 | 214 |
+| Lane VM (first run) | 19.1 | 220 |
 
-That is about 12 ns for each of 80 million bit steps in Lane (LN-750).
-Rust's figure is at the limit of what the timer can see.
+That is about 6 ns for each of 80 million bit steps in Lane after,
+12 ns before (LN-750). Rust's figure is at the limit of what the timer
+can see.
+
+**Where the time went, and what changed** (LN-830, LN-831). Read from
+the listings: before, every intermediate value and every variable went
+through the stack frame, so CRC's bit step was 49 instructions with 18
+touching memory, and fannkuch's innermost loop 91 with 46. The rules
+keep the hot variables and restart counters in registers, read literal
+and variable operands in place, make a comparison jump on its flags,
+index with one scaled `lea`, and shift by a literal in one instruction:
+23 instructions with none touching memory, and 44 with 8. No check was
+removed. What is left is LN-834: CRC's data-dependent branch (C has
+none), the call per byte with its arguments in memory, and temporaries
+for operands that are not variables or literals.
 
 ## 2. Binary size
 
@@ -76,22 +106,28 @@ executables load `libc`; a static C executable carries it.
 
 | Program | Lane Windows .exe | Lane Linux ELF | C `-O2` | C stripped | C static | C static, stripped | Rust `-O` (Windows) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| fannkuch-redux (same algorithm) | 15,360 | 20,482 | 16,152 | 14,472 | 785,296 | 706,576 | 140,288 |
-| CRC-32 over 10 MB | 8,704 | 16,386 | 15,968 | 14,472 | 785,296 | 706,584 | 131,584 |
+| fannkuch-redux (same algorithm) | 16,384 (before: 17,920) | 24,578 (24,578) | 16,152 | 14,472 | 785,296 | 706,576 | 140,288 |
+| CRC-32 over 10 MB | 9,216 (9,728) | 12,290 (16,386) | 15,968 | 14,472 | 785,296 | 706,584 | 131,584 |
 
 Rust's `.exe` is the same stripped or not (the MSVC linker keeps symbols
 in a separate `.pdb`). Lane's code is smaller than its file: fannkuch
-is 6,190 bytes of code in 15,360 (page alignment), and the Linux ELF is
-about 5 KB larger than the .exe from padding. Every Lane showcase
-program, built both ways (code bytes in brackets):
+is 5,037 bytes of code in 16,384 (page alignment; 6,190 before the
+rules), and the Linux ELF is larger than the .exe from padding. The
+benchmark builds above are of the scratch projects at N = 10. Every
+Lane showcase program, built both ways, before and after the rules
+(code bytes in brackets):
 
-| Program | .exe | ELF |
-|---|---:|---:|
-| ring-buffer-crc | 16,384 (8,228) | 20,482 (8,173) |
-| state-machine | 13,312 (10,506) | 20,482 (10,451) |
-| project-euler | 22,016 (9,181) | 28,673 (9,126) |
-| rosetta-code | 32,768 (16,804) | 40,961 (16,749) |
-| benchmarks-game | 15,360 (6,190) | 20,482 (6,135) |
+| Program | .exe before | .exe after | ELF before | ELF after |
+|---|---:|---:|---:|---:|
+| ring-buffer-crc | 16,896 (8,228) | 16,384 (7,780) | 20,482 (8,173) | 20,482 (7,725) |
+| state-machine | 13,312 (10,506) | 13,312 (10,531) | 20,482 (10,451) | 20,482 (10,476) |
+| project-euler | 22,528 (9,181) | 21,504 (7,985) | 28,673 (9,126) | 24,577 (7,930) |
+| rosetta-code | 33,280 (16,804) | 31,744 (15,213) | 40,961 (16,749) | 36,865 (15,158) |
+| benchmarks-game | 15,360 (6,190) | 13,824 (5,037) | 20,482 (6,135) | 20,482 (4,982) |
+
+The rules make code 7 to 19% smaller where loops use a few variables;
+the state machine, whose functions are mostly `on` over choices, grows
+by 25 bytes (saving and restoring the registers its locals use).
 
 (The C and Rust versions are only of the two programs above, since the
 others were not rewritten in full.)
@@ -165,8 +201,8 @@ the helper from `numbers.lane` that it calls). C and Rust are written
 here (`comparison/euler.c`, `euler.rs`; `fn_loc.py` counts them) and give
 the same answers as `project_euler.expected`. Helpers are counted, the
 1,000-digit constant for problem 8 is not (in any language). **No Ada
-column: with no `gnat` I did not write and could not check Ada
-versions.**
+column: there was no `gnat` when this section was written, and no Ada
+versions were written later.**
 
 | Problem | Lane | C | Rust |
 |---|---:|---:|---:|
@@ -213,8 +249,10 @@ Minimum of 5 runs, seconds, the whole command including process start.
 
 Lane checks and builds in 20 to 35 ms, about 10 times faster than gcc
 and rustc on a program of the same size, which is not surprising for a
-back end that fills in templates and does no optimisation (it is also
-what LN-708 and LN-750 show). `lane build` includes `lane check`.
+back end that fills in templates and applies six fixed rules, with no
+optimisation passes (design notes 13.1a; it is also what LN-708 and
+LN-750 show). These times are from before the rules, which add no
+measurable time. `lane build` includes `lane check`.
 
 ## Method
 
@@ -224,10 +262,14 @@ what LN-708 and LN-750 show). `lane build` includes `lane check`.
    `lane_fannkuch11`; the answers 73,196 / 38 and 556,355 / 51 are the
    Benchmarks Game's). `lane build <file> --start ...` for each target.
 3. C: `gcc -O2 -o x x.c` in WSL's own file system (`~/cmp`, since `/mnt/c`
-   is slow to load from). Rust: `rustc -O`.
+   is slow to load from). Rust: `rustc -O`. Ada: `gnatmake -O2 -gnat2012`
+   in WSL, with GNAT's default checks.
 4. `comparison/minof5.sh` (WSL) and `Measure-Command` loops (Windows)
    run each program 5 times and keep the minimum.
 5. Output of every version was checked against the others before timing.
+   For before and after, the compiler without the rules (the commit
+   before them) and with them built the same scratch projects; each pair
+   was timed in alternation, in two or three rounds, keeping the lowest.
 6. Binary sizes are plain `ls` of the build output; `strip` for the
    stripped column.
 7. Rosetta pages were fetched as raw wikitext with `curl`; Euler C and
@@ -235,12 +277,14 @@ what LN-708 and LN-750 show). `lane build` includes `lane check`.
 
 ## Caveats
 
-- One machine, one run of the whole set; a laptop CPU that may boost or
-  throttle. Other agents may have loaded it at times. The minimum of 5 is
-  an upper bound on speed, not an average.
-- C ran under WSL2 (a virtual machine), Rust and Lane-Windows ran on
-  Windows. Lane's own two targets agree within 10%, but the C against
-  Rust lines are not a clean comparison.
+- One machine; a laptop CPU that may boost or throttle. Other agents
+  loaded it, heavily during the before and after runs, so single figures
+  moved by up to 50% between rounds; the ratios between programs timed in
+  the same round moved much less. The minimum of 5 is an upper bound on
+  speed, not an average.
+- C and Ada ran under WSL2 (a virtual machine), Rust and Lane-Windows
+  ran on Windows. Lane's own two targets agree within 25%, but the C
+  against Rust lines are not a clean comparison.
 - The fannkuch and CRC sources are mine, written to match Lane's
   algorithm. Faster C and Rust ones exist (the Benchmarks Game's use
   threads and tuned permutation generation); they were not used.
@@ -254,17 +298,19 @@ what LN-708 and LN-750 show). `lane build` includes `lane check`.
   terser than the typical submission.
 - Lane's outputs were not checked for the Linux ELF against C beyond
   the checksums above (the stage 0 differential test covers the ELFs).
-- No Ada measurements for speed, size or compile time (no `gnat`).
+- Ada was measured for speed only, not size or compile time.
 
 ## Conclusions
 
-1. **Lane native code is 4.5 to 5.5 times slower than C and Rust on
-   loops over small arrays, and 11 to 30 times slower on a bit-twiddling
-   loop.** The back end keeps values in memory and counts every
-   iteration through context bookkeeping; Rust pays for the same
-   bounds checks and is still 5 times faster. Register allocation and
-   a known-count loop are the fix (LN-708, LN-750).
-2. **The VM is for correctness, not speed:** 40 times slower than
+1. **Lane native code is about 2 times slower than C, Ada and Rust on
+   loops over small arrays, and 5.5 times slower than C on a
+   bit-twiddling loop; before the fixed optimisation rules it was 4.7
+   and 11 times.** The rules (design notes 13.1a) keep hot variables in
+   registers and leave every check in place, and about doubled the speed of
+   both. Rust and Ada pay for the same bounds checks and are still about
+   2 times faster; arguments in registers and a branch-free CRC step are
+   what is left (LN-708, LN-750, LN-834).
+2. **The VM is for correctness, not speed:** 75 times slower than
    native and 180 times slower than C. A computation of one second in C
    is minutes there (LN-752).
 3. **Lane's files are small and quick to produce.** A Lane executable of

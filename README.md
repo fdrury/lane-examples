@@ -54,7 +54,8 @@ before bounded recursion was built, which took 44 and 26 lines against
 problems with no small depth. Ackermann's measure counts m as more than
 any n (`m * 1001 + n`), so its stated depth, 4,003, is far above the
 126 calls it reaches (LN-773, LN-774).
-fannkuch-redux for 10 elements takes 0.83 s natively and 34 s on the VM
+fannkuch-redux for 10 elements takes 0.45 s natively (0.83 s before the
+native optimisation rules of design notes 13.1a) and 34 s on the VM
 (LN-708).
 
 ## Findings
