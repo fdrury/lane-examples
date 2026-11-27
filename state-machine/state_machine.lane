@@ -1,0 +1,258 @@
+use local crossing { switched_on__crossing, next__crossing };
+
+// State machine: a pedestrian crossing controller (crossing.lane) driven
+// by a test script that takes every one of its 24 transitions (each
+// state with each event) at least once. Each line of the trace is one
+// step of the script: an event given some number of times in a row,
+// and the state before and after. The run fails if a transition was
+// never taken.
+// Run: lane run state_machine.lane --start state_machine__state_machine_status
+
+// Names for the trace.
+constant STATE_NAMES__STATE_NAME[Crossing_State] := {
+    CARS_GREEN__CROSSING_STATE := "cars green",
+    CARS_AMBER__CROSSING_STATE := "cars amber",
+    WALK__CROSSING_STATE := "walk",
+    WALK_ENDING__CROSSING_STATE := "walk ends",
+    FAULT__CROSSING_STATE := "fault",
+    ALL_RED__CROSSING_STATE := "all red",
+};
+constant EVENT_NAMES__EVENT_NAME[Crossing_Event] := {
+    TICK__CROSSING_EVENT := "tick",
+    BUTTON__CROSSING_EVENT := "button",
+    LAMP_FAULT__CROSSING_EVENT := "lamp fault",
+    RESET__CROSSING_EVENT := "reset",
+};
+
+// Every state and every event, for the coverage check. Lane has no way
+// to walk through a choice's members (LN-700), so they are listed again
+// here, and nothing checks that the lists are complete.
+constant ALL_STATES__CROSSING_STATE[6] := {
+    CARS_GREEN__CROSSING_STATE,
+    CARS_AMBER__CROSSING_STATE,
+    WALK__CROSSING_STATE,
+    WALK_ENDING__CROSSING_STATE,
+    FAULT__CROSSING_STATE,
+    ALL_RED__CROSSING_STATE,
+};
+constant ALL_EVENTS__CROSSING_EVENT[4] := {
+    TICK__CROSSING_EVENT,
+    BUTTON__CROSSING_EVENT,
+    LAMP_FAULT__CROSSING_EVENT,
+    RESET__CROSSING_EVENT,
+};
+constant TRANSITIONS__COUNT_I := 24;
+
+// The test script: a walker served after the minimum green; each state
+// ignoring what it should; a lamp fault in every state, each reset
+// through all red; and last, a walker arriving after a long green,
+// served at the next tick.
+constant SCRIPT__SCRIPT_STEP[40] := {
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 2,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 8,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 3,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 6,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 4,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 10,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 2,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 2,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 13,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 2,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 19,
+    },
+    Script_Step {
+        event__crossing_event := LAMP_FAULT__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := RESET__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 2,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 12,
+    },
+    Script_Step {
+        event__crossing_event := BUTTON__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+    Script_Step {
+        event__crossing_event := TICK__CROSSING_EVENT,
+        times__count_i := 1,
+    },
+};
+
+procedure state_machine__state_machine_status(void) {
+    variable Now__Crossing := switched_on__crossing();
+    variable covered__transition_set[TRANSITIONS__COUNT_I] := {};
+    start context_steps for Step__Script_Step in SCRIPT__SCRIPT_STEP {
+        constant FROM__STATE_NAME := STATE_NAMES__STATE_NAME[Now__Crossing.state__crossing_state];
+        constant EVENT__EVENT_NAME := EVENT_NAMES__EVENT_NAME[Step__Script_Step.event__crossing_event];
+        constant TIMES__COUNT_I := Step__Script_Step.times__count_i;
+        variable to__state_name;
+        start context_times if context_times.restarts() < Step__Script_Step.times__count_i {
+            covered__transition_set := covered__transition_set.add(Transition {
+                from__crossing_state := Now__Crossing.state__crossing_state,
+                event__crossing_event := Step__Script_Step.event__crossing_event,
+            });
+            Now__Crossing := Now__Crossing.next__crossing(Step__Script_Step.event__crossing_event);
+            restart context_times;
+        } end context_times
+        to__state_name := STATE_NAMES__STATE_NAME[Now__Crossing.state__crossing_state];
+        write_output("{TIMES__COUNT_I} x {EVENT__EVENT_NAME}: {FROM__STATE_NAME} -> {to__state_name}\n");
+        restart context_steps;
+    } end context_steps
+    start context_states for state__crossing_state in ALL_STATES__CROSSING_STATE {
+        start context_events for event__crossing_event in ALL_EVENTS__CROSSING_EVENT {
+            constant SEEN__FLAG := covered__transition_set.contains(Transition {
+                from__crossing_state := state__crossing_state,
+                event__crossing_event := event__crossing_event,
+            });
+            start context_missing if not SEEN__FLAG {
+                constant STATE__STATE_NAME := STATE_NAMES__STATE_NAME[state__crossing_state];
+                constant EVENT__EVENT_NAME := EVENT_NAMES__EVENT_NAME[event__crossing_event];
+                write_output("never taken: {EVENT__EVENT_NAME} in {STATE__STATE_NAME}\n");
+                leave context_missing;
+            } end context_missing
+            restart context_events;
+        } end context_events
+        restart context_states;
+    } end context_states
+    start context_summary {
+        constant COVERED__COUNT_I := covered__transition_set.size();
+        write_output("{COVERED__COUNT_I} of {TRANSITIONS__COUNT_I} transitions taken\n");
+        start context_status if COVERED__COUNT_I == TRANSITIONS__COUNT_I {
+            return COVERED__STATE_MACHINE_STATUS;
+        } else {
+            return NOT_COVERED__STATE_MACHINE_STATUS;
+        } end context_status
+    } end context_summary
+}

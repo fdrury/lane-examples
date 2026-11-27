@@ -1,0 +1,41 @@
+2 x tick: cars green -> cars green
+1 x reset: cars green -> cars green
+1 x button: cars green -> cars green
+8 x tick: cars green -> cars amber
+1 x button: cars amber -> cars amber
+1 x reset: cars amber -> cars amber
+3 x tick: cars amber -> walk
+1 x button: walk -> walk
+1 x reset: walk -> walk
+6 x tick: walk -> walk ends
+1 x button: walk ends -> walk ends
+1 x reset: walk ends -> walk ends
+4 x tick: walk ends -> cars green
+10 x tick: cars green -> cars amber
+1 x lamp fault: cars amber -> fault
+1 x tick: fault -> fault
+1 x button: fault -> fault
+1 x lamp fault: fault -> fault
+1 x reset: fault -> all red
+1 x button: all red -> all red
+1 x reset: all red -> all red
+1 x lamp fault: all red -> fault
+1 x reset: fault -> all red
+2 x tick: all red -> cars green
+1 x lamp fault: cars green -> fault
+1 x reset: fault -> all red
+2 x tick: all red -> cars green
+1 x button: cars green -> cars green
+13 x tick: cars green -> walk
+1 x lamp fault: walk -> fault
+1 x reset: fault -> all red
+2 x tick: all red -> cars green
+1 x button: cars green -> cars green
+19 x tick: cars green -> walk ends
+1 x lamp fault: walk ends -> fault
+1 x reset: fault -> all red
+2 x tick: all red -> cars green
+12 x tick: cars green -> cars green
+1 x button: cars green -> cars green
+1 x tick: cars green -> cars amber
+24 of 24 transitions taken

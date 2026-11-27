@@ -1,0 +1,64 @@
+// Types for the pedestrian crossing controller.
+
+// The controller's clock: one tick a second.
+unit ticks;
+
+// What the lamps show. Cars and walkers never both go: `WALK` and
+// `WALK_ENDING` show red to cars, and the cars' green and amber show
+// "don't walk". `FAULT` flashes amber to cars and shows nothing to
+// walkers, the safe state when a lamp fails; `ALL_RED` holds everyone
+// for a moment after a fault is reset.
+choice Crossing_State {
+    CARS_GREEN__CROSSING_STATE,
+    CARS_AMBER__CROSSING_STATE,
+    WALK__CROSSING_STATE,
+    WALK_ENDING__CROSSING_STATE,
+    FAULT__CROSSING_STATE,
+    ALL_RED__CROSSING_STATE,
+}
+
+// What the controller reacts to: a clock tick, a walker pressing the
+// button, a lamp failing, and an engineer resetting the controller.
+choice Crossing_Event {
+    TICK__CROSSING_EVENT,
+    BUTTON__CROSSING_EVENT,
+    LAMP_FAULT__CROSSING_EVENT,
+    RESET__CROSSING_EVENT,
+}
+
+// The controller: its state, how long it has been in it (counted up to
+// the longest time any state waits for), and whether a walker is
+// waiting to cross.
+record Crossing {
+    state__crossing_state;
+    in_state__ticks_i range 0 to 10;
+    waiting__flag;
+}
+
+// One transition: the state it starts from and the event that drives
+// it. There are 6 times 4, 24.
+record Transition {
+    from__crossing_state;
+    event__crossing_event;
+}
+
+// One step of a test script: an event, given a number of times in a row.
+record Script_Step {
+    event__crossing_event;
+    times__count_i range 1 to 20;
+}
+
+// Names for the trace.
+type state_name is text[11];
+type event_name is text[10];
+
+// How the run ends: every transition was taken, or some never were.
+choice State_Machine_Status {
+    COVERED__STATE_MACHINE_STATUS,
+    NOT_COVERED__STATE_MACHINE_STATUS,
+}
+
+encoding exit_code of State_Machine_Status {
+    COVERED__STATE_MACHINE_STATUS is 0,
+    NOT_COVERED__STATE_MACHINE_STATUS is 1,
+}
