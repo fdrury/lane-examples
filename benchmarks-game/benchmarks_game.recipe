@@ -1,0 +1,21 @@
+// Types for the Benchmarks Game programs.
+
+// What fannkuch-redux reports for one size: the checksum (each
+// permutation's flips, added for the even-numbered permutations and
+// taken away for the odd ones, counting from 0) and the most flips any
+// permutation needs. For up to 12 elements, both stay within these.
+record Fannkuch_Result {
+    checksum__count_i range -10_000_000_000 to 10_000_000_000;
+    maximum_flips__count_i range 0 to 1000;
+}
+
+// How the run ends: the results match the published output, or not.
+choice Benchmarks_Game_Status {
+    MATCHED__BENCHMARKS_GAME_STATUS,
+    DIFFERED__BENCHMARKS_GAME_STATUS,
+}
+
+encoding exit_code of Benchmarks_Game_Status {
+    MATCHED__BENCHMARKS_GAME_STATUS is 0,
+    DIFFERED__BENCHMARKS_GAME_STATUS is 1,
+}
