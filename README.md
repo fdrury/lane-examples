@@ -7,15 +7,31 @@ the program. Every program checks its results against published values
 where there are any, runs the same on the VM and natively, and prints
 exactly what the `.expected` file beside it holds. The stage 0 test
 `showcase_programs_print_their_expected_output` (in
-`language/stage0/src/native/differential.rs`) runs each one on the VM,
-natively, and on Linux when WSL is present, and compares.
+`language/stage0/src/native/differential.rs` of the
+[`lane`](https://github.com/fdrury/lane) repository, when these folders
+sit in `projects/examples/` beside it) runs each one on the VM, natively,
+and on Linux when WSL is present, and compares.
 
-Run one from its folder, for example:
+## Getting the compiler
+
+Lane's compiler is in the [`lane`](https://github.com/fdrury/lane)
+repository. Build it with Rust (no other dependencies):
+
+```
+git clone https://github.com/fdrury/lane.git
+cd lane/language/stage0
+cargo build --release
+```
+
+Put `language/stage0/target/release` on your `PATH`. Then run a program
+from its folder, for example:
 
 ```
 lane run ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
 lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
 ```
+
+## Programs
 
 | Folder | Program | Checked against | Lines | Contexts |
 |--------|---------|-----------------|------:|---------:|
@@ -64,3 +80,9 @@ a context to declare after one (R112 was the chosen fix for LN-013).
 Every program compiled and ran correctly once the checker's complaints
 were fixed; the checker caught one real mistake, a script step of 13
 ticks stored in a field whose range was 1 to 10.
+
+## License
+
+Copyright 2026 Fred Drury
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
