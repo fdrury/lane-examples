@@ -113,8 +113,8 @@ lines that do not start with a comment).
 |---|---:|---:|---:|---:|
 | FizzBuzz | 22 | 4 | 10 | 15 |
 | Sieve of Eratosthenes | 28 | 23 | 19 | 24 |
-| Towers of Hanoi | 44 | 16 | 10 | 14 |
-| Ackermann function | 40 | 15 | 13 | 20 |
+| Towers of Hanoi | 16 | 16 | 10 | 14 |
+| Ackermann function | 23 | 15 | 13 | 20 |
 | 100 doors | 24 | 12 | 17 | 21 |
 | Luhn test | 29 | 26 | 41 | 25 |
 | Roman numerals, encode | 24 | 16 | 35 | 32 |
@@ -123,7 +123,7 @@ lines that do not start with a comment).
 | Bubble sort | 25 | 27 | 24 | 41 |
 | Greatest common divisor | 11 | 7 | 2 | 19 |
 | Least common multiple (with its GCD) | 16 | 16 | 20 | 26 |
-| **Total** | **322** | **242** | **237** | **386** |
+| **Total** | **277** | **242** | **237** | **386** |
 
 The entries are not the same program, so the totals are only a rough
 guide. Where they differ in what they do:
@@ -133,10 +133,13 @@ guide. Where they differ in what they do:
 - **Sieve**: the C and Rust entries are a function only (Rust returns an
   iterator), with no program around them; Lane's and Ada's print the
   primes.
-- **Hanoi**: C, Rust and Ada recurse, with 4 disks written in. Lane has
-  no recursion (R5), so it keeps an explicit stack: 44 lines.
+- **Hanoi**: all four recurse, with 4 disks written in; Lane states the
+  depth and a measure (R5, LN-065). With an explicit stack, before
+  bounded recursion, it took 44 lines.
 - **Ackermann**: Rust prints one value, A(3,4); C, Ada and Lane print a
-  table. Lane also bounds both arguments.
+  table. Lane also bounds both arguments, and states a depth and a
+  measure (`m * 1001 + n`), whose largest start, 4,003, bounds the depth
+  far above the 126 calls it reaches (LN-774).
 - **Luhn, Rust**: the first entry is an ISIN validator that calls an
   external `luhn_test` crate, so its 41 lines overstate the task. C and
   Ada test four numbers.
@@ -268,11 +271,11 @@ what LN-708 and LN-750 show). `lane build` includes `lane check`.
    15 to 33 KB is the size of a dynamic C program and a tenth of a Rust
    one, and a static C one is 50 times larger; `lane build` takes 20 to
    35 ms against 230 to 330 ms for gcc and rustc.
-4. **Lane is 1.3 to 2.2 times longer than C and Rust for the same
+4. **Lane is 1.1 to 2.2 times longer than C and Rust for the same
    task, and much longer than the shortest entries.** The cost is
    the 4-line counted loop, declarations first (R97), `leave` in every
-   branch, no recursion (R5; Hanoi is 44 lines against 10 to 16) and a
-   range on everything. It is shorter than C and Ada where ranges and
+   branch, and a range on everything; bounded recursion brought Hanoi
+   from 44 lines to 16, as long as C's. It is shorter than C and Ada where ranges and
    `on null` replace error handling (binary search). LN-751.
 5. **Rosetta Code line counts say little by themselves.** The first
    entries do different things, from a four-line C fragment to a

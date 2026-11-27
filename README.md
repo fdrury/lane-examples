@@ -38,7 +38,7 @@ lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
 | `ring-buffer-crc` | A message passes through a 4-byte ring buffer; the reader keeps CRC-32 and CRC-16/CCITT-FALSE, bit by bit | `123456789` gives CBF43926 and 29B1; two more messages against values computed elsewhere | 166 | 13 |
 | `state-machine` | A pedestrian crossing controller: 6 states, 4 events, every pair handled with `on`; a script takes all 24 transitions | the run fails if any transition is never taken | 368 | 20 |
 | `project-euler` | Problems 1 to 10, answers only | the known answers, in `project_euler.expected` | 269 | 45 |
-| `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 478 | 60 |
+| `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 435 | 55 |
 | `benchmarks-game` | fannkuch-redux for 7 elements | the published output, 228 and `Pfannkuchen(7) = 16` | 82 | 17 |
 
 Lines are non-blank, non-comment lines of the `.lane` and `.liner`
@@ -46,8 +46,14 @@ files; contexts are `start context_` lines.
 
 `lane taste` on the state machine shows `crossing.lane` at 100%
 statements, decisions and MC/DC from the one script. Hanoi and
-Ackermann keep their pending work on an explicit stack, since Lane has
-no recursion (R5); bounded recursion is decided but not built (LN-065).
+Ackermann recurse, as the other languages' entries do, each with its
+depth stated and a measure each call makes smaller (R5, LN-065); the
+ranges prove both. They kept their pending work on an explicit stack
+before bounded recursion was built, which took 44 and 26 lines against
+16 and 9 now; design notes 6.1b keeps the explicit-stack technique for
+problems with no small depth. Ackermann's measure counts m as more than
+any n (`m * 1001 + n`), so its stated depth, 4,003, is far above the
+126 calls it reaches (LN-773, LN-774).
 fannkuch-redux for 10 elements takes 0.83 s natively and 34 s on the VM
 (LN-708).
 
@@ -72,8 +78,7 @@ New entries in the findings register, LN-700 to LN-709:
 Met again, with existing entries: record literals one field per line
 (LN-054), `compare` not built (LN-008), a user function's result
 copying a whole record (LN-400), a constant clashing with a function in
-another case (LN-402), recursion as explicit stacks (LN-065, LN-456),
-and formats for bit patterns and choices (LN-237, LN-459). A guard
+another case (LN-402), and formats for bit patterns and choices (LN-237, LN-459). A guard
 still can't stand among declarations, so the Roman numeral reader opens
 a context to declare after one (R112 was the chosen fix for LN-013).
 
