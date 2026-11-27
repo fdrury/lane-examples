@@ -1,0 +1,14 @@
+// Roman numerals both ways, in the modern form (subtractive pairs such as
+// IV and CM).
+
+// The largest number written in Roman numerals without a bar.
+constant ROMAN_LIMIT__COUNT_I := 3999;
+
+// The Roman numeral of a number, such as "MCMXC" for 1990.
+function roman_of__roman_numeral(number__count_i range 1 to ROMAN_LIMIT__COUNT_I);
+
+// The number a Roman numeral stands for, or null if it holds a letter
+// that isn't a Roman digit. Each letter counts, minus when a larger one
+// follows it, so the numeral is read as it is meant, not checked to be
+// in the modern form.
+function number_of__count_ni(numeral__roman_numeral) range 0 to 15_000;

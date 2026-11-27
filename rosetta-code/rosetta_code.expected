@@ -1,0 +1,150 @@
+== FizzBuzz
+1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz
+16
+17
+Fizz
+19
+Buzz
+Fizz
+22
+23
+Fizz
+Buzz
+26
+Fizz
+28
+29
+FizzBuzz
+31
+32
+Fizz
+34
+Buzz
+Fizz
+37
+38
+Fizz
+Buzz
+41
+Fizz
+43
+44
+FizzBuzz
+46
+47
+Fizz
+49
+Buzz
+Fizz
+52
+53
+Fizz
+Buzz
+56
+Fizz
+58
+59
+FizzBuzz
+61
+62
+Fizz
+64
+Buzz
+Fizz
+67
+68
+Fizz
+Buzz
+71
+Fizz
+73
+74
+FizzBuzz
+76
+77
+Fizz
+79
+Buzz
+Fizz
+82
+83
+Fizz
+Buzz
+86
+Fizz
+88
+89
+FizzBuzz
+91
+92
+Fizz
+94
+Buzz
+Fizz
+97
+98
+Fizz
+Buzz
+== Sieve of Eratosthenes
+Primes up to 100: 2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+== Towers of Hanoi
+Move disk 1 from A to B
+Move disk 2 from A to C
+Move disk 1 from B to C
+Move disk 3 from A to B
+Move disk 1 from C to A
+Move disk 2 from C to B
+Move disk 1 from A to B
+Move disk 4 from A to C
+Move disk 1 from B to C
+Move disk 2 from B to A
+Move disk 1 from C to A
+Move disk 3 from B to C
+Move disk 1 from A to B
+Move disk 2 from A to C
+Move disk 1 from B to C
+== Ackermann function
+A(0, 0..4): 1 2 3 4 5
+A(1, 0..4): 2 3 4 5 6
+A(2, 0..4): 3 5 7 9 11
+A(3, 0..4): 5 13 29 61 125
+== 100 doors
+Open doors: 1 4 9 16 25 36 49 64 81 100
+== Luhn test
+49927398716 passes the Luhn test
+49927398717 fails the Luhn test
+1234567812345678 fails the Luhn test
+1234567812345670 passes the Luhn test
+== Roman numerals
+1990 is MCMXC
+2008 is MMVIII
+1666 is MDCLXVI
+3999 is MMMCMXCIX
+MCMXC is 1990
+MMVIII is 2008
+MDCLXVI is 1666
+MXQ is not a Roman numeral
+== Bubble sort and binary search
+Unsorted: 31 41 59 26 53 58 97 93 23 84 -62 64
+Sorted: -62 23 26 31 41 53 58 59 64 84 93 97
+23 is at position 1 (from 0)
+-62 is at position 0 (from 0)
+97 is at position 11 (from 0)
+50 is not in the list
+== GCD and LCM
+gcd(40902, 24140) = 34
+lcm(12, 18) = 36

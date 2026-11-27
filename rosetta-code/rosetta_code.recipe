@@ -1,0 +1,28 @@
+// Types for the Rosetta Code tasks.
+
+// A Roman numeral up to 3999, the longest being MMMDCCCLXXXVIII (15
+// letters), and one symbol of the numerals' table, such as "M" or "CM".
+type roman_numeral is text[15];
+type roman_symbol is text[2];
+
+// One piece of work for the Towers of Hanoi, kept on an explicit stack
+// in place of a recursive call (R5): move disks 1 to `disk__count_i`
+// from one peg to another, using the third; or, if `single__flag`, move
+// disk `disk__count_i` alone.
+record Hanoi_Task {
+    disk__count_i range 1 to 10;
+    from__character;
+    to__character;
+    via__character;
+    single__flag;
+}
+
+// The tasks print their results; the program can't fail, so it has one
+// status (R122).
+choice Rosetta_Code_Status {
+    DONE__ROSETTA_CODE_STATUS,
+}
+
+encoding exit_code of Rosetta_Code_Status {
+    DONE__ROSETTA_CODE_STATUS is 0,
+}

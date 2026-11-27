@@ -1,0 +1,55 @@
+// Sorting and searching: the bodies of the functions that sorting.liner
+// lists, with their comments there.
+
+constant HALVES__COUNT_I := 2;
+
+function bubble_sorted__count_i(values__count_i[] range -1_000_000 to 1_000_000)
+        range -1_000_000 to 1_000_000
+requires values__count_i.length == LIST_LENGTH__COUNT_I;
+{
+    variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 to 1_000_000;
+    list__count_i := values__count_i;
+    start context_passes {
+        variable swapped__flag := false;
+        start context_pairs if context_pairs.restarts() < (list__count_i.length - 1) {
+            constant AT__COUNT_I := context_pairs.restarts();
+            constant LEFT__COUNT_I := list__count_i[first + AT__COUNT_I];
+            constant RIGHT__COUNT_I := list__count_i[first + AT__COUNT_I + 1];
+            start context_swap if LEFT__COUNT_I > RIGHT__COUNT_I {
+                list__count_i[first + AT__COUNT_I] := RIGHT__COUNT_I;
+                list__count_i[first + AT__COUNT_I + 1] := LEFT__COUNT_I;
+                swapped__flag := true;
+                leave context_swap;
+            } end context_swap
+            restart context_pairs;
+        } end context_pairs
+        restart context_passes if swapped__flag;
+        leave context_passes;
+    } end context_passes
+    return list__count_i;
+}
+
+function position__count_ni(sorted__count_i[] range -1_000_000 to 1_000_000,
+        wanted__count_i range -1_000_000 to 1_000_000) range 0 to LIST_LENGTH__COUNT_I
+requires sorted__count_i.length == LIST_LENGTH__COUNT_I;
+{
+    // The number is at `low` or after it, and before `high`, if anywhere.
+    variable low__count_i range 0 to LIST_LENGTH__COUNT_I := 0;
+    variable high__count_i range 0 to LIST_LENGTH__COUNT_I := LIST_LENGTH__COUNT_I;
+    start context_halve if low__count_i < high__count_i {
+        constant MIDDLE__COUNT_I := low__count_i + ((high__count_i - low__count_i) / HALVES__COUNT_I).round_toward_zero();
+        constant VALUE__COUNT_I := sorted__count_i[first + MIDDLE__COUNT_I];
+        start context_compare if VALUE__COUNT_I < wanted__count_i {
+            low__count_i := MIDDLE__COUNT_I + 1;
+            leave context_compare;
+        } else if VALUE__COUNT_I > wanted__count_i {
+            high__count_i := MIDDLE__COUNT_I;
+            leave context_compare;
+        } else {
+            // Found: neither smaller nor larger.
+            return MIDDLE__COUNT_I;
+        } end context_compare
+        restart context_halve;
+    } end context_halve
+    return null;
+}

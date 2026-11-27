@@ -1,0 +1,391 @@
+use local roman { roman_of__roman_numeral, number_of__count_ni };
+use local sorting { LIST_LENGTH__COUNT_I, bubble_sorted__count_i, position__count_ni };
+
+// Rosetta Code: ten classic tasks that need only whole numbers and text
+// (https://rosettacode.org): FizzBuzz, the Sieve of Eratosthenes, the
+// Towers of Hanoi, the Ackermann function, the 100 doors, the Luhn test,
+// Roman numerals both ways, bubble sort, binary search, and GCD and
+// LCM. Lane has no recursion (R5), so Hanoi and Ackermann keep their
+// pending work on an explicit stack.
+// Run: lane run rosetta_code.lane --start rosetta_code__rosetta_code_status
+
+// FizzBuzz: 1 to 100, with Fizz for multiples of 3, Buzz for multiples
+// of 5, and FizzBuzz for both.
+constant FIZZ_BUZZ_LIMIT__COUNT_I := 100;
+constant FIZZ__COUNT_I := 3;
+constant BUZZ__COUNT_I := 5;
+
+// The sieve: the primes up to 100.
+constant SIEVE_LIMIT__COUNT_I := 100;
+constant SMALLEST_PRIME__COUNT_I := 2;
+
+// The Towers of Hanoi: 4 disks from peg A to peg C. The stack holds at
+// most 2 tasks for each disk, and one more.
+constant HANOI_DISKS__COUNT_I := 4;
+constant HANOI_STACK__COUNT_I := 32;
+
+// The Ackermann function for m from 0 to 3 and n from 0 to 4. The
+// stack of pending m's and the value stay within these for those.
+constant ACKERMANN_M_LIMIT__COUNT_I := 3;
+constant ACKERMANN_N_LIMIT__COUNT_I := 4;
+constant ACKERMANN_STACK__COUNT_I := 1024;
+constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000;
+
+// The 100 doors, all closed at first; pass k toggles every k-th door.
+constant DOORS__COUNT_I := 100;
+
+// The Luhn test: Rosetta Code's four numbers.
+constant LUHN_A__TEXT := "49927398716";
+constant LUHN_B__TEXT := "49927398717";
+constant LUHN_C__TEXT := "1234567812345678";
+constant LUHN_D__TEXT := "1234567812345670";
+constant DECIMAL_BASE__COUNT_I := 10;
+constant DOUBLED__COUNT_I := 2;
+constant DIGIT_FOLD__COUNT_I := 9;
+
+// Roman numerals: numbers to write, and numerals to read (the last
+// holds a letter that isn't a Roman digit).
+constant ROMAN_A__COUNT_I := 1990;
+constant ROMAN_B__COUNT_I := 2008;
+constant ROMAN_C__COUNT_I := 1666;
+constant ROMAN_D__COUNT_I := 3999;
+constant NUMERAL_A__ROMAN_NUMERAL := "MCMXC";
+constant NUMERAL_B__ROMAN_NUMERAL := "MMVIII";
+constant NUMERAL_C__ROMAN_NUMERAL := "MDCLXVI";
+constant NUMERAL_D__ROMAN_NUMERAL := "MXQ";
+
+// A list to sort, and numbers to look for in it once sorted.
+constant UNSORTED__COUNT_I[LIST_LENGTH__COUNT_I] := {
+    31,
+    41,
+    59,
+    26,
+    53,
+    58,
+    97,
+    93,
+    23,
+    84,
+    -62,
+    64,
+};
+constant SOUGHT__COUNT_I[4] := {
+    23,
+    -62,
+    97,
+    50,
+};
+
+// GCD and LCM.
+constant GCD_A__COUNT_I := 40_902;
+constant GCD_B__COUNT_I := 24_140;
+constant LCM_A__COUNT_I := 12;
+constant LCM_B__COUNT_I := 18;
+
+procedure fizz_buzz(void) {
+    start context_numbers if context_numbers.restarts() < FIZZ_BUZZ_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+        constant FIZZ__FLAG := (NUMBER__COUNT_I rem FIZZ__COUNT_I) == 0;
+        constant BUZZ__FLAG := (NUMBER__COUNT_I rem BUZZ__COUNT_I) == 0;
+        start context_say if FIZZ__FLAG and BUZZ__FLAG {
+            write_output("FizzBuzz\n");
+            leave context_say;
+        } else if FIZZ__FLAG {
+            write_output("Fizz\n");
+            leave context_say;
+        } else if BUZZ__FLAG {
+            write_output("Buzz\n");
+            leave context_say;
+        } else {
+            write_output("{NUMBER__COUNT_I}\n");
+            leave context_say;
+        } end context_say
+        restart context_numbers;
+    } end context_numbers
+    return;
+}
+
+procedure sieve(void) {
+    // `composite__flag[first + n]` is about the number n.
+    variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all false };
+    variable prime__count_i range 2 to SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
+    start context_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
+        start context_mark if not composite__flag[first + prime__count_i] {
+            variable multiple__count_i range 0 to 2 * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
+            start context_multiples if multiple__count_i <= SIEVE_LIMIT__COUNT_I {
+                composite__flag[first + multiple__count_i] := true;
+                multiple__count_i := multiple__count_i + prime__count_i;
+                restart context_multiples;
+            } end context_multiples
+            leave context_mark;
+        } end context_mark
+        prime__count_i := prime__count_i + 1;
+        restart context_primes;
+    } end context_primes
+    write_output("Primes up to {SIEVE_LIMIT__COUNT_I}:");
+    start context_show for is_composite__flag in composite__flag {
+        constant NUMBER__COUNT_I := context_show.restarts();
+        start context_prime if (NUMBER__COUNT_I >= SMALLEST_PRIME__COUNT_I) and (not is_composite__flag) {
+            write_output(" {NUMBER__COUNT_I}");
+            leave context_prime;
+        } end context_prime
+        restart context_show;
+    } end context_show
+    write_output("\n");
+    return;
+}
+
+procedure hanoi(void) {
+    variable tasks__hanoi_task_queue[HANOI_STACK__COUNT_I] := {};
+    tasks__hanoi_task_queue := tasks__hanoi_task_queue.add(Hanoi_Task {
+        disk__count_i := HANOI_DISKS__COUNT_I,
+        from__character := "A",
+        to__character := "C",
+        via__character := "B",
+        single__flag := false,
+    });
+    start context_work {
+        constant TASK__HANOI_TASK_N := tasks__hanoi_task_queue.last();
+        leave context_work if TASK__HANOI_TASK_N is null;
+        tasks__hanoi_task_queue := tasks__hanoi_task_queue.without_last();
+        start context_move if TASK__HANOI_TASK_N.single__flag or (TASK__HANOI_TASK_N.disk__count_i == 1) {
+            write_output("Move disk {TASK__HANOI_TASK_N.disk__count_i} from {TASK__HANOI_TASK_N.from__character} to {TASK__HANOI_TASK_N.to__character}\n");
+            leave context_move;
+        } else {
+            // Last in, first out: the moves below run from the bottom up.
+            tasks__hanoi_task_queue := tasks__hanoi_task_queue.add(Hanoi_Task {
+                disk__count_i := TASK__HANOI_TASK_N.disk__count_i - 1,
+                from__character := TASK__HANOI_TASK_N.via__character,
+                to__character := TASK__HANOI_TASK_N.to__character,
+                via__character := TASK__HANOI_TASK_N.from__character,
+                single__flag := false,
+            });
+            tasks__hanoi_task_queue := tasks__hanoi_task_queue.add(Hanoi_Task {
+                disk__count_i := TASK__HANOI_TASK_N.disk__count_i,
+                from__character := TASK__HANOI_TASK_N.from__character,
+                to__character := TASK__HANOI_TASK_N.to__character,
+                via__character := TASK__HANOI_TASK_N.via__character,
+                single__flag := true,
+            });
+            tasks__hanoi_task_queue := tasks__hanoi_task_queue.add(Hanoi_Task {
+                disk__count_i := TASK__HANOI_TASK_N.disk__count_i - 1,
+                from__character := TASK__HANOI_TASK_N.from__character,
+                to__character := TASK__HANOI_TASK_N.via__character,
+                via__character := TASK__HANOI_TASK_N.to__character,
+                single__flag := false,
+            });
+            leave context_move;
+        } end context_move
+        restart context_work;
+    } end context_work
+    return;
+}
+
+// A(m, n), with the m's still to apply on a stack: A(0, n) is n + 1,
+// A(m, 0) is A(m - 1, 1), and A(m, n) is A(m - 1, A(m, n - 1)).
+function ackermann__count_i(m__count_i range 0 to ACKERMANN_M_LIMIT__COUNT_I,
+        n__count_i range 0 to ACKERMANN_N_LIMIT__COUNT_I) range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I {
+    variable pending__count_i_queue[ACKERMANN_STACK__COUNT_I] range 0 to ACKERMANN_M_LIMIT__COUNT_I := {};
+    variable value__count_i range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I := n__count_i;
+    pending__count_i_queue := pending__count_i_queue.add(m__count_i);
+    start context_steps {
+        constant M__COUNT_NI := pending__count_i_queue.last();
+        leave context_steps if M__COUNT_NI is null;
+        pending__count_i_queue := pending__count_i_queue.without_last();
+        start context_rule if M__COUNT_NI == 0 {
+            value__count_i := value__count_i + 1;
+            leave context_rule;
+        } else if value__count_i == 0 {
+            pending__count_i_queue := pending__count_i_queue.add(M__COUNT_NI - 1);
+            value__count_i := 1;
+            leave context_rule;
+        } else {
+            pending__count_i_queue := pending__count_i_queue.add(M__COUNT_NI - 1);
+            pending__count_i_queue := pending__count_i_queue.add(M__COUNT_NI);
+            value__count_i := value__count_i - 1;
+            leave context_rule;
+        } end context_rule
+        restart context_steps;
+    } end context_steps
+    return value__count_i;
+}
+
+procedure ackermann_table(void) {
+    start context_m if context_m.restarts() < (ACKERMANN_M_LIMIT__COUNT_I + 1) {
+        constant M__COUNT_I := context_m.restarts();
+        write_output("A({M__COUNT_I}, 0..{ACKERMANN_N_LIMIT__COUNT_I}):");
+        start context_n if context_n.restarts() < (ACKERMANN_N_LIMIT__COUNT_I + 1) {
+            constant VALUE__COUNT_I := ackermann__count_i(M__COUNT_I, context_n.restarts());
+            write_output(" {VALUE__COUNT_I}");
+            restart context_n;
+        } end context_n
+        write_output("\n");
+        restart context_m;
+    } end context_m
+    return;
+}
+
+procedure doors(void) {
+    // `open__flag[first + k]` is about door k + 1.
+    variable open__flag[DOORS__COUNT_I] := { all false };
+    start context_passes if context_passes.restarts() < DOORS__COUNT_I {
+        constant STEP__COUNT_I := context_passes.restarts() + 1;
+        variable door__count_i range 1 to 2 * DOORS__COUNT_I := STEP__COUNT_I;
+        start context_toggle if door__count_i <= DOORS__COUNT_I {
+            open__flag[first + (door__count_i - 1)] := not open__flag[first + (door__count_i - 1)];
+            door__count_i := door__count_i + STEP__COUNT_I;
+            restart context_toggle;
+        } end context_toggle
+        restart context_passes;
+    } end context_passes
+    write_output("Open doors:");
+    start context_show for door_open__flag in open__flag {
+        constant DOOR__COUNT_I := context_show.restarts() + 1;
+        start context_open if door_open__flag {
+            write_output(" {DOOR__COUNT_I}");
+            leave context_open;
+        } end context_open
+        restart context_show;
+    } end context_show
+    write_output("\n");
+    return;
+}
+
+// The Luhn test of a number's digits: from the right, every second
+// digit is doubled (a two-digit result counts as its digits' sum), and
+// the total must end in 0.
+function luhn_valid__flag(number__text[]) {
+    variable total__count_i range 0 to 10_000 := 0;
+    start context_digits if context_digits.restarts() < number__text.size() {
+        constant DIGIT__CHARACTER := number__text[number__text.size() - (context_digits.restarts() + 1)];
+        constant DIGIT__COUNT_I := character_code(DIGIT__CHARACTER) - character_code("0");
+        start context_add if (context_digits.restarts() rem DOUBLED__COUNT_I) == 0 {
+            total__count_i := total__count_i + DIGIT__COUNT_I;
+            leave context_add;
+        } else if (DOUBLED__COUNT_I * DIGIT__COUNT_I) > DIGIT_FOLD__COUNT_I {
+            total__count_i := total__count_i + ((DOUBLED__COUNT_I * DIGIT__COUNT_I) - DIGIT_FOLD__COUNT_I);
+            leave context_add;
+        } else {
+            total__count_i := total__count_i + (DOUBLED__COUNT_I * DIGIT__COUNT_I);
+            leave context_add;
+        } end context_add
+        restart context_digits;
+    } end context_digits
+    return (total__count_i rem DECIMAL_BASE__COUNT_I) == 0;
+}
+
+procedure show_luhn(number__text[]) {
+    start context_valid if luhn_valid__flag(number__text) {
+        write_output("{number__text} passes the Luhn test\n");
+        leave context_valid;
+    } else {
+        write_output("{number__text} fails the Luhn test\n");
+        leave context_valid;
+    } end context_valid
+    return;
+}
+
+procedure show_roman(number__count_i range 1 to 3999) {
+    constant NUMERAL__ROMAN_NUMERAL := roman_of__roman_numeral(number__count_i);
+    write_output("{number__count_i} is {NUMERAL__ROMAN_NUMERAL}\n");
+    return;
+}
+
+procedure show_number(numeral__roman_numeral) {
+    constant NUMBER__COUNT_NI := number_of__count_ni(numeral__roman_numeral);
+    start context_number on NUMBER__COUNT_NI {
+        null {
+            write_output("{numeral__roman_numeral} is not a Roman numeral\n");
+            leave context_number;
+        }
+        not null {
+            write_output("{numeral__roman_numeral} is {NUMBER__COUNT_NI}\n");
+            leave context_number;
+        }
+    } end context_number
+    return;
+}
+
+procedure sort_and_search(void) {
+    constant SORTED__COUNT_I := bubble_sorted__count_i(UNSORTED__COUNT_I);
+    write_output("Unsorted:");
+    start context_unsorted for value__count_i in UNSORTED__COUNT_I {
+        write_output(" {value__count_i}");
+        restart context_unsorted;
+    } end context_unsorted
+    write_output("\nSorted:");
+    start context_sorted for value__count_i in SORTED__COUNT_I {
+        write_output(" {value__count_i}");
+        restart context_sorted;
+    } end context_sorted
+    write_output("\n");
+    start context_searches for wanted__count_i in SOUGHT__COUNT_I {
+        constant AT__COUNT_NI := position__count_ni(SORTED__COUNT_I, wanted__count_i);
+        start context_found on AT__COUNT_NI {
+            null {
+                write_output("{wanted__count_i} is not in the list\n");
+                leave context_found;
+            }
+            not null {
+                write_output("{wanted__count_i} is at position {AT__COUNT_NI} (from 0)\n");
+                leave context_found;
+            }
+        } end context_found
+        restart context_searches;
+    } end context_searches
+    return;
+}
+
+function gcd__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_000_000) range 0 to 1_000_000 {
+    variable larger__count_i range 0 to 1_000_000 := a__count_i;
+    variable smaller__count_i range 0 to 1_000_000 := b__count_i;
+    start context_euclid if smaller__count_i > 0 {
+        constant REMAINDER__COUNT_I := larger__count_i rem smaller__count_i;
+        larger__count_i := smaller__count_i;
+        smaller__count_i := REMAINDER__COUNT_I;
+        restart context_euclid;
+    } end context_euclid
+    return larger__count_i;
+}
+
+// The least common multiple of two numbers, at least one not 0.
+function lcm__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_000_000) range 0 to 1_000_000_000_000
+requires (a__count_i > 0) or (b__count_i > 0);
+{
+    return (a__count_i / gcd__count_i(a__count_i, b__count_i)).round_toward_zero() * b__count_i;
+}
+
+procedure rosetta_code__rosetta_code_status(void) {
+    constant DIVISOR__COUNT_I := gcd__count_i(GCD_A__COUNT_I, GCD_B__COUNT_I);
+    constant MULTIPLE__COUNT_I := lcm__count_i(LCM_A__COUNT_I, LCM_B__COUNT_I);
+    write_output("== FizzBuzz\n");
+    fizz_buzz();
+    write_output("== Sieve of Eratosthenes\n");
+    sieve();
+    write_output("== Towers of Hanoi\n");
+    hanoi();
+    write_output("== Ackermann function\n");
+    ackermann_table();
+    write_output("== 100 doors\n");
+    doors();
+    write_output("== Luhn test\n");
+    show_luhn(LUHN_A__TEXT);
+    show_luhn(LUHN_B__TEXT);
+    show_luhn(LUHN_C__TEXT);
+    show_luhn(LUHN_D__TEXT);
+    write_output("== Roman numerals\n");
+    show_roman(ROMAN_A__COUNT_I);
+    show_roman(ROMAN_B__COUNT_I);
+    show_roman(ROMAN_C__COUNT_I);
+    show_roman(ROMAN_D__COUNT_I);
+    show_number(NUMERAL_A__ROMAN_NUMERAL);
+    show_number(NUMERAL_B__ROMAN_NUMERAL);
+    show_number(NUMERAL_C__ROMAN_NUMERAL);
+    show_number(NUMERAL_D__ROMAN_NUMERAL);
+    write_output("== Bubble sort and binary search\n");
+    sort_and_search();
+    write_output("== GCD and LCM\n");
+    write_output("gcd({GCD_A__COUNT_I}, {GCD_B__COUNT_I}) = {DIVISOR__COUNT_I}\n");
+    write_output("lcm({LCM_A__COUNT_I}, {LCM_B__COUNT_I}) = {MULTIPLE__COUNT_I}\n");
+    return DONE__ROSETTA_CODE_STATUS;
+}
