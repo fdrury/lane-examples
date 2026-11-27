@@ -59,6 +59,6 @@ choice State_Machine_Status {
 }
 
 encoding exit_code of State_Machine_Status {
-    COVERED__STATE_MACHINE_STATUS is 0,
-    NOT_COVERED__STATE_MACHINE_STATUS is 1,
+    COVERED__STATE_MACHINE_STATUS := 0,
+    NOT_COVERED__STATE_MACHINE_STATUS := 1,
 }

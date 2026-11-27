@@ -15,5 +15,5 @@ choice Project_Euler_Status {
 }
 
 encoding exit_code of Project_Euler_Status {
-    ANSWERED__PROJECT_EULER_STATUS is 0,
+    ANSWERED__PROJECT_EULER_STATUS := 0,
 }

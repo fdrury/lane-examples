@@ -16,6 +16,6 @@ choice Benchmarks_Game_Status {
 }
 
 encoding exit_code of Benchmarks_Game_Status {
-    MATCHED__BENCHMARKS_GAME_STATUS is 0,
-    DIFFERED__BENCHMARKS_GAME_STATUS is 1,
+    MATCHED__BENCHMARKS_GAME_STATUS := 0,
+    DIFFERED__BENCHMARKS_GAME_STATUS := 1,
 }
