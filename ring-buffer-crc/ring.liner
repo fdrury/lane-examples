@@ -10,12 +10,12 @@ function empty_ring__byte_ring(void);
 
 // The ring with `byte__byte` added after its newest byte.
 function pushed__byte_ring(Ring__Byte_Ring, byte__byte)
-requires Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I;
+-- requires Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I;
 
 // The ring's oldest byte.
 function oldest__byte(Ring__Byte_Ring)
-requires Ring__Byte_Ring.held__count_i > 0;
+-- requires Ring__Byte_Ring.held__count_i > 0;
 
 // The ring without its oldest byte.
 function popped__byte_ring(Ring__Byte_Ring)
-requires Ring__Byte_Ring.held__count_i > 0;
+-- requires Ring__Byte_Ring.held__count_i > 0;

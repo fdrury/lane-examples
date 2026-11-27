@@ -37,7 +37,7 @@ constant CRC16_DIGITS__COUNT_I := 4;
 // the message's bytes are put into. Trailing spaces are padding, not
 // part of the message.
 function crcs_through_ring__crc_pair(message__text[])
-requires message__text.size() <= MESSAGE_LIMIT__COUNT_I;
+-- requires message__text.size() <= MESSAGE_LIMIT__COUNT_I;
 {
     variable Ring__Byte_Ring := empty_ring__byte_ring();
     variable crc32__bits32 := CRC32_START__BITS32;

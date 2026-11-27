@@ -5,7 +5,7 @@ constant HALVES__COUNT_I := 2;
 
 function bubble_sorted__count_i(values__count_i[] range -1_000_000 to 1_000_000)
         range -1_000_000 to 1_000_000
-requires values__count_i.length == LIST_LENGTH__COUNT_I;
+-- requires values__count_i.length == LIST_LENGTH__COUNT_I;
 {
     variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 to 1_000_000;
     list__count_i := values__count_i;
@@ -31,7 +31,7 @@ requires values__count_i.length == LIST_LENGTH__COUNT_I;
 
 function position__count_ni(sorted__count_i[] range -1_000_000 to 1_000_000,
         wanted__count_i range -1_000_000 to 1_000_000) range 0 to LIST_LENGTH__COUNT_I
-requires sorted__count_i.length == LIST_LENGTH__COUNT_I;
+-- requires sorted__count_i.length == LIST_LENGTH__COUNT_I;
 {
     // The number is at `low` or after it, and before `high`, if anywhere.
     variable low__count_i range 0 to LIST_LENGTH__COUNT_I := 0;

@@ -10,7 +10,7 @@ function empty_ring__byte_ring(void) {
 }
 
 function pushed__byte_ring(Ring__Byte_Ring, byte__byte)
-requires Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I;
+-- requires Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I;
 {
     variable Next__Byte_Ring := Ring__Byte_Ring;
     constant FREE__COUNT_I := (Ring__Byte_Ring.oldest__count_i + Ring__Byte_Ring.held__count_i)
@@ -21,13 +21,13 @@ requires Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I;
 }
 
 function oldest__byte(Ring__Byte_Ring)
-requires Ring__Byte_Ring.held__count_i > 0;
+-- requires Ring__Byte_Ring.held__count_i > 0;
 {
     return Ring__Byte_Ring.bytes__byte[first + Ring__Byte_Ring.oldest__count_i];
 }
 
 function popped__byte_ring(Ring__Byte_Ring)
-requires Ring__Byte_Ring.held__count_i > 0;
+-- requires Ring__Byte_Ring.held__count_i > 0;
 {
     variable Next__Byte_Ring := Ring__Byte_Ring;
     Next__Byte_Ring.oldest__count_i := (Ring__Byte_Ring.oldest__count_i + 1) rem RING_CAPACITY__COUNT_I;

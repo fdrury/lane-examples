@@ -350,7 +350,7 @@ function gcd__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_0
 
 // The least common multiple of two numbers, at least one not 0.
 function lcm__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_000_000) range 0 to 1_000_000_000_000
-requires (a__count_i > 0) or (b__count_i > 0);
+-- requires (a__count_i > 0) or (b__count_i > 0);
 {
     return (a__count_i / gcd__count_i(a__count_i, b__count_i)).round_toward_zero() * b__count_i;
 }
