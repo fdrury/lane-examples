@@ -1,0 +1,31 @@
+// Types for the ring buffer and CRC example.
+
+// A ring buffer of bytes, as a driver keeps one between a receive
+// interrupt and the code that reads it: `held__count_i` bytes, the oldest
+// at `oldest__count_i`, the others after it, wrapping round from the
+// last slot to the first. A recipe can't name a constant (LN-370), so
+// the capacity, 4, is written here and again as `RING_CAPACITY__COUNT_I`
+// in ring.liner.
+record Byte_Ring {
+    bytes__byte[4];
+    oldest__count_i range 0 to 3;
+    held__count_i range 0 to 4;
+}
+
+// Both CRCs of one message.
+record Crc_Pair {
+    crc32__bits32;
+    crc16__bits16;
+}
+
+// How the check ends: every CRC matched its published check value, or
+// at least one didn't.
+choice Ring_Buffer_Crc_Status {
+    PASSED__RING_BUFFER_CRC_STATUS,
+    FAILED__RING_BUFFER_CRC_STATUS,
+}
+
+encoding exit_code of Ring_Buffer_Crc_Status {
+    PASSED__RING_BUFFER_CRC_STATUS is 0,
+    FAILED__RING_BUFFER_CRC_STATUS is 1,
+}

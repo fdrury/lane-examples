@@ -1,0 +1,6 @@
+CRC-32 "123456789": CBF43926 (expected CBF43926) passed
+CRC-16/CCITT-FALSE "123456789": 29B1 (expected 29B1) passed
+CRC-32 "The quick brown fox jumps over the lazy dog": 414FA339 (expected 414FA339) passed
+CRC-16/CCITT-FALSE "The quick brown fox jumps over the lazy dog": 8FDD (expected 8FDD) passed
+CRC-32 "": 00000000 (expected 00000000) passed
+CRC-16/CCITT-FALSE "": FFFF (expected FFFF) passed

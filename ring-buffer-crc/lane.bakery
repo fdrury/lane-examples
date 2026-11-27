@@ -1,0 +1,2 @@
+// The project root of the ring buffer and CRC example: `use local` paths,
+// such as `ring` and `crc`, start here.

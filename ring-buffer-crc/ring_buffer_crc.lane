@@ -1,0 +1,105 @@
+use local ring { RING_CAPACITY__COUNT_I, empty_ring__byte_ring, pushed__byte_ring, oldest__byte, popped__byte_ring };
+use local crc { CRC32_START__BITS32, CRC16_START__BITS16, crc32_after__bits32, crc32_finished__bits32, crc16_after__bits16, hex_digits__text };
+
+// Ring buffer and CRC: a message passes through a ring buffer of 4
+// bytes, as bytes pass from a receive interrupt to the code that reads
+// them, and the reader keeps CRC-32 and CRC-16/CCITT-FALSE of every byte
+// it takes. The writer puts bytes in while there is room; the reader
+// takes one when the ring is full or the message is all sent, so the
+// ring wraps round many times. Each CRC is compared with its published
+// check value ("123456789" gives CBF43926 and 29B1) and with values
+// computed elsewhere for two more messages.
+// Run: lane run ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
+
+// The published check message, and its CRCs.
+constant CHECK_MESSAGE__TEXT := "123456789";
+constant CHECK_CRC32__BITS32 := 0xcbf4_3926;
+constant CHECK_CRC16__BITS16 := 0x29b1;
+
+// A longer message, which fills the ring many times, and its CRCs.
+constant FOX_MESSAGE__TEXT := "The quick brown fox jumps over the lazy dog";
+constant FOX_CRC32__BITS32 := 0x414f_a339;
+constant FOX_CRC16__BITS16 := 0x8fdd;
+
+// The empty message: each CRC is its start, finished.
+constant EMPTY_MESSAGE__TEXT := "";
+constant EMPTY_CRC32__BITS32 := 0x0000_0000;
+constant EMPTY_CRC16__BITS16 := 0xffff;
+
+// The longest message the check takes.
+constant MESSAGE_LIMIT__COUNT_I := 64;
+
+// Hex digits shown for each CRC.
+constant CRC32_DIGITS__COUNT_I := 8;
+constant CRC16_DIGITS__COUNT_I := 4;
+
+// Both CRCs of a message, taken byte by byte from a ring buffer that
+// the message's bytes are put into. Trailing spaces are padding, not
+// part of the message.
+function crcs_through_ring__crc_pair(message__text[])
+requires message__text.size() <= MESSAGE_LIMIT__COUNT_I;
+{
+    variable Ring__Byte_Ring := empty_ring__byte_ring();
+    variable crc32__bits32 := CRC32_START__BITS32;
+    variable crc16__bits16 := CRC16_START__BITS16;
+    variable sent__count_i range 0 to MESSAGE_LIMIT__COUNT_I := 0;
+    start context_flow {
+        start context_step if (sent__count_i < message__text.size()) and (Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I) {
+            constant BYTE__BYTE := to_byte(character_code(message__text[first + sent__count_i]));
+            Ring__Byte_Ring := Ring__Byte_Ring.pushed__byte_ring(BYTE__BYTE);
+            sent__count_i := sent__count_i + 1;
+            leave context_step;
+        } else if Ring__Byte_Ring.held__count_i > 0 {
+            constant BYTE__BYTE := Ring__Byte_Ring.oldest__byte();
+            Ring__Byte_Ring := Ring__Byte_Ring.popped__byte_ring();
+            crc32__bits32 := crc32_after__bits32(crc32__bits32, BYTE__BYTE);
+            crc16__bits16 := crc16_after__bits16(crc16__bits16, BYTE__BYTE);
+            leave context_step;
+        } else {
+            // Every byte is sent and taken.
+            leave context_flow;
+        } end context_step
+        restart context_flow;
+    } end context_flow
+    return Crc_Pair {
+        crc32__bits32 := crc32_finished__bits32(crc32__bits32),
+        crc16__bits16 := crc16__bits16,
+    };
+}
+
+// Prints one CRC beside its expected value, and gives whether they
+// match.
+procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bits32, digits__count_i range 1 to 8) {
+    constant GOT__TEXT := hex_digits__text(crc__bits32, digits__count_i);
+    constant WANTED__TEXT := hex_digits__text(expected__bits32, digits__count_i);
+    start context_match if crc__bits32 == expected__bits32 {
+        write_output("{name__text} \"{message__text}\": {GOT__TEXT} (expected {WANTED__TEXT}) passed\n");
+        return true;
+    } else {
+        write_output("{name__text} \"{message__text}\": {GOT__TEXT} (expected {WANTED__TEXT}) FAILED\n");
+        return false;
+    } end context_match
+}
+
+// Both CRCs of a message through the ring, each checked; gives whether
+// both match.
+procedure message_checked__flag(message__text[], crc32_expected__bits32, crc16_expected__bits16) {
+    constant CRCS__CRC_PAIR := crcs_through_ring__crc_pair(message__text);
+    variable crc32_passed__flag := checked__flag("CRC-32", message__text, CRCS__CRC_PAIR.crc32__bits32,
+            crc32_expected__bits32, CRC32_DIGITS__COUNT_I);
+    variable crc16_passed__flag := checked__flag("CRC-16/CCITT-FALSE", message__text,
+            to_bits32(to_count(CRCS__CRC_PAIR.crc16__bits16)),
+            to_bits32(to_count(crc16_expected__bits16)), CRC16_DIGITS__COUNT_I);
+    return crc32_passed__flag and crc16_passed__flag;
+}
+
+procedure ring_buffer_crc__ring_buffer_crc_status(void) {
+    variable check_passed__flag := message_checked__flag(CHECK_MESSAGE__TEXT, CHECK_CRC32__BITS32, CHECK_CRC16__BITS16);
+    variable fox_passed__flag := message_checked__flag(FOX_MESSAGE__TEXT, FOX_CRC32__BITS32, FOX_CRC16__BITS16);
+    variable empty_passed__flag := message_checked__flag(EMPTY_MESSAGE__TEXT, EMPTY_CRC32__BITS32, EMPTY_CRC16__BITS16);
+    start context_status if check_passed__flag and fox_passed__flag and empty_passed__flag {
+        return PASSED__RING_BUFFER_CRC_STATUS;
+    } else {
+        return FAILED__RING_BUFFER_CRC_STATUS;
+    } end context_status
+}
