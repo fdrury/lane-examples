@@ -1,0 +1,66 @@
+# Showcase programs in Lane
+
+The first pack of the showcase queue (findings register, LN-472). Each
+folder is a project of its own, with its own `lane.bakery`, a recipe for
+its types, one or two packages (a `.liner` spec and a `.lane` body), and
+the program. Every program checks its results against published values
+where there are any, runs the same on the VM and natively, and prints
+exactly what the `.expected` file beside it holds. The stage 0 test
+`showcase_programs_print_their_expected_output` (in
+`language/stage0/src/native/differential.rs`) runs each one on the VM,
+natively, and on Linux when WSL is present, and compares.
+
+Run one from its folder, for example:
+
+```
+lane run ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
+lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
+```
+
+| Folder | Program | Checked against | Lines | Contexts |
+|--------|---------|-----------------|------:|---------:|
+| `ring-buffer-crc` | A message passes through a 4-byte ring buffer; the reader keeps CRC-32 and CRC-16/CCITT-FALSE, bit by bit | `123456789` gives CBF43926 and 29B1; two more messages against values computed elsewhere | 166 | 13 |
+| `state-machine` | A pedestrian crossing controller: 6 states, 4 events, every pair handled with `on`; a script takes all 24 transitions | the run fails if any transition is never taken | 368 | 20 |
+| `project-euler` | Problems 1 to 10, answers only | the known answers, in `project_euler.expected` | 269 | 45 |
+| `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 478 | 60 |
+| `benchmarks-game` | fannkuch-redux for 7 elements | the published output, 228 and `Pfannkuchen(7) = 16` | 82 | 17 |
+
+Lines are non-blank, non-comment lines of the `.lane` and `.liner`
+files; contexts are `start context_` lines.
+
+`lane taste` on the state machine shows `crossing.lane` at 100%
+statements, decisions and MC/DC from the one script. Hanoi and
+Ackermann keep their pending work on an explicit stack, since Lane has
+no recursion (R5); bounded recursion is decided but not built (LN-065).
+fannkuch-redux for 10 elements takes 4.7 s natively and 77 s on the VM
+(LN-708).
+
+## Findings
+
+New entries in the findings register, LN-700 to LN-709:
+
+- LN-700: a choice's members can't be walked through or counted, so the
+  crossing's coverage check lists them by hand.
+- LN-701: conversions between bit widths, characters and bytes go
+  through a number (`to_bits32(to_count(crc__bits16))`).
+- LN-702: a count-down loop's counter must hold one past its last value.
+- LN-703: a division known to be exact still names a rounding.
+- LN-704: a range can't be bounded by a parameter's length.
+- LN-705: a table of short texts needs a named text type per width.
+- LN-706: R108 makes constants that only restate a number
+  (`THREE__COUNT_I := 3`).
+- LN-707: a program that can't fail still declares a status choice.
+- LN-708: native fannkuch-redux is 16 times faster than the VM, but slow.
+- LN-709: reacting to a pair of choices needs nested `on`s.
+
+Met again, with existing entries: record literals one field per line
+(LN-054), `compare` not built (LN-008), a user function's result
+copying a whole record (LN-400), a constant clashing with a function in
+another case (LN-402), recursion as explicit stacks (LN-065, LN-456),
+and formats for bit patterns and choices (LN-237, LN-459). A guard
+still can't stand among declarations, so the Roman numeral reader opens
+a context to declare after one (R112 was the chosen fix for LN-013).
+
+Every program compiled and ran correctly once the checker's complaints
+were fixed; the checker caught one real mistake, a script step of 13
+ticks stored in a field whose range was 1 to 10.

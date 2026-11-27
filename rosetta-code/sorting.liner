@@ -1,10 +1,7 @@
 // Sorting and searching a list of whole numbers.
 
-// How many numbers a list holds.
+// How many numbers a list holds; each is within a million either way.
 constant LIST_LENGTH__COUNT_I := 12;
-
-// The largest size of a number in a list, either way.
-constant VALUE_LIMIT__COUNT_I := 1_000_000;
 
 // The list in ascending order, by bubble sort: passes over the list swap
 // each pair out of order, until a pass swaps none.
