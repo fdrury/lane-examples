@@ -1,0 +1,272 @@
+use local numbers { prime__flag, greatest_common_divisor__count_i, reversed__count_i };
+
+// Project Euler, problems 1 to 10 (https://projecteuler.net/archives),
+// each computed from its problem's numbers; the program prints only the
+// answers. Problem 8's 1000-digit number is the problem's own data.
+// Run: lane run project_euler.lane --start project_euler__project_euler_status
+
+// Problem 1: numbers below 1000 that 3 or 5 divides.
+constant PROBLEM_1_LIMIT__COUNT_I := 1000;
+constant THREE__COUNT_I := 3;
+constant FIVE__COUNT_I := 5;
+
+// Problem 2: even Fibonacci numbers up to four million.
+constant PROBLEM_2_LIMIT__COUNT_I := 4_000_000;
+constant EVEN__COUNT_I := 2;
+
+// Problem 3: the largest prime factor of this number.
+constant PROBLEM_3_NUMBER__COUNT_I := 600_851_475_143;
+constant SMALLEST_PRIME__COUNT_I := 2;
+
+// Problem 4: palindromes that are products of two 3-digit numbers.
+constant SMALLEST_FACTOR__COUNT_I := 100;
+constant LARGEST_FACTOR__COUNT_I := 999;
+
+// Problem 5: the smallest number that each of 1 to 20 divides.
+constant PROBLEM_5_LIMIT__COUNT_I := 20;
+
+// Problem 6: the numbers 1 to 100.
+constant PROBLEM_6_LIMIT__COUNT_I := 100;
+
+// Problem 7: which prime to find.
+constant PROBLEM_7_PRIME__COUNT_I := 10_001;
+
+// Problem 8: how many adjacent digits to multiply, and the number.
+constant ADJACENT_DIGITS__COUNT_I := 13;
+constant THOUSAND_DIGITS__TEXT :=
+        "73167176531330624919225119674426574742355349194934"
+        "96983520312774506326239578318016984801869478851843"
+        "85861560789112949495459501737958331952853208805511"
+        "12540698747158523863050715693290963295227443043557"
+        "66896648950445244523161731856403098711121722383113"
+        "62229893423380308135336276614282806444486645238749"
+        "30358907296290491560440772390713810515859307960866"
+        "70172427121883998797908792274921901699720888093776"
+        "65727333001053367881220235421809751254540594752243"
+        "52584907711670556013604839586446706324415722155397"
+        "53697817977846174064955149290862569321978468622482"
+        "83972241375657056057490261407972968652414535100474"
+        "82166370484403199890008895243450658541227588666881"
+        "16427171479924442928230863465674813919123162824586"
+        "17866458359124566529476545682848912883142607690042"
+        "24219022671055626321111109370544217506941658960408"
+        "07198403850962455444362981230987879927244284909188"
+        "84580156166097919133875499200524063689912560717606"
+        "05886116467109405077541002256983155200055935729725"
+        "71636269561882670428252483600823257530420752963450";
+
+// Problem 9: the perimeter of the right triangle.
+constant PERIMETER__COUNT_I := 1000;
+
+// Problem 10: primes below two million.
+constant PROBLEM_10_LIMIT__COUNT_I := 2_000_000;
+
+function problem_1__count_i(void) range 0 to 1_000_000 {
+    variable sum__count_i range 0 to 1_000_000 := 0;
+    start context_numbers if context_numbers.restarts() < PROBLEM_1_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := context_numbers.restarts();
+        start context_add if ((NUMBER__COUNT_I rem THREE__COUNT_I) == 0) or ((NUMBER__COUNT_I rem FIVE__COUNT_I) == 0) {
+            sum__count_i := sum__count_i + NUMBER__COUNT_I;
+            leave context_add;
+        } end context_add
+        restart context_numbers;
+    } end context_numbers
+    return sum__count_i;
+}
+
+function problem_2__count_i(void) range 0 to 100_000_000 {
+    variable sum__count_i range 0 to 100_000_000 := 0;
+    variable smaller__count_i range 1 to PROBLEM_2_LIMIT__COUNT_I := 1;
+    variable larger__count_i range 1 to (2 * PROBLEM_2_LIMIT__COUNT_I) := EVEN__COUNT_I;
+    start context_terms if larger__count_i <= PROBLEM_2_LIMIT__COUNT_I {
+        constant NEXT__COUNT_I := smaller__count_i + larger__count_i;
+        start context_add if (larger__count_i rem EVEN__COUNT_I) == 0 {
+            sum__count_i := sum__count_i + larger__count_i;
+            leave context_add;
+        } end context_add
+        smaller__count_i := larger__count_i;
+        larger__count_i := NEXT__COUNT_I;
+        restart context_terms;
+    } end context_terms
+    return sum__count_i;
+}
+
+// Each factor found is divided out, smallest first, so what is left at
+// the end is the largest.
+function problem_3__count_i(void) range 1 to PROBLEM_3_NUMBER__COUNT_I {
+    variable rest__count_i range 1 to PROBLEM_3_NUMBER__COUNT_I := PROBLEM_3_NUMBER__COUNT_I;
+    variable factor__count_i range 2 to 1_000_000 := SMALLEST_PRIME__COUNT_I;
+    start context_factors if (factor__count_i * factor__count_i) <= rest__count_i {
+        start context_divide if (rest__count_i rem factor__count_i) == 0 {
+            rest__count_i := (rest__count_i / factor__count_i).round_toward_zero();
+            leave context_divide;
+        } else {
+            factor__count_i := factor__count_i + 1;
+            leave context_divide;
+        } end context_divide
+        restart context_factors;
+    } end context_factors
+    return rest__count_i;
+}
+
+// Larger factors first; a row stops once its products can't beat the
+// best so far.
+function problem_4__count_i(void) range 0 to 1_000_000 {
+    variable best__count_i range 0 to 1_000_000 := 0;
+    variable a__count_i range 99 to LARGEST_FACTOR__COUNT_I := LARGEST_FACTOR__COUNT_I;
+    start context_a if a__count_i >= SMALLEST_FACTOR__COUNT_I {
+        variable b__count_i range 99 to LARGEST_FACTOR__COUNT_I := LARGEST_FACTOR__COUNT_I;
+        start context_b if b__count_i >= a__count_i {
+            constant PRODUCT__COUNT_I := a__count_i * b__count_i;
+            leave context_b if PRODUCT__COUNT_I <= best__count_i;
+            start context_palindrome if reversed__count_i(PRODUCT__COUNT_I) == PRODUCT__COUNT_I {
+                best__count_i := PRODUCT__COUNT_I;
+                leave context_palindrome;
+            } end context_palindrome
+            b__count_i := b__count_i - 1;
+            restart context_b;
+        } end context_b
+        a__count_i := a__count_i - 1;
+        restart context_a;
+    } end context_a
+    return best__count_i;
+}
+
+// The least common multiple of 1 to 20, one number at a time.
+function problem_5__count_i(void) range 1 to 1_000_000_000_000 {
+    variable multiple__count_i range 1 to 1_000_000_000_000 := 1;
+    start context_numbers if context_numbers.restarts() < PROBLEM_5_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+        constant SHARED__COUNT_I := greatest_common_divisor__count_i(multiple__count_i, NUMBER__COUNT_I);
+        multiple__count_i := (multiple__count_i / SHARED__COUNT_I).round_toward_zero() * NUMBER__COUNT_I;
+        restart context_numbers;
+    } end context_numbers
+    return multiple__count_i;
+}
+
+function problem_6__count_i(void) range 0 to 100_000_000 {
+    variable sum__count_i range 0 to 10_000 := 0;
+    variable sum_of_squares__count_i range 0 to 1_000_000 := 0;
+    start context_numbers if context_numbers.restarts() < PROBLEM_6_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+        sum__count_i := sum__count_i + NUMBER__COUNT_I;
+        sum_of_squares__count_i := sum_of_squares__count_i + (NUMBER__COUNT_I * NUMBER__COUNT_I);
+        restart context_numbers;
+    } end context_numbers
+    return (sum__count_i * sum__count_i) - sum_of_squares__count_i;
+}
+
+function problem_7__count_i(void) range 2 to 1_000_000 {
+    variable found__count_i range 0 to PROBLEM_7_PRIME__COUNT_I := 0;
+    variable number__count_i range 1 to 1_000_000 := 1;
+    start context_numbers if found__count_i < PROBLEM_7_PRIME__COUNT_I {
+        number__count_i := number__count_i + 1;
+        start context_count if prime__flag(number__count_i) {
+            found__count_i := found__count_i + 1;
+            leave context_count;
+        } end context_count
+        restart context_numbers;
+    } end context_numbers
+    return number__count_i;
+}
+
+function problem_8__count_i(void) range 0 to 2_541_865_828_329 {
+    variable best__count_i range 0 to 2_541_865_828_329 := 0;
+    constant WINDOWS__COUNT_I := (THOUSAND_DIGITS__TEXT.length - ADJACENT_DIGITS__COUNT_I) + 1;
+    start context_windows if context_windows.restarts() < WINDOWS__COUNT_I {
+        variable product__count_i range 0 to 2_541_865_828_329 := 1;
+        start context_digits for digit__character in THOUSAND_DIGITS__TEXT[first + context_windows.restarts() for ADJACENT_DIGITS__COUNT_I] {
+            product__count_i := product__count_i * (character_code(digit__character) - character_code("0"));
+            restart context_digits;
+        } end context_digits
+        best__count_i := maximum(best__count_i, product__count_i);
+        restart context_windows;
+    } end context_windows
+    return best__count_i;
+}
+
+// The shortest side `a` is less than a third of the perimeter, and `b`
+// less than half of what `a` leaves.
+function problem_9__right_triangle_n(void) {
+    start context_a if context_a.restarts() < ((PERIMETER__COUNT_I / THREE__COUNT_I).round_toward_zero()) {
+        constant A__COUNT_I := context_a.restarts() + 1;
+        start context_b if (A__COUNT_I + context_b.restarts() + 1) < (((PERIMETER__COUNT_I - A__COUNT_I) / EVEN__COUNT_I).round_toward_zero()) {
+            constant B__COUNT_I := A__COUNT_I + context_b.restarts() + 1;
+            constant C__COUNT_I := PERIMETER__COUNT_I - (A__COUNT_I + B__COUNT_I);
+            start context_right if ((A__COUNT_I * A__COUNT_I) + (B__COUNT_I * B__COUNT_I)) == (C__COUNT_I * C__COUNT_I) {
+                return Right_Triangle {
+                    a__count_i := A__COUNT_I,
+                    b__count_i := B__COUNT_I,
+                    c__count_i := C__COUNT_I,
+                };
+            } end context_right
+            restart context_b;
+        } end context_b
+        restart context_a;
+    } end context_a
+    return null;
+}
+
+// The sieve of Eratosthenes, then the sum of what it leaves.
+function problem_10__count_i(void) range 0 to 1_000_000_000_000_000 {
+    variable composite__flag[PROBLEM_10_LIMIT__COUNT_I] := { all false };
+    variable sum__count_i range 0 to 1_000_000_000_000_000 := 0;
+    variable prime__count_i range 2 to PROBLEM_10_LIMIT__COUNT_I := SMALLEST_PRIME__COUNT_I;
+    start context_primes if (prime__count_i * prime__count_i) < PROBLEM_10_LIMIT__COUNT_I {
+        start context_mark if not composite__flag[first + prime__count_i] {
+            variable multiple__count_i range 0 to (2 * PROBLEM_10_LIMIT__COUNT_I) := prime__count_i * prime__count_i;
+            start context_multiples if multiple__count_i < PROBLEM_10_LIMIT__COUNT_I {
+                composite__flag[first + multiple__count_i] := true;
+                multiple__count_i := multiple__count_i + prime__count_i;
+                restart context_multiples;
+            } end context_multiples
+            leave context_mark;
+        } end context_mark
+        prime__count_i := prime__count_i + 1;
+        restart context_primes;
+    } end context_primes
+    start context_sum if context_sum.restarts() < PROBLEM_10_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := context_sum.restarts();
+        start context_add if (NUMBER__COUNT_I >= SMALLEST_PRIME__COUNT_I) and (not composite__flag[first + NUMBER__COUNT_I]) {
+            sum__count_i := sum__count_i + NUMBER__COUNT_I;
+            leave context_add;
+        } end context_add
+        restart context_sum;
+    } end context_sum
+    return sum__count_i;
+}
+
+procedure project_euler__project_euler_status(void) {
+    constant ANSWER_1__COUNT_I := problem_1__count_i();
+    constant ANSWER_2__COUNT_I := problem_2__count_i();
+    constant ANSWER_3__COUNT_I := problem_3__count_i();
+    constant ANSWER_4__COUNT_I := problem_4__count_i();
+    constant ANSWER_5__COUNT_I := problem_5__count_i();
+    constant ANSWER_6__COUNT_I := problem_6__count_i();
+    constant ANSWER_7__COUNT_I := problem_7__count_i();
+    constant ANSWER_8__COUNT_I := problem_8__count_i();
+    constant TRIANGLE__RIGHT_TRIANGLE_N := problem_9__right_triangle_n();
+    constant ANSWER_10__COUNT_I := problem_10__count_i();
+    write_output("Problem 1: {ANSWER_1__COUNT_I}\n");
+    write_output("Problem 2: {ANSWER_2__COUNT_I}\n");
+    write_output("Problem 3: {ANSWER_3__COUNT_I}\n");
+    write_output("Problem 4: {ANSWER_4__COUNT_I}\n");
+    write_output("Problem 5: {ANSWER_5__COUNT_I}\n");
+    write_output("Problem 6: {ANSWER_6__COUNT_I}\n");
+    write_output("Problem 7: {ANSWER_7__COUNT_I}\n");
+    write_output("Problem 8: {ANSWER_8__COUNT_I}\n");
+    start context_triangle on TRIANGLE__RIGHT_TRIANGLE_N {
+        null {
+            write_output("Problem 9: none\n");
+            leave context_triangle;
+        }
+        not null {
+            constant PRODUCT__COUNT_I := TRIANGLE__RIGHT_TRIANGLE_N.a__count_i
+                    * TRIANGLE__RIGHT_TRIANGLE_N.b__count_i * TRIANGLE__RIGHT_TRIANGLE_N.c__count_i;
+            write_output("Problem 9: {PRODUCT__COUNT_I}\n");
+            leave context_triangle;
+        }
+    } end context_triangle
+    write_output("Problem 10: {ANSWER_10__COUNT_I}\n");
+    return ANSWERED__PROJECT_EULER_STATUS;
+}
