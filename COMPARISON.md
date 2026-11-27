@@ -122,10 +122,10 @@ Lane showcase program, built both ways, before and after the rules
 | ring-buffer-crc | 16,896 (8,228) | 16,384 (7,780) | 20,482 (8,173) | 20,482 (7,725) |
 | state-machine | 13,312 (10,506) | 13,312 (10,531) | 20,482 (10,451) | 20,482 (10,476) |
 | project-euler | 22,528 (9,181) | 21,504 (7,985) | 28,673 (9,126) | 24,577 (7,930) |
-| rosetta-code | 33,280 (16,804) | 31,744 (15,213) | 40,961 (16,749) | 36,865 (15,158) |
+| rosetta-code | 30,208 (15,556) | 28,672 (14,000) | 32,769 (15,501) | 32,769 (13,945) |
 | benchmarks-game | 15,360 (6,190) | 13,824 (5,037) | 20,482 (6,135) | 20,482 (4,982) |
 
-The rules make code 7 to 19% smaller where loops use a few variables;
+The rules make code 5 to 19% smaller where loops use a few variables;
 the state machine, whose functions are mostly `on` over choices, grows
 by 25 bytes (saving and restoring the registers its locals use).
 
@@ -314,7 +314,7 @@ measurable time. `lane build` includes `lane check`.
    native and 180 times slower than C. A computation of one second in C
    is minutes there (LN-752).
 3. **Lane's files are small and quick to produce.** A Lane executable of
-   15 to 33 KB is the size of a dynamic C program and a tenth of a Rust
+   13 to 33 KB is the size of a dynamic C program and a tenth of a Rust
    one, and a static C one is 50 times larger; `lane build` takes 20 to
    35 ms against 230 to 330 ms for gcc and rustc.
 4. **Lane is 1.1 to 2.2 times longer than C and Rust for the same
