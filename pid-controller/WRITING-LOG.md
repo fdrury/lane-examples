@@ -84,3 +84,11 @@ Each item names its section and its findings entry.
 The brief said the expected-output list is in `language/stage0/tests/`. It is not:
 `showcase_programs_print_their_expected_output` is in
 `language/stage0/src/native/differential.rs`. The program was added there.
+
+## Since: named formats
+
+Once holes could name a bakery format (LN-484, LN-660), `write_centis`
+was removed: each value of the table is shown with the `column` format
+(`places: 2`, `rounding: nearest_even`, `width: 10`) in `lane.bakery`,
+rounded exactly from the float's own digits (LN-892). The values are
+those of the run above, now in aligned columns.

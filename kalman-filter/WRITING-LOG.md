@@ -95,3 +95,11 @@ initializing the two locals it printed the report, and a second run gave identic
 ## Findings
 
 LN-900 to LN-909 as numbered above. The findings register entries are recorded in the repo before this report.
+
+## Since: named formats
+
+Once holes could name a bakery format (LN-484, LN-660), the report was
+rewritten to show each position in metres to the centimetre with the
+`metres` format (`places: 2`, `rounding: nearest_even`, `width: 14`) in
+`lane.bakery`, and the centimetre units and the rounding by hand were
+removed. The values are those of the run above (LN-903).
