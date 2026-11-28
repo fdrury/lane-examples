@@ -1,0 +1,23 @@
+// A one-dimensional constant-velocity Kalman filter. The state is a
+// position and a velocity; the measurement is a position. The steps are
+// written out, 2 by 2, because Lane has no matrix library yet.
+
+// One step lasts one second.
+constant DT__SECONDS_F := 1.0f;
+
+// Process noise: the unmodelled acceleration, with variance 0.25 metres
+// per second squared, over one step, as the 2 by 2 matrix
+// [[1/4, 1/2], [1/2, 1]] times that variance.
+constant PROCESS_POSITION__METRES_SQUARED_F := 0.0625f;
+constant PROCESS_COVARIANCE__METRES_SQUARED_PER_SECOND_F := 0.125f;
+constant PROCESS_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 0.25f;
+
+// Measurement noise variance, in square metres: about the variance of
+// the noise the program adds to each measurement.
+constant MEASUREMENT__METRES_SQUARED_F := 4.0f;
+
+// Move the estimate one step ahead in time, growing its uncertainty.
+function predicted__estimate(Now__Estimate);
+
+// Fold in a position measurement, in metres, with the Kalman gain.
+function updated__estimate(Ahead__Estimate, measured__metres_f);

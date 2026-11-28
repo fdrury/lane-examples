@@ -1,0 +1,13 @@
+step 0: true 250 cm, measured 356 cm, estimate 342 cm
+step 5: true 1500 cm, measured 1493 cm, estimate 1425 cm
+step 10: true 2750 cm, measured 2971 cm, estimate 2803 cm
+step 15: true 4000 cm, measured 4332 cm, estimate 4243 cm
+step 20: true 5250 cm, measured 5080 cm, estimate 5193 cm
+step 25: true 6500 cm, measured 6463 cm, estimate 6511 cm
+step 30: true 7400 cm, measured 7592 cm, estimate 7522 cm
+step 35: true 6900 cm, measured 6910 cm, estimate 6964 cm
+step 40: true 6400 cm, measured 6267 cm, estimate 6381 cm
+step 45: true 5900 cm, measured 5645 cm, estimate 5831 cm
+step 50: true 5400 cm, measured 5330 cm, estimate 5477 cm
+step 55: true 4900 cm, measured 4635 cm, estimate 4674 cm
+root-mean-square error of the estimate against the measurements: 119 cm over 60 steps

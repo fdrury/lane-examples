@@ -1,0 +1,35 @@
+// Units and types for the one-dimensional Kalman filter.
+
+// Position and time. Speed and the squares are compounds of them, so a
+// covariance entry carries the unit its arithmetic gives it.
+unit metres;
+unit seconds;
+unit metres_per_second is metres / seconds;
+unit metres_squared is metres * metres;
+unit metres_squared_per_second is metres_squared / seconds;
+unit metres_squared_per_second_squared is metres_squared_per_second / seconds;
+unit centimetres;
+unit centimetres_per_metre is centimetres / metres;
+
+// The filter's belief: a position and a velocity, and the 2 by 2
+// covariance between them. The covariance is symmetric, so one
+// off-diagonal entry, `covariance`, holds both off-diagonal cells.
+record Estimate {
+    position__metres_f;
+    velocity__metres_per_second_f;
+    variance_position__metres_squared_f;
+    covariance__metres_squared_per_second_f;
+    variance_velocity__metres_squared_per_second_squared_f;
+}
+
+// What the run reports: whether the estimate tracked the measurements to
+// within the limit in the summary, or not.
+choice Kalman_Filter_Status {
+    TRACKED__KALMAN_FILTER_STATUS,
+    LOST__KALMAN_FILTER_STATUS,
+}
+
+encoding exit_code of Kalman_Filter_Status {
+    TRACKED__KALMAN_FILTER_STATUS := 0,
+    LOST__KALMAN_FILTER_STATUS := 1,
+}

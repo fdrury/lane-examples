@@ -1,0 +1,117 @@
+// A one-dimensional Kalman filter tracking an object that moves at 2.5
+// metres per second, turns to -1.0 at step 30, and is measured with
+// deterministic noise. The filter is kalman.lane, the model kalman.liner.
+// Run: lane run kalman_filter.lane --start kalman_filter__kalman_filter_status
+
+use local kalman { predicted__estimate, updated__estimate, DT__SECONDS_F };
+
+constant STEPS__COUNT_I := 60;
+constant REPORT_EVERY__COUNT_I := 5;
+constant TURN_STEP__COUNT_I := 30;
+constant START_VELOCITY__METRES_PER_SECOND_F := 2.5f;
+constant TURN_VELOCITY__METRES_PER_SECOND_F := -1.0f;
+
+// The measurement noise is uniform over plus or minus this many metres.
+constant NOISE_WIDTH__METRES_F := 3.4f;
+
+// The run passes when the estimate's error is below this many metres.
+constant TRACKING_LIMIT__METRES_F := 3.0f;
+constant PER_METRE__CENTIMETRES_PER_METRE_F := 100.0f;
+
+// A linear congruential generator: seed := (seed * MULTIPLIER + INCREMENT)
+// mod MODULUS, the constants of the common C library generator. Its output
+// is the same on every run and every engine.
+constant SEED_START__COUNT_I := 12_345;
+constant MULTIPLIER__COUNT_I := 1_103_515_245;
+constant INCREMENT__COUNT_I := 12_345;
+constant MODULUS__COUNT_I := 2_147_483_648;
+constant SEED_SPAN__COUNT_F := 2_147_483_648.0f;
+
+// The filter starts sure of nothing: a position variance of 100 square
+// metres and a velocity variance of 4 square metres per second squared.
+constant START_VARIANCE_POSITION__METRES_SQUARED_F := 100.0f;
+constant START_VARIANCE_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 4.0f;
+
+// Newton's method for the square root, from a first guess of one metre.
+constant NEWTON_STEPS__COUNT_I := 40;
+constant FIRST_GUESS__METRES_F := 1.0f;
+
+// The next generator state, in 0 to MODULUS - 1.
+function next_seed__count_i(seed__count_i range 0 to 2_147_483_647) range 0 to 2_147_483_647 {
+    return ((seed__count_i * MULTIPLIER__COUNT_I) + INCREMENT__COUNT_I) rem MODULUS__COUNT_I;
+}
+
+// Noise in metres, from the generator state: a uniform value from -1 up
+// to 1, times the width.
+function noise__metres_f(seed__count_i range 0 to 2_147_483_647) {
+    constant FRACTION__COUNT_F := to_float(seed__count_i) / SEED_SPAN__COUNT_F;
+    constant UNIFORM__COUNT_F := (FRACTION__COUNT_F + FRACTION__COUNT_F) - 1.0f;
+    return NOISE_WIDTH__METRES_F * UNIFORM__COUNT_F;
+}
+
+// The square root of a non-negative value, by Newton's method. Each step
+// is x + (v - x * x) / (x + x), which is the average of x and v / x.
+function root__metres_f(value__metres_squared_f) {
+    variable guess__metres_f := FIRST_GUESS__METRES_F;
+    start context_newton if context_newton.restarts() < NEWTON_STEPS__COUNT_I {
+        guess__metres_f := guess__metres_f + ((value__metres_squared_f - (guess__metres_f * guess__metres_f)) / (guess__metres_f + guess__metres_f));
+        restart context_newton;
+    } end context_newton
+    return guess__metres_f;
+}
+
+procedure kalman_filter__kalman_filter_status(void) {
+    variable seed__count_i range 0 to 2_147_483_647 := SEED_START__COUNT_I;
+    variable true_position__metres_f := 0.0f;
+    variable true_velocity__metres_per_second_f := START_VELOCITY__METRES_PER_SECOND_F;
+    variable Now__Estimate := Estimate {
+        position__metres_f := 0.0f,
+        velocity__metres_per_second_f := 0.0f,
+        variance_position__metres_squared_f := START_VARIANCE_POSITION__METRES_SQUARED_F,
+        covariance__metres_squared_per_second_f := 0.0f,
+        variance_velocity__metres_squared_per_second_squared_f := START_VARIANCE_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F,
+    };
+    variable sum_squared_error__metres_squared_f := 0.0f;
+    start context_steps if context_steps.restarts() < STEPS__COUNT_I {
+        constant STEP__COUNT_I := context_steps.restarts();
+        variable measured__metres_f := 0.0f;
+        variable error__metres_f := 0.0f;
+        variable Ahead__Estimate := predicted__estimate(Now__Estimate);
+        start context_turn if STEP__COUNT_I == TURN_STEP__COUNT_I {
+            true_velocity__metres_per_second_f := TURN_VELOCITY__METRES_PER_SECOND_F;
+            leave context_turn;
+        } end context_turn
+        true_position__metres_f := true_position__metres_f + (DT__SECONDS_F * true_velocity__metres_per_second_f);
+        seed__count_i := next_seed__count_i(seed__count_i);
+        measured__metres_f := true_position__metres_f + noise__metres_f(seed__count_i);
+        Now__Estimate := updated__estimate(Ahead__Estimate, measured__metres_f);
+        error__metres_f := Now__Estimate.position__metres_f - measured__metres_f;
+        sum_squared_error__metres_squared_f := sum_squared_error__metres_squared_f + (error__metres_f * error__metres_f);
+        start context_report if (STEP__COUNT_I rem REPORT_EVERY__COUNT_I) == 0 {
+            constant TRUE_CM__CENTIMETRES_F := true_position__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
+            constant MEASURED_CM__CENTIMETRES_F := measured__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
+            constant ESTIMATE_CM__CENTIMETRES_F := Now__Estimate.position__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
+            constant TRUE__CENTIMETRES_I := TRUE_CM__CENTIMETRES_F.round_nearest_even();
+            constant MEASURED__CENTIMETRES_I := MEASURED_CM__CENTIMETRES_F.round_nearest_even();
+            constant ESTIMATE__CENTIMETRES_I := ESTIMATE_CM__CENTIMETRES_F.round_nearest_even();
+            write_output("step {STEP__COUNT_I}: true {TRUE__CENTIMETRES_I} cm, measured {MEASURED__CENTIMETRES_I} cm, estimate {ESTIMATE__CENTIMETRES_I} cm\n");
+            leave context_report;
+        } end context_report
+        restart context_steps;
+    } end context_steps
+    start context_summary {
+        constant MEAN_SQUARED__METRES_SQUARED_F := sum_squared_error__metres_squared_f / to_float(STEPS__COUNT_I);
+        constant RMSE__METRES_F := root__metres_f(MEAN_SQUARED__METRES_SQUARED_F);
+        constant RMSE_CM__CENTIMETRES_F := RMSE__METRES_F * PER_METRE__CENTIMETRES_PER_METRE_F;
+        constant RMSE__CENTIMETRES_I := RMSE_CM__CENTIMETRES_F.round_nearest_even();
+        write_output("root-mean-square error of the estimate against the measurements: {RMSE__CENTIMETRES_I} cm over {STEPS__COUNT_I} steps\n");
+        start context_check on compare(RMSE__METRES_F, TRACKING_LIMIT__METRES_F) {
+            below {
+                return TRACKED__KALMAN_FILTER_STATUS;
+            }
+            above, overlap {
+                return LOST__KALMAN_FILTER_STATUS;
+            }
+        } end context_check
+    } end context_summary
+}

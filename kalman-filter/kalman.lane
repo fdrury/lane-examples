@@ -1,0 +1,46 @@
+// The bodies of the functions that kalman.liner lists. Each step is one
+// line of the 2 by 2 algebra, named after the cell it computes.
+
+// Predict: position moves by velocity times the step; velocity holds.
+// Covariance P becomes F P F' + Q, where F = [[1, DT], [0, 1]].
+function predicted__estimate(Now__Estimate) {
+    constant MOVED__METRES_F := Now__Estimate.position__metres_f + (DT__SECONDS_F * Now__Estimate.velocity__metres_per_second_f);
+    constant COV__METRES_SQUARED_PER_SECOND_F := Now__Estimate.covariance__metres_squared_per_second_f;
+    constant VAR_V__METRES_SQUARED_PER_SECOND_SQUARED_F := Now__Estimate.variance_velocity__metres_squared_per_second_squared_f;
+    return Estimate {
+        position__metres_f := MOVED__METRES_F,
+        velocity__metres_per_second_f := Now__Estimate.velocity__metres_per_second_f,
+        variance_position__metres_squared_f := Now__Estimate.variance_position__metres_squared_f
+            + (DT__SECONDS_F * COV__METRES_SQUARED_PER_SECOND_F)
+            + (DT__SECONDS_F * COV__METRES_SQUARED_PER_SECOND_F)
+            + ((DT__SECONDS_F * DT__SECONDS_F) * VAR_V__METRES_SQUARED_PER_SECOND_SQUARED_F)
+            + PROCESS_POSITION__METRES_SQUARED_F,
+        covariance__metres_squared_per_second_f := COV__METRES_SQUARED_PER_SECOND_F
+            + (DT__SECONDS_F * VAR_V__METRES_SQUARED_PER_SECOND_SQUARED_F)
+            + PROCESS_COVARIANCE__METRES_SQUARED_PER_SECOND_F,
+        variance_velocity__metres_squared_per_second_squared_f := VAR_V__METRES_SQUARED_PER_SECOND_SQUARED_F
+            + PROCESS_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F,
+    };
+}
+
+// Update with measurement H = [1, 0]. S = P00 + R is the innovation
+// variance. The gain K = P H' / S is never formed: each new cell is
+// the old cell minus (old cell times the other one) over S, which is
+// (I - K H) P written out.
+function updated__estimate(Ahead__Estimate, measured__metres_f) {
+    constant INNOVATION__METRES_F := measured__metres_f - Ahead__Estimate.position__metres_f;
+    constant S__METRES_SQUARED_F := Ahead__Estimate.variance_position__metres_squared_f + MEASUREMENT__METRES_SQUARED_F;
+    constant P00__METRES_SQUARED_F := Ahead__Estimate.variance_position__metres_squared_f;
+    constant P01__METRES_SQUARED_PER_SECOND_F := Ahead__Estimate.covariance__metres_squared_per_second_f;
+    return Estimate {
+        position__metres_f := Ahead__Estimate.position__metres_f + ((P00__METRES_SQUARED_F * INNOVATION__METRES_F) / S__METRES_SQUARED_F),
+        velocity__metres_per_second_f := Ahead__Estimate.velocity__metres_per_second_f
+            + ((P01__METRES_SQUARED_PER_SECOND_F * INNOVATION__METRES_F) / S__METRES_SQUARED_F),
+        variance_position__metres_squared_f := P00__METRES_SQUARED_F
+            - ((P00__METRES_SQUARED_F * P00__METRES_SQUARED_F) / S__METRES_SQUARED_F),
+        covariance__metres_squared_per_second_f := P01__METRES_SQUARED_PER_SECOND_F
+            - ((P00__METRES_SQUARED_F * P01__METRES_SQUARED_PER_SECOND_F) / S__METRES_SQUARED_F),
+        variance_velocity__metres_squared_per_second_squared_f := Ahead__Estimate.variance_velocity__metres_squared_per_second_squared_f
+            - ((P01__METRES_SQUARED_PER_SECOND_F * P01__METRES_SQUARED_PER_SECOND_F) / S__METRES_SQUARED_F),
+    };
+}

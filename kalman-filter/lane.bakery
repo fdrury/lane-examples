@@ -1,0 +1,10 @@
+// The project root of the Kalman filter example: `use local` paths, such
+// as `kalman`, start here.
+
+project kalman_filter {
+    lane: "0.0.1",
+}
+
+program kalman_filter {
+    start: kalman_filter__kalman_filter_status,
+}
