@@ -1,0 +1,11 @@
+// The vehicle model in fixed point: the bodies of the functions that
+// plant.liner lists.
+
+function next__metres_per_second_q(speed__metres_per_second_q range -1000.0 to 1000.0 delta 0.001,
+        throttle__newtons_q range 0.0 to 2000.0 delta 0.01,
+        dt__seconds_q range 0.01 to 1.0 delta 0.01)
+        range -1000.0 to 1000.0 delta 0.001 {
+    constant TARGET__METRES_PER_SECOND_Q delta 0.001 := (GAIN__METRES_PER_SECOND_PER_NEWTON_Q * throttle__newtons_q).round_nearest_even();
+    constant CHANGE__METRES_PER_SECOND_Q delta 0.001 := (((TARGET__METRES_PER_SECOND_Q - speed__metres_per_second_q) * dt__seconds_q) / TIME_CONSTANT__SECONDS_Q).round_nearest_even();
+    return speed__metres_per_second_q + CHANGE__METRES_PER_SECOND_Q;
+}

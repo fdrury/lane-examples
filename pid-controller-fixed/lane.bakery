@@ -1,0 +1,10 @@
+// The project root of the fixed-point PID controller example: `use
+// local` paths, such as `pid`, start here.
+
+project pid_controller_fixed {
+    lane: "0.0.1",
+}
+
+program pid_controller_fixed {
+    start: pid_controller_fixed__pid_controller_fixed_status,
+}
