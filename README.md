@@ -40,6 +40,7 @@ lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
 | `project-euler` | Problems 1 to 10, answers only | the known answers, in `project_euler.expected` | 269 | 45 |
 | `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 435 | 55 |
 | `benchmarks-game` | fannkuch-redux for 7 elements | the published output, 228 and `Pfannkuchen(7) = 16` | 82 | 17 |
+| `number-formats` | Named formats from the bakery: a receipt in dollars from cents, feet from metres, Fahrenheit from Celsius, a register in hex, binary and octal, and floats rounded by each of the five methods | the receipt's total; the rest checked by hand (0.125 is a true half, 2.675 a float just below one) | 64 | 2 |
 
 Lines are non-blank, non-comment lines of the `.lane` and `.liner`
 files; contexts are `start context_` lines.

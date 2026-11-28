@@ -1,0 +1,21 @@
+// Units and the status of the number formats example.
+
+unit cents;
+unit dollars equals 100 * cents;
+unit metres;
+unit feet equals 381/1250 * metres;
+unit kelvin;
+unit rankine equals 5/9 * kelvin;
+unit celsius is reading of kelvin offset 27_315/100;
+unit fahrenheit is reading of rankine offset 45_967/100;
+
+// How the run ends: the receipt's items add up to its total, or not.
+choice Number_Formats_Status {
+    BALANCED__NUMBER_FORMATS_STATUS,
+    UNBALANCED__NUMBER_FORMATS_STATUS,
+}
+
+encoding exit_code of Number_Formats_Status {
+    BALANCED__NUMBER_FORMATS_STATUS := 0,
+    UNBALANCED__NUMBER_FORMATS_STATUS := 1,
+}

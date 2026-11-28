@@ -1,0 +1,89 @@
+// Named formats in holes (LN-484): a receipt in dollars from cents,
+// distances in feet from metres, temperatures in Fahrenheit from Celsius,
+// a register in three bases, and floats rounded to two places by each of
+// R25's five methods, halves among them. Every format is in lane.bakery;
+// each hole names one after a colon. The VM and native code print the
+// same text, rounded from each value's exact digits.
+// Run: lane run number_formats.lane --start number_formats__number_formats_status
+
+// The receipt: three items and the total printed on it, in cents.
+constant ROUTER__TEXT := "router";
+constant CABLE__TEXT := "cable, 30 m";
+constant SERVICE__TEXT := "install";
+constant TOTAL__TEXT := "total";
+constant ROUTER__CENTS_I := 1_234_550;
+constant CABLE__CENTS_I := 4999;
+constant SERVICE__CENTS_I := 25_000;
+constant PRINTED_TOTAL__CENTS_I := 1_264_549;
+
+// Three runs of cable, in metres.
+constant SHORT__METRES_I := 1;
+constant LONG__METRES_I := 30;
+constant SPOOL__METRES_I := 305;
+
+// Temperatures: freezing, boiling, and the point where both scales meet.
+constant FREEZING__CELSIUS_I := 0;
+constant BOILING__CELSIUS_I := 100;
+constant MEETING__CELSIUS_I := -40;
+
+// A status register.
+constant REGISTER__COUNT_I := 48_879;
+
+// Floats near and at a half, at two places. 0.125 and -0.125 are halves
+// exactly; 2.675 is just below one (its float is
+// 2.67499999999999982236431605997495353221893310546875); 1.005 too.
+constant EIGHTH__COUNT_F := 0.125f;
+constant MINUS_EIGHTH__COUNT_F := -0.125f;
+constant THREE_EIGHTHS__COUNT_F := 0.375f;
+constant NEAR_HALF__COUNT_F := 2.675f;
+constant PENNY__COUNT_F := 1.005f;
+
+// A row of the rounding table: the value, then each method. The value
+// is shown with no places, so every digit of its float: the long ones
+// show why 2.675 and 1.005 round down to nearest (LN-960 asks whether
+// the plain form should be shorter).
+procedure rounded_row(value__count_f) {
+    write_output("{value__count_f:exact}{value__count_f:toward_negative}{value__count_f:toward_positive}{value__count_f:toward_zero}{value__count_f:away_from_zero}{value__count_f:nearest_even}\n");
+    return;
+}
+
+procedure number_formats__number_formats_status(void) {
+    constant TOTAL__CENTS_I := (ROUTER__CENTS_I + CABLE__CENTS_I) + SERVICE__CENTS_I;
+    variable status__number_formats_status := UNBALANCED__NUMBER_FORMATS_STATUS;
+    write_output("receipt\n");
+    write_output("{ROUTER__TEXT:item}{ROUTER__CENTS_I:price}\n");
+    write_output("{CABLE__TEXT:item}{CABLE__CENTS_I:price}\n");
+    write_output("{SERVICE__TEXT:item}{SERVICE__CENTS_I:price}\n");
+    write_output("{TOTAL__TEXT:item}{TOTAL__CENTS_I:price}\n");
+    write_output("\ndistances (m, ft)\n");
+    write_output("{SHORT__METRES_I:metres}{SHORT__METRES_I:feet}\n");
+    write_output("{LONG__METRES_I:metres}{LONG__METRES_I:feet}\n");
+    write_output("{SPOOL__METRES_I:metres}{SPOOL__METRES_I:feet}\n");
+    write_output("\ntemperatures (C, F)\n");
+    write_output("{FREEZING__CELSIUS_I:celsius}{FREEZING__CELSIUS_I:fahrenheit}\n");
+    write_output("{BOILING__CELSIUS_I:celsius}{BOILING__CELSIUS_I:fahrenheit}\n");
+    write_output("{MEETING__CELSIUS_I:celsius}{MEETING__CELSIUS_I:fahrenheit}\n");
+    write_output("\nregister {REGISTER__COUNT_I}\n");
+    write_output("hex {REGISTER__COUNT_I:hex}, binary {REGISTER__COUNT_I:binary}, octal {REGISTER__COUNT_I:octal}\n");
+    write_output("\nvalue     toward - toward + toward 0     away  nearest\n");
+    rounded_row(EIGHTH__COUNT_F);
+    rounded_row(MINUS_EIGHTH__COUNT_F);
+    rounded_row(THREE_EIGHTHS__COUNT_F);
+    rounded_row(NEAR_HALF__COUNT_F);
+    rounded_row(PENNY__COUNT_F);
+    start context_balance if TOTAL__CENTS_I == PRINTED_TOTAL__CENTS_I {
+        status__number_formats_status := BALANCED__NUMBER_FORMATS_STATUS;
+        leave context_balance;
+    } end context_balance
+    start context_report on status__number_formats_status {
+        BALANCED__NUMBER_FORMATS_STATUS {
+            write_output("\nthe items add up to the total\n");
+            leave context_report;
+        }
+        UNBALANCED__NUMBER_FORMATS_STATUS {
+            write_output("\nthe items don't add up to the total\n");
+            leave context_report;
+        }
+    } end context_report
+    return status__number_formats_status;
+}

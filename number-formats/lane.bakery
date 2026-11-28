@@ -1,0 +1,108 @@
+// The project root of the number formats example. Its formats are named
+// in the program's holes, `{price__cents_i:price}` (LN-484), and apply to
+// this project's files only (LN-526).
+
+project number_formats {
+    lane: "0.0.1",
+}
+
+program number_formats {
+    start: number_formats__number_formats_status,
+}
+
+// An item's name in the receipt: text, left in a column of 14.
+format item {
+    width: 14,
+    align: left,
+}
+
+// A price: cents shown as dollars, grouped, in a column of 12. Cents
+// convert to dollars exactly at two places, so no rounding is needed.
+format price {
+    unit: dollars,
+    places: 2,
+    grouped: true,
+    width: 12,
+}
+
+// A distance in feet from metres, which can round: to a tenth, ties to
+// even.
+format feet {
+    unit: feet,
+    places: 1,
+    rounding: nearest_even,
+    width: 10,
+}
+
+// A distance in metres, as it is.
+format metres {
+    width: 8,
+}
+
+// A temperature in Fahrenheit from Celsius: exact at one place.
+format fahrenheit {
+    unit: fahrenheit,
+    places: 1,
+    width: 8,
+}
+
+// A temperature in Celsius, signed.
+format celsius {
+    sign: always,
+    width: 6,
+}
+
+// A register in hex, binary, and octal.
+format hex {
+    base: 16,
+    digits: 8,
+    grouped: true,
+}
+
+format binary {
+    base: 2,
+    digits: 16,
+    grouped: true,
+}
+
+format octal {
+    base: 8,
+    digits: 6,
+}
+
+// A float to two places by each of R25's five methods, in a column of 9.
+format toward_negative {
+    places: 2,
+    rounding: toward_negative,
+    width: 9,
+}
+
+format toward_positive {
+    places: 2,
+    rounding: toward_positive,
+    width: 9,
+}
+
+format toward_zero {
+    places: 2,
+    rounding: toward_zero,
+    width: 9,
+}
+
+format away_from_zero {
+    places: 2,
+    rounding: away_from_zero,
+    width: 9,
+}
+
+format nearest_even {
+    places: 2,
+    rounding: nearest_even,
+    width: 9,
+}
+
+// The value itself, as a column heading: every digit of a float.
+format exact {
+    width: 9,
+    align: left,
+}
