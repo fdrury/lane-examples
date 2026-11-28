@@ -12,9 +12,6 @@ constant DT__SECONDS_F := 0.1f;
 constant STEPS__COUNT_I := 300;
 constant SWITCH_STEP__COUNT_I := 150;
 constant EVERY__COUNT_I := 25;
-constant TENTHS__COUNT_I := 10;
-constant CENTIS__COUNT_I := 100;
-constant CENTIS__COUNT_F := 100.0f;
 constant FIRST_SETPOINT__METRES_PER_SECOND_F := 20.0f;
 constant SECOND_SETPOINT__METRES_PER_SECOND_F := 12.0f;
 constant TWO_PERCENT__COUNT_F := 0.02f;
@@ -25,19 +22,6 @@ function setpoint_at__metres_per_second_f(step__count_i range 0 to 1000) {
     return SECOND_SETPOINT__METRES_PER_SECOND_F;
 }
 
-// A whole number of hundredths, written with two decimals.
-procedure write_centis(centi__count_i range 0 to 99_999_999) {
-    constant WHOLE__COUNT_I := (centi__count_i / CENTIS__COUNT_I).round_toward_zero();
-    constant FRACTION__COUNT_I := centi__count_i rem CENTIS__COUNT_I;
-    write_output("{WHOLE__COUNT_I}.");
-    start context_zero if FRACTION__COUNT_I < TENTHS__COUNT_I {
-        write_output("0");
-        leave context_zero;
-    } end context_zero
-    write_output("{FRACTION__COUNT_I}");
-    return;
-}
-
 procedure pid_controller__pid_controller_status(void) {
     constant FINAL_SETPOINT__METRES_PER_SECOND_F := setpoint_at__metres_per_second_f(STEPS__COUNT_I - 1);
     constant LOW__METRES_PER_SECOND_F := FINAL_SETPOINT__METRES_PER_SECOND_F * (1.0f - TWO_PERCENT__COUNT_F);
@@ -46,22 +30,17 @@ procedure pid_controller__pid_controller_status(void) {
     variable pid__pid_state := switched_on__pid_state();
     variable speed__metres_per_second_f := 0.0f;
     variable step__count_i range 0 to 300 := 0;
-    write_output("time(s)\tsetpoint\tmeasured\toutput(N)\n");
+    write_output("   time(s)  setpoint  measured output(N)\n");
     start context_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_F := to_float(step__count_i) * DT__SECONDS_F;
         constant SETPOINT__METRES_PER_SECOND_F := setpoint_at__metres_per_second_f(step__count_i);
         constant ERROR__METRES_PER_SECOND_F := tracking_error__metres_per_second_f(SETPOINT__METRES_PER_SECOND_F, speed__metres_per_second_f);
         constant STEP__PID_STEP := stepped__pid_step(pid__pid_state, ERROR__METRES_PER_SECOND_F, DT__SECONDS_F);
         constant ROW__FLAG := (step__count_i rem EVERY__COUNT_I) == 0;
+        // A row of the table, each value to two places in a column of 10,
+        // by the bakery's `column` format.
         start context_row if ROW__FLAG {
-            write_centis(to_count((TIME__SECONDS_F * CENTIS__COUNT_F).round_nearest_even()));
-            write_output("\t");
-            write_centis(to_count((SETPOINT__METRES_PER_SECOND_F * CENTIS__COUNT_F).round_nearest_even()));
-            write_output("\t");
-            write_centis(to_count((speed__metres_per_second_f * CENTIS__COUNT_F).round_nearest_even()));
-            write_output("\t");
-            write_centis(to_count((STEP__PID_STEP.throttle__newtons_f * CENTIS__COUNT_F).round_nearest_even()));
-            write_output("\n");
+            write_output("{TIME__SECONDS_F:column}{SETPOINT__METRES_PER_SECOND_F:column}{speed__metres_per_second_f:column}{STEP__PID_STEP.throttle__newtons_f:column}\n");
             leave context_row;
         } end context_row
         speed__metres_per_second_f := next__metres_per_second_f(speed__metres_per_second_f, STEP__PID_STEP.throttle__newtons_f, DT__SECONDS_F);

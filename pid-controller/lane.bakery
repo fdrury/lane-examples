@@ -8,3 +8,11 @@ project pid_controller {
 program pid_controller {
     start: pid_controller__pid_controller_status,
 }
+
+// A value in the table: two places, rounded to nearest with ties to even,
+// in a column of 10.
+format column {
+    places: 2,
+    rounding: nearest_even,
+    width: 10,
+}

@@ -8,3 +8,21 @@ project kalman_filter {
 program kalman_filter {
     start: kalman_filter__kalman_filter_status,
 }
+
+// A step number, in the table's first column.
+format step {
+    width: 4,
+}
+
+// A position in the table: to the centimetre, in a column of 14.
+format metres {
+    places: 2,
+    rounding: nearest_even,
+    width: 14,
+}
+
+// A figure in a sentence: to two places, as wide as it needs.
+format figure {
+    places: 2,
+    rounding: nearest_even,
+}

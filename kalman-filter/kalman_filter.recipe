@@ -8,8 +8,6 @@ unit metres_per_second is metres / seconds;
 unit metres_squared is metres * metres;
 unit metres_squared_per_second is metres_squared / seconds;
 unit metres_squared_per_second_squared is metres_squared_per_second / seconds;
-unit centimetres;
-unit centimetres_per_metre is centimetres / metres;
 
 // The filter's belief: a position and a velocity, and the 2 by 2
 // covariance between them. The covariance is symmetric, so one

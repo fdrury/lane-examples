@@ -16,7 +16,6 @@ constant NOISE_WIDTH__METRES_F := 3.4f;
 
 // The run passes when the estimate's error is below this many metres.
 constant TRACKING_LIMIT__METRES_F := 3.0f;
-constant PER_METRE__CENTIMETRES_PER_METRE_F := 100.0f;
 
 // A linear congruential generator: seed := (seed * MULTIPLIER + INCREMENT)
 // mod MODULUS, the constants of the common C library generator. Its output
@@ -72,6 +71,7 @@ procedure kalman_filter__kalman_filter_status(void) {
         variance_velocity__metres_squared_per_second_squared_f := START_VARIANCE_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F,
     };
     variable sum_squared_error__metres_squared_f := 0.0f;
+    write_output("step      true (m)  measured (m)  estimate (m)\n");
     start context_steps if context_steps.restarts() < STEPS__COUNT_I {
         constant STEP__COUNT_I := context_steps.restarts();
         variable measured__metres_f := 0.0f;
@@ -87,14 +87,10 @@ procedure kalman_filter__kalman_filter_status(void) {
         Now__Estimate := updated__estimate(Ahead__Estimate, measured__metres_f);
         error__metres_f := Now__Estimate.position__metres_f - measured__metres_f;
         sum_squared_error__metres_squared_f := sum_squared_error__metres_squared_f + (error__metres_f * error__metres_f);
+        // A row of the table: each position to the centimetre, by the
+        // bakery's `metres` format.
         start context_report if (STEP__COUNT_I rem REPORT_EVERY__COUNT_I) == 0 {
-            constant TRUE_CM__CENTIMETRES_F := true_position__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
-            constant MEASURED_CM__CENTIMETRES_F := measured__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
-            constant ESTIMATE_CM__CENTIMETRES_F := Now__Estimate.position__metres_f * PER_METRE__CENTIMETRES_PER_METRE_F;
-            constant TRUE__CENTIMETRES_I := TRUE_CM__CENTIMETRES_F.round_nearest_even();
-            constant MEASURED__CENTIMETRES_I := MEASURED_CM__CENTIMETRES_F.round_nearest_even();
-            constant ESTIMATE__CENTIMETRES_I := ESTIMATE_CM__CENTIMETRES_F.round_nearest_even();
-            write_output("step {STEP__COUNT_I}: true {TRUE__CENTIMETRES_I} cm, measured {MEASURED__CENTIMETRES_I} cm, estimate {ESTIMATE__CENTIMETRES_I} cm\n");
+            write_output("{STEP__COUNT_I:step}{true_position__metres_f:metres}{measured__metres_f:metres}{Now__Estimate.position__metres_f:metres}\n");
             leave context_report;
         } end context_report
         restart context_steps;
@@ -102,9 +98,7 @@ procedure kalman_filter__kalman_filter_status(void) {
     start context_summary {
         constant MEAN_SQUARED__METRES_SQUARED_F := sum_squared_error__metres_squared_f / to_float(STEPS__COUNT_I);
         constant RMSE__METRES_F := root__metres_f(MEAN_SQUARED__METRES_SQUARED_F);
-        constant RMSE_CM__CENTIMETRES_F := RMSE__METRES_F * PER_METRE__CENTIMETRES_PER_METRE_F;
-        constant RMSE__CENTIMETRES_I := RMSE_CM__CENTIMETRES_F.round_nearest_even();
-        write_output("root-mean-square error of the estimate against the measurements: {RMSE__CENTIMETRES_I} cm over {STEPS__COUNT_I} steps\n");
+        write_output("root-mean-square error of the estimate against the measurements: {RMSE__METRES_F:figure} m over {STEPS__COUNT_I} steps\n");
         start context_check on compare(RMSE__METRES_F, TRACKING_LIMIT__METRES_F) {
             below {
                 return TRACKED__KALMAN_FILTER_STATUS;
