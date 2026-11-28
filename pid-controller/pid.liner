@@ -1,0 +1,22 @@
+// The PID law: a proportional, an integral and a derivative term, with
+// the integral clamped (anti-windup) and the output clamped to what the
+// drive can give. Gains carry their units in their names.
+
+// Proportional, integral and derivative gains.
+constant KP__NEWTONS_PER_METRES_PER_SECOND_F := 100.0f;
+constant KI__NEWTONS_PER_METRE_F := 20.0f;
+constant KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_F := 5.0f;
+
+// The most the drive can push, and the largest integral that can ever
+// matter: past it, the integral term alone is at the drive's limit.
+constant MAX_THROTTLE__NEWTONS_F := 2000.0f;
+constant INTEGRAL_LIMIT__METRES_F := MAX_THROTTLE__NEWTONS_F / KI__NEWTONS_PER_METRE_F;
+
+// A controller just switched on: nothing remembered.
+function switched_on__pid_state(void);
+
+// The error: how far the measured speed is below the setpoint.
+function tracking_error__metres_per_second_f(setpoint__metres_per_second_f, measured__metres_per_second_f);
+
+// One control step: the throttle force, and the memory after it.
+function stepped__pid_step(Now__Pid_State, error__metres_per_second_f, dt__seconds_f);

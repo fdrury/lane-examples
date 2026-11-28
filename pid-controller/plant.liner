@@ -1,0 +1,10 @@
+// A vehicle as a first-order model: its speed moves toward the speed the
+// throttle would give, with a time constant.
+
+// The steady speed per newton of throttle, and how long the speed takes
+// to cover about two thirds of the way to it.
+constant GAIN__METRES_PER_SECOND_PER_NEWTON_F := 0.1f;
+constant TIME_CONSTANT__SECONDS_F := 4.0f;
+
+// The speed one step later, for a throttle held over the step of `dt`.
+function next__metres_per_second_f(speed__metres_per_second_f, throttle__newtons_f, dt__seconds_f);

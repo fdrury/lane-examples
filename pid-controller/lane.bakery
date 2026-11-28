@@ -1,0 +1,10 @@
+// The project root of the PID controller example: `use local` paths,
+// such as `pid`, start here.
+
+project pid_controller {
+    lane: "0.0.1",
+}
+
+program pid_controller {
+    start: pid_controller__pid_controller_status,
+}

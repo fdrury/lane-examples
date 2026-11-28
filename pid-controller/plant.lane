@@ -1,0 +1,7 @@
+// The vehicle model: the bodies of the functions that plant.liner lists.
+
+function next__metres_per_second_f(speed__metres_per_second_f, throttle__newtons_f, dt__seconds_f) {
+    constant TARGET__METRES_PER_SECOND_F := GAIN__METRES_PER_SECOND_PER_NEWTON_F * throttle__newtons_f;
+    constant CHANGE__METRES_PER_SECOND_F := ((TARGET__METRES_PER_SECOND_F - speed__metres_per_second_f) * dt__seconds_f) / TIME_CONSTANT__SECONDS_F;
+    return speed__metres_per_second_f + CHANGE__METRES_PER_SECOND_F;
+}
