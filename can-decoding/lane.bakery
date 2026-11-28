@@ -1,0 +1,10 @@
+// The project root of the CAN frame decoding example: `use local` paths
+// start here.
+
+project can_decoding {
+    lane: "0.0.1",
+}
+
+program can_decoding {
+    start: can_decoding__can_decoding_status,
+}

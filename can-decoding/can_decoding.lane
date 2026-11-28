@@ -1,0 +1,167 @@
+// CAN frame decoding: two 8-byte CAN frames described by bit encodings in
+// can_decoding.recipe. Each frame is decoded, its values are printed with
+// their units, and it is encoded again. A frame whose bytes come back
+// different would fail the program.
+// Run: lane run can_decoding.lane --start can_decoding__can_decoding_status
+
+// Three engine frames, each as bytes in the order they are sent.
+constant ENGINE_DRIVING__BYTE[8] := {
+    0x1F,
+    0x40,
+    0x32,
+    0x40,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+};
+constant ENGINE_REVERSING__BYTE[8] := {
+    0x12,
+    0xC0,
+    0xC4,
+    0x80,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+};
+// The gear bits are 3, which is no gear.
+constant ENGINE_BAD_GEAR__BYTE[8] := {
+    0x0C,
+    0x80,
+    0x3C,
+    0xC0,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+};
+
+// Two wheel frames.
+constant WHEELS_STRAIGHT__BYTE[8] := {
+    0x64,
+    0x50,
+    0x06,
+    0x66,
+    0x70,
+    0x06,
+    0x00,
+    0x00,
+};
+constant WHEELS_MIXED__BYTE[8] := {
+    0xFF,
+    0x03,
+    0x00,
+    0xFF,
+    0x0F,
+    0x80,
+    0x00,
+    0x00,
+};
+
+constant HEX_DIGITS__TEXT := "0123456789ABCDEF";
+constant SIXTEEN__COUNT_I := 16;
+
+// The gear's name, for each member.
+constant GEAR_NAMES__GEAR_NAME[Gear_State] := {
+    PARK__GEAR_STATE := "park",
+    DRIVE__GEAR_STATE := "drive",
+    REVERSE__GEAR_STATE := "reverse",
+};
+
+// One hex digit of a byte, the high or the low half.
+function high_nibble__count_i(b__byte) range 0 to 15 {
+    constant VALUE__COUNT_I := to_count(b__byte);
+    return (VALUE__COUNT_I / SIXTEEN__COUNT_I).round_toward_zero();
+}
+
+function low_nibble__count_i(b__byte) range 0 to 15 {
+    constant VALUE__COUNT_I := to_count(b__byte);
+    return VALUE__COUNT_I rem SIXTEEN__COUNT_I;
+}
+
+function hex_digit__character(nibble__count_i range 0 to 15) {
+    return HEX_DIGITS__TEXT[first + nibble__count_i];
+}
+
+// Writes a frame's bytes in hex, each after a space.
+procedure write_frame(frame__byte[]) {
+    start context_bytes for byte__byte in frame__byte {
+        write_output(" ");
+        write_output(hex_digit__character(high_nibble__count_i(byte__byte)));
+        write_output(hex_digit__character(low_nibble__count_i(byte__byte)));
+        restart context_bytes;
+    } end context_bytes
+    return;
+}
+
+// Decodes an engine frame, prints its values with their units, encodes it
+// again, and says whether the bytes came back the same.
+procedure show_engine__can_decoding_status(frame__byte[]) {
+    constant FRAME__ENGINE_FRAME := decoded(frame__byte, engine_can);
+    constant SPEED__REVOLUTIONS_PER_MINUTE_I :=
+            FRAME__ENGINE_FRAME.speed__quarter_revolutions_per_minute_i.round_toward_zero();
+    constant AGAIN__BYTE[8] := encoded(FRAME__ENGINE_FRAME, engine_can);
+    constant SAME__FLAG := AGAIN__BYTE == frame__byte;
+
+    write_output("engine frame:");
+    write_frame(frame__byte);
+    write_output("\n");
+    write_output("  speed {SPEED__REVOLUTIONS_PER_MINUTE_I} revolutions_per_minute\n");
+    write_output("  coolant {FRAME__ENGINE_FRAME.coolant__celsius_i} celsius\n");
+    start context_gear on FRAME__ENGINE_FRAME.gear__gear_state_n {
+        null {
+            write_output("  gear: null, raw value 3 is no gear\n");
+            leave context_gear;
+        }
+        not null {
+            constant GEAR__GEAR_NAME := GEAR_NAMES__GEAR_NAME[FRAME__ENGINE_FRAME.gear__gear_state_n];
+            write_output("  gear: {GEAR__GEAR_NAME}\n");
+            leave context_gear;
+        }
+    } end context_gear
+    start context_same if SAME__FLAG {
+        write_output("  encoded again: same bytes\n");
+        return OK__CAN_DECODING_STATUS;
+    } else {
+        write_output("  encoded again: DIFFERENT bytes\n");
+        return BAD_FRAME__CAN_DECODING_STATUS;
+    } end context_same
+}
+
+// Decodes a wheel frame, prints its four speeds with their units, encodes
+// it again, and says whether the bytes came back the same.
+procedure show_wheels__can_decoding_status(frame__byte[]) {
+    constant FRAME__WHEEL_FRAME := decoded(frame__byte, wheel_can);
+    constant AGAIN__BYTE[8] := encoded(FRAME__WHEEL_FRAME, wheel_can);
+    constant SAME__FLAG := AGAIN__BYTE == frame__byte;
+
+    write_output("wheel frame:");
+    write_frame(frame__byte);
+    write_output("\n");
+    write_output("  front left {FRAME__WHEEL_FRAME.front_left__kilometres_per_hour_i} kilometres_per_hour\n");
+    write_output("  front right {FRAME__WHEEL_FRAME.front_right__kilometres_per_hour_i} kilometres_per_hour\n");
+    write_output("  rear left {FRAME__WHEEL_FRAME.rear_left__kilometres_per_hour_i} kilometres_per_hour\n");
+    write_output("  rear right {FRAME__WHEEL_FRAME.rear_right__kilometres_per_hour_i} kilometres_per_hour\n");
+    start context_same if SAME__FLAG {
+        write_output("  encoded again: same bytes\n");
+        return OK__CAN_DECODING_STATUS;
+    } else {
+        write_output("  encoded again: DIFFERENT bytes\n");
+        return BAD_FRAME__CAN_DECODING_STATUS;
+    } end context_same
+}
+
+procedure can_decoding__can_decoding_status(void) {
+    constant DRIVING__CAN_DECODING_STATUS := show_engine__can_decoding_status(ENGINE_DRIVING__BYTE);
+    constant REVERSING__CAN_DECODING_STATUS := show_engine__can_decoding_status(ENGINE_REVERSING__BYTE);
+    constant BAD_GEAR__CAN_DECODING_STATUS := show_engine__can_decoding_status(ENGINE_BAD_GEAR__BYTE);
+    constant STRAIGHT__CAN_DECODING_STATUS := show_wheels__can_decoding_status(WHEELS_STRAIGHT__BYTE);
+    constant MIXED__CAN_DECODING_STATUS := show_wheels__can_decoding_status(WHEELS_MIXED__BYTE);
+    return BAD_FRAME__CAN_DECODING_STATUS if DRIVING__CAN_DECODING_STATUS == BAD_FRAME__CAN_DECODING_STATUS;
+    return BAD_FRAME__CAN_DECODING_STATUS if REVERSING__CAN_DECODING_STATUS == BAD_FRAME__CAN_DECODING_STATUS;
+    return BAD_FRAME__CAN_DECODING_STATUS if BAD_GEAR__CAN_DECODING_STATUS == BAD_FRAME__CAN_DECODING_STATUS;
+    return BAD_FRAME__CAN_DECODING_STATUS if STRAIGHT__CAN_DECODING_STATUS == BAD_FRAME__CAN_DECODING_STATUS;
+    return BAD_FRAME__CAN_DECODING_STATUS if MIXED__CAN_DECODING_STATUS == BAD_FRAME__CAN_DECODING_STATUS;
+    return OK__CAN_DECODING_STATUS;
+}

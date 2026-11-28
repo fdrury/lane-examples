@@ -1,0 +1,27 @@
+engine frame: 1F 40 32 40 00 00 00 00
+  speed 2000 revolutions_per_minute
+  coolant 90 celsius
+  gear: drive
+  encoded again: same bytes
+engine frame: 12 C0 C4 80 00 00 00 00
+  speed 1200 revolutions_per_minute
+  coolant -20 celsius
+  gear: reverse
+  encoded again: same bytes
+engine frame: 0C 80 3C C0 00 00 00 00
+  speed 800 revolutions_per_minute
+  coolant 100 celsius
+  gear: null, raw value 3 is no gear
+  encoded again: same bytes
+wheel frame: 64 50 06 66 70 06 00 00
+  front left 100 kilometres_per_hour
+  front right 101 kilometres_per_hour
+  rear left 102 kilometres_per_hour
+  rear right 103 kilometres_per_hour
+  encoded again: same bytes
+wheel frame: FF 03 00 FF 0F 80 00 00
+  front left 1023 kilometres_per_hour
+  front right 0 kilometres_per_hour
+  rear left 4095 kilometres_per_hour
+  rear right 2048 kilometres_per_hour
+  encoded again: same bytes

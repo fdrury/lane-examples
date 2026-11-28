@@ -1,0 +1,77 @@
+// Units, records, choices, and bit layouts for two CAN frames.
+
+// Engine speed is sent in quarter revolutions a minute: 4 of them are one
+// revolution a minute.
+unit revolutions_per_minute;
+unit quarter_revolutions_per_minute equals 1/4 * revolutions_per_minute;
+unit kilometres_per_hour;
+unit celsius;
+
+// The engine frame: speed, coolant temperature, and the gear.
+record Engine_Frame {
+    speed__quarter_revolutions_per_minute_i range 0 to 65_535;
+    coolant__celsius_i range -88 to 167;
+    gear__gear_state_n;
+}
+
+// The wheel frame: four wheel speeds.
+record Wheel_Frame {
+    front_left__kilometres_per_hour_i range 0 to 4095;
+    front_right__kilometres_per_hour_i range 0 to 4095;
+    rear_left__kilometres_per_hour_i range 0 to 4095;
+    rear_right__kilometres_per_hour_i range 0 to 4095;
+}
+
+// A gear's name, for the printed output.
+type gear_name is text[7];
+
+// The gear, sent in 2 bits. The raw value 3 is no gear.
+choice Gear_State {
+    PARK__GEAR_STATE,
+    DRIVE__GEAR_STATE,
+    REVERSE__GEAR_STATE,
+}
+
+// How the example program ends: every frame re-encoded to the same bytes,
+// or one did not.
+choice Can_Decoding_Status {
+    OK__CAN_DECODING_STATUS,
+    BAD_FRAME__CAN_DECODING_STATUS,
+}
+
+encoding exit_code of Can_Decoding_Status {
+    OK__CAN_DECODING_STATUS := 0,
+    BAD_FRAME__CAN_DECODING_STATUS := 1,
+}
+
+// Each gear's raw value; 3 decodes to no member, so the gear is null.
+encoding engine_can of Gear_State {
+    PARK__GEAR_STATE := 0,
+    DRIVE__GEAR_STATE := 1,
+    REVERSE__GEAR_STATE := 2,
+    null := 3,
+}
+
+// Big-endian (Motorola) engine frame: speed in bytes 0 and 1, coolant in
+// byte 2 (signed, value = raw + 40), gear in the top 2 bits of byte 3.
+encoding engine_can of Engine_Frame {
+    byte[8],
+    MOST_SIGNIFICANT_FIRST__BYTE_ORDER,
+    ZERO_IS_MOST_SIGNIFICANT__BIT_NUMBERING,
+    speed__quarter_revolutions_per_minute_i := bits[first + 0 for 16],
+    coolant__celsius_i := bits[first + 16 for 8] TWOS_COMPLEMENT__SIGNEDNESS offset 40,
+    gear__gear_state_n := bits[first + 24 for 2],
+    unused := bits[first + 26 for all],
+}
+
+// Little-endian (Intel) wheel frame: four 12-bit speeds, then unused bits.
+encoding wheel_can of Wheel_Frame {
+    byte[8],
+    LEAST_SIGNIFICANT_FIRST__BYTE_ORDER,
+    ZERO_IS_LEAST_SIGNIFICANT__BIT_NUMBERING,
+    front_left__kilometres_per_hour_i := bits[first + 0 for 12],
+    front_right__kilometres_per_hour_i := bits[first + 12 for 12],
+    rear_left__kilometres_per_hour_i := bits[first + 24 for 12],
+    rear_right__kilometres_per_hour_i := bits[first + 36 for 12],
+    unused := bits[first + 48 for all],
+}
