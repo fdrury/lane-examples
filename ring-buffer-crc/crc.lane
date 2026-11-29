@@ -54,11 +54,12 @@ function crc16_after__bits16(crc__bits16, byte__byte) {
 }
 
 function hex_digits__text(value__bits32, digits__count_i range 1 .. 8) {
-    variable digits__text[8] := { all := " " };
+    variable digits__text[8] := "";
     start context_digits if context_digits.restarts() < digits__count_i {
         constant SHIFT__COUNT_I := DIGIT_BITS__COUNT_I * ((digits__count_i - 1) - context_digits.restarts());
         constant DIGIT__COUNT_I := to_count((value__bits32 >> SHIFT__COUNT_I) and LOW_DIGIT__BITS32);
-        digits__text[first + context_digits.restarts()] := HEX_ALPHABET__TEXT[first + DIGIT__COUNT_I];
+        constant DIGIT__CHARACTER := HEX_ALPHABET__TEXT[first + DIGIT__COUNT_I];
+        digits__text := "{digits__text}{DIGIT__CHARACTER}";
         restart context_digits;
     } end context_digits
     return digits__text;

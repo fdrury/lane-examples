@@ -218,7 +218,7 @@ procedure doors(void) {
 function luhn_valid__flag(number__text[]) {
     variable total__count_i range 0 .. 10_000 := 0;
     start context_digits if context_digits.restarts() < number__text.used() {
-        constant DIGIT__CHARACTER := number__text[number__text.used() - (context_digits.restarts() + 1)];
+        constant DIGIT__CHARACTER := number__text[last - context_digits.restarts()];
         constant DIGIT__COUNT_I := character_code(DIGIT__CHARACTER) - character_code("0");
         start context_add if (context_digits.restarts() rem DOUBLED__COUNT_I) == 0 {
             total__count_i := total__count_i + DIGIT__COUNT_I;

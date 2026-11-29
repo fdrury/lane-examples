@@ -48,14 +48,12 @@ constant DIGIT_VALUES__COUNT_I[7] := {
 
 function roman_of__roman_numeral(number__count_i range 1 .. ROMAN_LIMIT__COUNT_I) {
     variable numeral__roman_numeral := "";
-    variable length__count_i range 0 .. 15 := 0;
     variable rest__count_i range 0 .. ROMAN_LIMIT__COUNT_I := number__count_i;
     start context_symbols for symbol__roman_symbol in SYMBOLS__ROMAN_SYMBOL {
         constant VALUE__COUNT_I := SYMBOL_VALUES__COUNT_I[first + context_symbols.restarts()];
         start context_repeat if rest__count_i >= VALUE__COUNT_I {
             start context_letters for letter__character in symbol__roman_symbol[first .. first + (symbol__roman_symbol.used() - 1)] {
-                numeral__roman_numeral[first + length__count_i] := letter__character;
-                length__count_i := length__count_i + 1;
+                numeral__roman_numeral := "{numeral__roman_numeral}{letter__character}";
                 restart context_letters;
             } end context_letters
             rest__count_i := rest__count_i - VALUE__COUNT_I;
@@ -71,7 +69,7 @@ function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000 {
     variable previous__count_i range 0 .. 1000 := 0;
     // From the right: a digit smaller than the one after it is taken away.
     start context_letters if context_letters.restarts() < numeral__roman_numeral.used() {
-        constant LETTER__CHARACTER := numeral__roman_numeral[numeral__roman_numeral.used() - (context_letters.restarts() + 1)];
+        constant LETTER__CHARACTER := numeral__roman_numeral[last - context_letters.restarts()];
         constant DIGIT__COUNT_I_N := DIGITS__TEXT.find(LETTER__CHARACTER);
         // A guard can't come before the value it proves present is
         // declared (R97, LN-013), so the value is read in a context.
