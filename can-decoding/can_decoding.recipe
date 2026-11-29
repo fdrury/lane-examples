@@ -46,10 +46,10 @@ encoding exit_code of Can_Decoding_Status {
 
 // Each gear's raw value; 3 decodes to no member, so the gear is null.
 encoding engine_can of Gear_State {
-    PARK__GEAR_STATE := 0,
-    DRIVE__GEAR_STATE := 1,
-    REVERSE__GEAR_STATE := 2,
-    null := 3,
+    PARK__GEAR_STATE := 0b00,
+    DRIVE__GEAR_STATE := 0b01,
+    REVERSE__GEAR_STATE := 0b10,
+    null := 0b11,
 }
 
 // Big-endian (Motorola) engine frame: speed in bytes 0 and 1, coolant in
