@@ -11,4 +11,4 @@ function roman_of__roman_numeral(number__count_i range 1 to ROMAN_LIMIT__COUNT_I
 // that isn't a Roman digit. Each letter counts, minus when a larger one
 // follows it, so the numeral is read as it is meant, not checked to be
 // in the modern form.
-function number_of__count_ni(numeral__roman_numeral) range 0 to 15_000;
+function number_of__count_i_n(numeral__roman_numeral) range 0 to 15_000;

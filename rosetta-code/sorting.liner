@@ -11,6 +11,6 @@ function bubble_sorted__count_i(values__count_i[] range -1_000_000 to 1_000_000)
 
 // Where `wanted__count_i` is in an ascending list, counted from `first`,
 // or null if it isn't there; by binary search.
-function position__count_ni(sorted__count_i[] range -1_000_000 to 1_000_000,
+function position__count_i_n(sorted__count_i[] range -1_000_000 to 1_000_000,
         wanted__count_i range -1_000_000 to 1_000_000) range 0 to LIST_LENGTH__COUNT_I
 -- requires sorted__count_i.length == LIST_LENGTH__COUNT_I;

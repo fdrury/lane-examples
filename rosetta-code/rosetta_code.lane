@@ -1,5 +1,5 @@
-use local roman { roman_of__roman_numeral, number_of__count_ni };
-use local sorting { LIST_LENGTH__COUNT_I, bubble_sorted__count_i, position__count_ni };
+use local roman { roman_of__roman_numeral, number_of__count_i_n };
+use local sorting { LIST_LENGTH__COUNT_I, bubble_sorted__count_i, position__count_i_n };
 
 // Rosetta Code: ten classic tasks that need only whole numbers and text
 // (https://rosettacode.org): FizzBuzz, the Sieve of Eratosthenes, the
@@ -252,14 +252,14 @@ procedure show_roman(number__count_i range 1 to 3999) {
 }
 
 procedure show_number(numeral__roman_numeral) {
-    constant NUMBER__COUNT_NI := number_of__count_ni(numeral__roman_numeral);
-    start context_number on NUMBER__COUNT_NI {
+    constant NUMBER__COUNT_I_N := number_of__count_i_n(numeral__roman_numeral);
+    start context_number on NUMBER__COUNT_I_N {
         null {
             write_output("{numeral__roman_numeral} is not a Roman numeral\n");
             leave context_number;
         }
         not null {
-            write_output("{numeral__roman_numeral} is {NUMBER__COUNT_NI}\n");
+            write_output("{numeral__roman_numeral} is {NUMBER__COUNT_I_N}\n");
             leave context_number;
         }
     } end context_number
@@ -280,14 +280,14 @@ procedure sort_and_search(void) {
     } end context_sorted
     write_output("\n");
     start context_searches for wanted__count_i in SOUGHT__COUNT_I {
-        constant AT__COUNT_NI := position__count_ni(SORTED__COUNT_I, wanted__count_i);
-        start context_found on AT__COUNT_NI {
+        constant AT__COUNT_I_N := position__count_i_n(SORTED__COUNT_I, wanted__count_i);
+        start context_found on AT__COUNT_I_N {
             null {
                 write_output("{wanted__count_i} is not in the list\n");
                 leave context_found;
             }
             not null {
-                write_output("{wanted__count_i} is at position {AT__COUNT_NI} (from 0)\n");
+                write_output("{wanted__count_i} is at position {AT__COUNT_I_N} (from 0)\n");
                 leave context_found;
             }
         } end context_found
