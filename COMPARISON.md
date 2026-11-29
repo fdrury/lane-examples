@@ -261,7 +261,7 @@ measurable time. `lane build` includes `lane check`.
 2. Lane: `benchmarks-game` copied twice with the size and published
    values changed to 10 and 11 elements (`comparison/lane_fannkuch10`,
    `lane_fannkuch11`; the answers 73,196 / 38 and 556,355 / 51 are the
-   Benchmarks Game's). `lane build <file> --start ...` for each target.
+   Benchmarks Game's). `lane build <file> --main ...` for each target.
 3. C: `gcc -O2 -o x x.c` in WSL's own file system (`~/cmp`, since `/mnt/c`
    is slow to load from). Rust: `rustc -O`. Ada: `gnatmake -O2 -gnat2012`
    in WSL, with GNAT's default checks.

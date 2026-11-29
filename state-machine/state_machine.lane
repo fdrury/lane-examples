@@ -6,7 +6,7 @@ use local crossing { switched_on__crossing, next__crossing };
 // step of the script: an event given some number of times in a row,
 // and the state before and after. The run fails if a transition was
 // never taken.
-// Run: lane run state_machine.lane --start state_machine__state_machine_status
+// Run: lane run state_machine.lane --main state_machine__state_machine_status
 
 // Names for the trace.
 constant STATE_NAMES__STATE_NAME[Crossing_State] := {

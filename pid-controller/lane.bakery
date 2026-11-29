@@ -6,7 +6,7 @@ project pid_controller {
 }
 
 program pid_controller {
-    start: pid_controller__pid_controller_status,
+    main: pid_controller__pid_controller_status,
 }
 
 // A value in the table: two places, rounded to nearest with ties to even,

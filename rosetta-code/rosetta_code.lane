@@ -7,7 +7,7 @@ use local sorting { LIST_LENGTH__COUNT_I, bubble_sorted__count_i, position__coun
 // Roman numerals both ways, bubble sort, binary search, and GCD and
 // LCM. Hanoi and Ackermann recurse, each with its depth stated and a
 // measure that every recursive call makes smaller (R5, LN-065).
-// Run: lane run rosetta_code.lane --start rosetta_code__rosetta_code_status
+// Run: lane run rosetta_code.lane --main rosetta_code__rosetta_code_status
 
 // FizzBuzz: 1 to 100, with Fizz for multiples of 3, Buzz for multiples
 // of 5, and FizzBuzz for both.

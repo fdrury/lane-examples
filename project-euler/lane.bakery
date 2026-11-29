@@ -6,5 +6,5 @@ project project_euler {
 }
 
 program project_euler {
-    start: project_euler__project_euler_status,
+    main: project_euler__project_euler_status,
 }

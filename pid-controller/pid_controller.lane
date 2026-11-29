@@ -3,7 +3,7 @@
 // from 20 m/s down to 12 m/s halfway through; a row of the table prints
 // every 25 steps; the last line says whether the speed settled within 2%
 // of the final setpoint.
-// Run: lane run pid_controller.lane --start pid_controller__pid_controller_status
+// Run: lane run pid_controller.lane --main pid_controller__pid_controller_status
 
 use local pid { switched_on__pid_state, stepped__pid_step, tracking_error__metres_per_second_f };
 use local plant { next__metres_per_second_f };

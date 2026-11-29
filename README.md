@@ -27,8 +27,8 @@ Put `language/stage0/target/release` on your `PATH`. Then run a program
 from its folder, for example:
 
 ```
-lane run ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
-lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
+lane run ring_buffer_crc.lane --main ring_buffer_crc__ring_buffer_crc_status
+lane build ring_buffer_crc.lane --main ring_buffer_crc__ring_buffer_crc_status
 ```
 
 ## Programs

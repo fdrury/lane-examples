@@ -6,5 +6,5 @@ project can_decoding {
 }
 
 program can_decoding {
-    start: can_decoding__can_decoding_status,
+    main: can_decoding__can_decoding_status,
 }

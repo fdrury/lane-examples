@@ -1,7 +1,7 @@
 // A one-dimensional Kalman filter tracking an object that moves at 2.5
 // metres per second, turns to -1.0 at step 30, and is measured with
 // deterministic noise. The filter is kalman.lane, the model kalman.liner.
-// Run: lane run kalman_filter.lane --start kalman_filter__kalman_filter_status
+// Run: lane run kalman_filter.lane --main kalman_filter__kalman_filter_status
 
 use local kalman { predicted__estimate, updated__estimate, DT__SECONDS_F };
 

@@ -9,7 +9,7 @@ use local crc { CRC32_START__BITS32, CRC16_START__BITS16, crc32_after__bits32, c
 // ring wraps round many times. Each CRC is compared with its published
 // check value ("123456789" gives CBF43926 and 29B1) and with values
 // computed elsewhere for two more messages.
-// Run: lane run ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
+// Run: lane run ring_buffer_crc.lane --main ring_buffer_crc__ring_buffer_crc_status
 
 // The published check message, and its CRCs.
 constant CHECK_MESSAGE__TEXT := "123456789";

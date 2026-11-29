@@ -7,7 +7,7 @@ project number_formats {
 }
 
 program number_formats {
-    start: number_formats__number_formats_status,
+    main: number_formats__number_formats_status,
 }
 
 // An item's name in the receipt: text, left in a column of 14.

@@ -2,7 +2,7 @@
 // can_decoding.recipe. Each frame is decoded, its values are printed with
 // their units, and it is encoded again. A frame whose bytes come back
 // different would fail the program.
-// Run: lane run can_decoding.lane --start can_decoding__can_decoding_status
+// Run: lane run can_decoding.lane --main can_decoding__can_decoding_status
 
 // Three engine frames, each as bytes in the order they are sent.
 constant ENGINE_DRIVING__BYTE[8] := {

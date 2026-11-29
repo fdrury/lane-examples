@@ -4,7 +4,7 @@
 // R25's five methods, halves among them. Every format is in lane.bakery;
 // each hole names one after a colon. The VM and native code print the
 // same text, rounded from each value's exact digits.
-// Run: lane run number_formats.lane --start number_formats__number_formats_status
+// Run: lane run number_formats.lane --main number_formats__number_formats_status
 
 // The receipt: three items and the total printed on it, in cents.
 constant ROUTER__TEXT := "router";

@@ -5,7 +5,7 @@ use local fannkuch { fannkuch__fannkuch_result };
 // fannkuch-redux for 7 elements, printed in the benchmark's form and
 // compared with its published output for 7 ("228" and
 // "Pfannkuchen(7) = 16"). The run fails if they differ.
-// Run: lane run benchmarks_game.lane --start benchmarks_game__benchmarks_game_status
+// Run: lane run benchmarks_game.lane --main benchmarks_game__benchmarks_game_status
 
 // The size, and the published results for it.
 constant ELEMENTS__COUNT_I := 7;

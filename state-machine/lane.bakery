@@ -6,5 +6,5 @@ project state_machine {
 }
 
 program state_machine {
-    start: state_machine__state_machine_status,
+    main: state_machine__state_machine_status,
 }

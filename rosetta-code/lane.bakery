@@ -6,5 +6,5 @@ project rosetta_code {
 }
 
 program rosetta_code {
-    start: rosetta_code__rosetta_code_status,
+    main: rosetta_code__rosetta_code_status,
 }

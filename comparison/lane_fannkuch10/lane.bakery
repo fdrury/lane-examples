@@ -6,5 +6,5 @@ project benchmarks_game {
 }
 
 program benchmarks_game {
-    start: benchmarks_game__benchmarks_game_status,
+    main: benchmarks_game__benchmarks_game_status,
 }

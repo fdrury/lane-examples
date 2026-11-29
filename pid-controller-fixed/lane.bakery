@@ -6,5 +6,5 @@ project pid_controller_fixed {
 }
 
 program pid_controller_fixed {
-    start: pid_controller_fixed__pid_controller_fixed_status,
+    main: pid_controller_fixed__pid_controller_fixed_status,
 }

@@ -6,5 +6,5 @@ project ring_buffer_crc {
 }
 
 program ring_buffer_crc {
-    start: ring_buffer_crc__ring_buffer_crc_status,
+    main: ring_buffer_crc__ring_buffer_crc_status,
 }

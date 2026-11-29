@@ -5,5 +5,5 @@ project crc_bench {
 }
 
 program crc_bench {
-    start: crc_bench__crc_bench_status,
+    main: crc_bench__crc_bench_status,
 }

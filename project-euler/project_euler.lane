@@ -3,7 +3,7 @@ use local numbers { prime__flag, greatest_common_divisor__count_i, reversed__cou
 // Project Euler, problems 1 to 10 (https://projecteuler.net/archives),
 // each computed from its problem's numbers; the program prints only the
 // answers. Problem 8's 1000-digit number is the problem's own data.
-// Run: lane run project_euler.lane --start project_euler__project_euler_status
+// Run: lane run project_euler.lane --main project_euler__project_euler_status
 
 // Problem 1: numbers below 1000 that 3 or 5 divides.
 constant PROBLEM_1_LIMIT__COUNT_I := 1000;
