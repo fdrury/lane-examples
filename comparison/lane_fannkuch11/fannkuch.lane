@@ -7,8 +7,8 @@
 constant EVEN__COUNT_I := 2;
 
 function fannkuch__fannkuch_result(elements__count_i range 1 to ELEMENT_LIMIT__COUNT_I) {
-    variable permutation__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I - 1 := { all 0 };
-    variable counts__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I := { all 0 };
+    variable permutation__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I - 1 := { all := 0 };
+    variable counts__count_i[ELEMENT_LIMIT__COUNT_I] range 0 to ELEMENT_LIMIT__COUNT_I := { all := 0 };
     variable rotated__count_i range 1 to ELEMENT_LIMIT__COUNT_I := elements__count_i;
     variable permutations__count_i range 0 to 1_000_000_000 := 0;
     variable result__fannkuch_result := Fannkuch_Result {

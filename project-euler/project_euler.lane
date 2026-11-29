@@ -209,7 +209,7 @@ function problem_9__right_triangle_n(void) {
 
 // The sieve of Eratosthenes, then the sum of what it leaves.
 function problem_10__count_i(void) range 0 to 1_000_000_000_000_000 {
-    variable composite__flag[PROBLEM_10_LIMIT__COUNT_I] := { all false };
+    variable composite__flag[PROBLEM_10_LIMIT__COUNT_I] := { all := false };
     variable sum__count_i range 0 to 1_000_000_000_000_000 := 0;
     variable prime__count_i range 2 to PROBLEM_10_LIMIT__COUNT_I := SMALLEST_PRIME__COUNT_I;
     start context_primes if (prime__count_i * prime__count_i) < PROBLEM_10_LIMIT__COUNT_I {

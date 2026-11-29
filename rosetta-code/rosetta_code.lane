@@ -111,7 +111,7 @@ procedure fizz_buzz(void) {
 
 procedure sieve(void) {
     // `composite__flag[first + n]` is about the number n.
-    variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all false };
+    variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all := false };
     variable prime__count_i range 2 to SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
     start context_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
         start context_mark if not composite__flag[first + prime__count_i] {
@@ -187,7 +187,7 @@ procedure ackermann_table(void) {
 
 procedure doors(void) {
     // `open__flag[first + k]` is about door k + 1.
-    variable open__flag[DOORS__COUNT_I] := { all false };
+    variable open__flag[DOORS__COUNT_I] := { all := false };
     start context_passes if context_passes.restarts() < DOORS__COUNT_I {
         constant STEP__COUNT_I := context_passes.restarts() + 1;
         variable door__count_i range 1 to 2 * DOORS__COUNT_I := STEP__COUNT_I;
