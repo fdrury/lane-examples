@@ -90,7 +90,7 @@ procedure kalman_filter__kalman_filter_status(void) {
         // A row of the table: each position to the centimetre, by the
         // bakery's `metres` format.
         start context_report if (STEP__COUNT_I rem REPORT_EVERY__COUNT_I) == 0 {
-            write_output("{STEP__COUNT_I:step}{true_position__metres_f:metres}{measured__metres_f:metres}{now__estimate.position__metres_f:metres}\n");
+            write_output("{STEP__COUNT_I:number}{true_position__metres_f:metres}{measured__metres_f:metres}{now__estimate.position__metres_f:metres}\n");
             leave context_report;
         } end context_report
         restart context_steps;

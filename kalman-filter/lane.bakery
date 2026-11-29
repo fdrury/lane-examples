@@ -10,7 +10,7 @@ program kalman_filter {
 }
 
 // A step number, in the table's first column.
-format step {
+format number {
     width: 4,
 }
 
