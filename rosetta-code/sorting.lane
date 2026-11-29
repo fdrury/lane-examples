@@ -5,13 +5,13 @@ constant HALVES__COUNT_I := 2;
 
 function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
         range -1_000_000 .. 1_000_000
--- requires values__count_i.length == LIST_LENGTH__COUNT_I;
+-- requires values__count_i.capacity() == LIST_LENGTH__COUNT_I;
 {
     variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 .. 1_000_000;
     list__count_i := values__count_i;
     start context_passes {
         variable swapped__flag := false;
-        start context_pairs if context_pairs.restarts() < (list__count_i.length - 1) {
+        start context_pairs if context_pairs.restarts() < (list__count_i.capacity() - 1) {
             constant AT__COUNT_I := context_pairs.restarts();
             constant LEFT__COUNT_I := list__count_i[first + AT__COUNT_I];
             constant RIGHT__COUNT_I := list__count_i[first + AT__COUNT_I + 1];
@@ -31,7 +31,7 @@ function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
 
 function position__count_i_n(sorted__count_i[] range -1_000_000 .. 1_000_000,
         wanted__count_i range -1_000_000 .. 1_000_000) range 0 .. LIST_LENGTH__COUNT_I
--- requires sorted__count_i.length == LIST_LENGTH__COUNT_I;
+-- requires sorted__count_i.capacity() == LIST_LENGTH__COUNT_I;
 {
     // The number is at `low` or after it, and before `high`, if anywhere.
     variable low__count_i range 0 .. LIST_LENGTH__COUNT_I := 0;

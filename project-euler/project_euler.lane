@@ -172,7 +172,7 @@ function problem_7__count_i(void) range 2 .. 1_000_000 {
 
 function problem_8__count_i(void) range 0 .. 2_541_865_828_329 {
     variable best__count_i range 0 .. 2_541_865_828_329 := 0;
-    constant WINDOWS__COUNT_I := (THOUSAND_DIGITS__TEXT.length - ADJACENT_DIGITS__COUNT_I) + 1;
+    constant WINDOWS__COUNT_I := (THOUSAND_DIGITS__TEXT.capacity() - ADJACENT_DIGITS__COUNT_I) + 1;
     start context_windows if context_windows.restarts() < WINDOWS__COUNT_I {
         variable product__count_i range 0 .. 2_541_865_828_329 := 1;
         start context_digits for digit__character in THOUSAND_DIGITS__TEXT[first + context_windows.restarts() .. first + context_windows.restarts() + (ADJACENT_DIGITS__COUNT_I - 1)] {

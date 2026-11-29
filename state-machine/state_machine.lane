@@ -247,7 +247,7 @@ procedure state_machine__state_machine_status(void) {
         restart context_states;
     } end context_states
     start context_summary {
-        constant COVERED__COUNT_I := covered__transition_set.size();
+        constant COVERED__COUNT_I := covered__transition_set.used();
         write_output("{COVERED__COUNT_I} of {TRANSITIONS__COUNT_I} transitions taken\n");
         start context_status if COVERED__COUNT_I == TRANSITIONS__COUNT_I {
             return COVERED__STATE_MACHINE_STATUS;
