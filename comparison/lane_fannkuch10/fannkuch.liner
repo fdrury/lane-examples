@@ -8,4 +8,4 @@ constant ELEMENT_LIMIT__COUNT_I := 12;
 
 // The checksum and the most flips for permutations of `elements__count_i`
 // elements.
-function fannkuch__fannkuch_result(elements__count_i range 1 to ELEMENT_LIMIT__COUNT_I);
+function fannkuch__fannkuch_result(elements__count_i range 1 .. ELEMENT_LIMIT__COUNT_I);

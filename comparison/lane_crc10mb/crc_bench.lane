@@ -7,7 +7,7 @@ constant PERIOD__COUNT_I := 251;
 
 procedure crc_bench__crc_bench_status(void) {
     variable crc__bits32 := CRC32_START__BITS32;
-    variable index__count_i range 0 to BYTES__COUNT_I := 0;
+    variable index__count_i range 0 .. BYTES__COUNT_I := 0;
     start context_bytes if index__count_i < BYTES__COUNT_I {
         crc__bits32 := crc32_after__bits32(crc__bits32, to_byte(index__count_i rem PERIOD__COUNT_I));
         index__count_i := index__count_i + 1;

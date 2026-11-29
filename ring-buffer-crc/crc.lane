@@ -53,7 +53,7 @@ function crc16_after__bits16(crc__bits16, byte__byte) {
     return value__bits16;
 }
 
-function hex_digits__text(value__bits32, digits__count_i range 1 to 8) {
+function hex_digits__text(value__bits32, digits__count_i range 1 .. 8) {
     variable digits__text[8] := { all := " " };
     start context_digits if context_digits.restarts() < digits__count_i {
         constant SHIFT__COUNT_I := DIGIT_BITS__COUNT_I * ((digits__count_i - 1) - context_digits.restarts());

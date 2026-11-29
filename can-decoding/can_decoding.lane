@@ -70,17 +70,17 @@ constant GEAR_NAMES__GEAR_NAME[Gear_State] := {
 };
 
 // One hex digit of a byte, the high or the low half.
-function high_nibble__count_i(b__byte) range 0 to 15 {
+function high_nibble__count_i(b__byte) range 0 .. 15 {
     constant VALUE__COUNT_I := to_count(b__byte);
     return (VALUE__COUNT_I / SIXTEEN__COUNT_I).round_toward_zero();
 }
 
-function low_nibble__count_i(b__byte) range 0 to 15 {
+function low_nibble__count_i(b__byte) range 0 .. 15 {
     constant VALUE__COUNT_I := to_count(b__byte);
     return VALUE__COUNT_I rem SIXTEEN__COUNT_I;
 }
 
-function hex_digit__character(nibble__count_i range 0 to 15) {
+function hex_digit__character(nibble__count_i range 0 .. 15) {
     return HEX_DIGITS__TEXT[first + nibble__count_i];
 }
 

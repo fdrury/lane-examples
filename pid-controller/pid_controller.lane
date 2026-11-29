@@ -17,7 +17,7 @@ constant SECOND_SETPOINT__METRES_PER_SECOND_F := 12.0f;
 constant TWO_PERCENT__COUNT_F := 0.02f;
 
 // The setpoint at a step.
-function setpoint_at__metres_per_second_f(step__count_i range 0 to 1000) {
+function setpoint_at__metres_per_second_f(step__count_i range 0 .. 1000) {
     return FIRST_SETPOINT__METRES_PER_SECOND_F if step__count_i < SWITCH_STEP__COUNT_I;
     return SECOND_SETPOINT__METRES_PER_SECOND_F;
 }
@@ -29,7 +29,7 @@ procedure pid_controller__pid_controller_status(void) {
     variable status__pid_controller_status := NOT_SETTLED__PID_CONTROLLER_STATUS;
     variable pid__pid_state := switched_on__pid_state();
     variable speed__metres_per_second_f := 0.0f;
-    variable step__count_i range 0 to 300 := 0;
+    variable step__count_i range 0 .. 300 := 0;
     write_output("   time(s)  setpoint  measured output(N)\n");
     start context_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_F := to_float(step__count_i) * DT__SECONDS_F;

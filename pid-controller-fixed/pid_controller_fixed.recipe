@@ -16,14 +16,14 @@ unit newton_seconds_per_metres_per_second is (newtons * seconds) / metres_per_se
 // error so far (to a tenth of a millimetre), and the error at the last
 // step (to a millimetre a second).
 record Pid_State {
-    integral__metres_q range -1000.0 to 1000.0 delta 0.0001;
-    previous_error__metres_per_second_q range -2000.0 to 2000.0 delta 0.001;
+    integral__metres_q range -1000.0 .. 1000.0 delta 0.0001;
+    previous_error__metres_per_second_q range -2000.0 .. 2000.0 delta 0.001;
 }
 
 // One step's answer: the throttle force, to a hundredth of a newton, and
 // the memory after the step.
 record Pid_Step {
-    throttle__newtons_q range 0.0 to 2000.0 delta 0.01;
+    throttle__newtons_q range 0.0 .. 2000.0 delta 0.01;
     state__pid_state;
 }
 

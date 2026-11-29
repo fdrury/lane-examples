@@ -17,10 +17,10 @@ constant INTEGRAL_LIMIT__METRES_Q delta 0.0001 := (MAX_THROTTLE__NEWTONS_Q / KI_
 function switched_on__pid_state(void);
 
 // The error: how far the measured speed is below the setpoint.
-function tracking_error__metres_per_second_q(setpoint__metres_per_second_q range 0.0 to 1000.0 delta 0.001,
-        measured__metres_per_second_q range -1000.0 to 1000.0 delta 0.001)
-        range -2000.0 to 2000.0 delta 0.001;
+function tracking_error__metres_per_second_q(setpoint__metres_per_second_q range 0.0 .. 1000.0 delta 0.001,
+        measured__metres_per_second_q range -1000.0 .. 1000.0 delta 0.001)
+        range -2000.0 .. 2000.0 delta 0.001;
 
 // One control step: the throttle force, and the memory after it.
-function stepped__pid_step(now__pid_state, error__metres_per_second_q range -2000.0 to 2000.0 delta 0.001,
-        dt__seconds_q range 0.01 to 1.0 delta 0.01);
+function stepped__pid_step(now__pid_state, error__metres_per_second_q range -2000.0 .. 2000.0 delta 0.001,
+        dt__seconds_q range 0.01 .. 1.0 delta 0.01);

@@ -9,17 +9,17 @@ unit celsius;
 
 // The engine frame: speed, coolant temperature, and the gear.
 record Engine_Frame {
-    speed__quarter_revolutions_per_minute_i range 0 to 65_535;
-    coolant__celsius_i range -88 to 167;
+    speed__quarter_revolutions_per_minute_i range 0 .. 65_535;
+    coolant__celsius_i range -88 .. 167;
     gear__gear_state_n;
 }
 
 // The wheel frame: four wheel speeds.
 record Wheel_Frame {
-    front_left__kilometres_per_hour_i range 0 to 4095;
-    front_right__kilometres_per_hour_i range 0 to 4095;
-    rear_left__kilometres_per_hour_i range 0 to 4095;
-    rear_right__kilometres_per_hour_i range 0 to 4095;
+    front_left__kilometres_per_hour_i range 0 .. 4095;
+    front_right__kilometres_per_hour_i range 0 .. 4095;
+    rear_left__kilometres_per_hour_i range 0 .. 4095;
+    rear_right__kilometres_per_hour_i range 0 .. 4095;
 }
 
 // A gear's name, for the printed output.
@@ -58,10 +58,10 @@ encoding Engine_Frame engine_can {
     byte[8],
     MOST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_MOST_SIGNIFICANT__BIT_NUMBERING,
-    speed__quarter_revolutions_per_minute_i := bits[first + 0 for 16],
-    coolant__celsius_i := bits[first + 16 for 8] TWOS_COMPLEMENT__SIGNEDNESS offset 40,
-    gear__gear_state_n := bits[first + 24 for 2],
-    unused := bits[first + 26 for all],
+    speed__quarter_revolutions_per_minute_i := bits[first + 0 .. first + 15],
+    coolant__celsius_i := bits[first + 16 .. first + 23] TWOS_COMPLEMENT__SIGNEDNESS offset 40,
+    gear__gear_state_n := bits[first + 24 .. first + 25],
+    unused := bits[first + 26 .. last],
 }
 
 // Little-endian (Intel) wheel frame: four 12-bit speeds, then unused bits.
@@ -69,9 +69,9 @@ encoding Wheel_Frame wheel_can {
     byte[8],
     LEAST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_LEAST_SIGNIFICANT__BIT_NUMBERING,
-    front_left__kilometres_per_hour_i := bits[first + 0 for 12],
-    front_right__kilometres_per_hour_i := bits[first + 12 for 12],
-    rear_left__kilometres_per_hour_i := bits[first + 24 for 12],
-    rear_right__kilometres_per_hour_i := bits[first + 36 for 12],
-    unused := bits[first + 48 for all],
+    front_left__kilometres_per_hour_i := bits[first + 0 .. first + 11],
+    front_right__kilometres_per_hour_i := bits[first + 12 .. first + 23],
+    rear_left__kilometres_per_hour_i := bits[first + 24 .. first + 35],
+    rear_right__kilometres_per_hour_i := bits[first + 36 .. first + 47],
+    unused := bits[first + 48 .. last],
 }

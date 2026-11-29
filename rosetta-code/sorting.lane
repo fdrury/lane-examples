@@ -3,11 +3,11 @@
 
 constant HALVES__COUNT_I := 2;
 
-function bubble_sorted__count_i(values__count_i[] range -1_000_000 to 1_000_000)
-        range -1_000_000 to 1_000_000
+function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
+        range -1_000_000 .. 1_000_000
 -- requires values__count_i.length == LIST_LENGTH__COUNT_I;
 {
-    variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 to 1_000_000;
+    variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 .. 1_000_000;
     list__count_i := values__count_i;
     start context_passes {
         variable swapped__flag := false;
@@ -29,13 +29,13 @@ function bubble_sorted__count_i(values__count_i[] range -1_000_000 to 1_000_000)
     return list__count_i;
 }
 
-function position__count_i_n(sorted__count_i[] range -1_000_000 to 1_000_000,
-        wanted__count_i range -1_000_000 to 1_000_000) range 0 to LIST_LENGTH__COUNT_I
+function position__count_i_n(sorted__count_i[] range -1_000_000 .. 1_000_000,
+        wanted__count_i range -1_000_000 .. 1_000_000) range 0 .. LIST_LENGTH__COUNT_I
 -- requires sorted__count_i.length == LIST_LENGTH__COUNT_I;
 {
     // The number is at `low` or after it, and before `high`, if anywhere.
-    variable low__count_i range 0 to LIST_LENGTH__COUNT_I := 0;
-    variable high__count_i range 0 to LIST_LENGTH__COUNT_I := LIST_LENGTH__COUNT_I;
+    variable low__count_i range 0 .. LIST_LENGTH__COUNT_I := 0;
+    variable high__count_i range 0 .. LIST_LENGTH__COUNT_I := LIST_LENGTH__COUNT_I;
     start context_halve if low__count_i < high__count_i {
         constant MIDDLE__COUNT_I := low__count_i + ((high__count_i - low__count_i) / HALVES__COUNT_I).round_toward_zero();
         constant VALUE__COUNT_I := sorted__count_i[first + MIDDLE__COUNT_I];

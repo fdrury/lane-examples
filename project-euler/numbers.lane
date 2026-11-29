@@ -4,8 +4,8 @@
 constant DECIMAL_BASE__COUNT_I := 10;
 constant SMALLEST_PRIME__COUNT_I := 2;
 
-function prime__flag(number__count_i range 0 to NUMBER_LIMIT__COUNT_I) {
-    variable divisor__count_i range 2 to 1_000_001 := SMALLEST_PRIME__COUNT_I;
+function prime__flag(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I) {
+    variable divisor__count_i range 2 .. 1_000_001 := SMALLEST_PRIME__COUNT_I;
     return false if number__count_i < SMALLEST_PRIME__COUNT_I;
     start context_divisors if (divisor__count_i * divisor__count_i) <= number__count_i {
         return false if (number__count_i rem divisor__count_i) == 0;
@@ -15,10 +15,10 @@ function prime__flag(number__count_i range 0 to NUMBER_LIMIT__COUNT_I) {
     return true;
 }
 
-function greatest_common_divisor__count_i(a__count_i range 0 to NUMBER_LIMIT__COUNT_I,
-        b__count_i range 0 to NUMBER_LIMIT__COUNT_I) range 0 to NUMBER_LIMIT__COUNT_I {
-    variable larger__count_i range 0 to NUMBER_LIMIT__COUNT_I := a__count_i;
-    variable smaller__count_i range 0 to NUMBER_LIMIT__COUNT_I := b__count_i;
+function greatest_common_divisor__count_i(a__count_i range 0 .. NUMBER_LIMIT__COUNT_I,
+        b__count_i range 0 .. NUMBER_LIMIT__COUNT_I) range 0 .. NUMBER_LIMIT__COUNT_I {
+    variable larger__count_i range 0 .. NUMBER_LIMIT__COUNT_I := a__count_i;
+    variable smaller__count_i range 0 .. NUMBER_LIMIT__COUNT_I := b__count_i;
     start context_euclid if smaller__count_i > 0 {
         constant REMAINDER__COUNT_I := larger__count_i rem smaller__count_i;
         larger__count_i := smaller__count_i;
@@ -28,10 +28,10 @@ function greatest_common_divisor__count_i(a__count_i range 0 to NUMBER_LIMIT__CO
     return larger__count_i;
 }
 
-function reversed__count_i(number__count_i range 0 to NUMBER_LIMIT__COUNT_I)
-        range 0 to NUMBER_LIMIT__COUNT_I {
-    variable rest__count_i range 0 to NUMBER_LIMIT__COUNT_I := number__count_i;
-    variable backwards__count_i range 0 to NUMBER_LIMIT__COUNT_I := 0;
+function reversed__count_i(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I)
+        range 0 .. NUMBER_LIMIT__COUNT_I {
+    variable rest__count_i range 0 .. NUMBER_LIMIT__COUNT_I := number__count_i;
+    variable backwards__count_i range 0 .. NUMBER_LIMIT__COUNT_I := 0;
     start context_digits if rest__count_i > 0 {
         backwards__count_i := (backwards__count_i * DECIMAL_BASE__COUNT_I) + (rest__count_i rem DECIMAL_BASE__COUNT_I);
         rest__count_i := (rest__count_i / DECIMAL_BASE__COUNT_I).round_toward_zero();

@@ -42,7 +42,7 @@ function crcs_through_ring__crc_pair(message__text[])
     variable ring__byte_ring := empty_ring__byte_ring();
     variable crc32__bits32 := CRC32_START__BITS32;
     variable crc16__bits16 := CRC16_START__BITS16;
-    variable sent__count_i range 0 to MESSAGE_LIMIT__COUNT_I := 0;
+    variable sent__count_i range 0 .. MESSAGE_LIMIT__COUNT_I := 0;
     start context_flow {
         start context_step if (sent__count_i < message__text.size()) and (ring__byte_ring.held__count_i < RING_CAPACITY__COUNT_I) {
             constant BYTE__BYTE := to_byte(character_code(message__text[first + sent__count_i]));
@@ -69,7 +69,7 @@ function crcs_through_ring__crc_pair(message__text[])
 
 // Prints one CRC beside its expected value, and gives whether they
 // match.
-procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bits32, digits__count_i range 1 to 8) {
+procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bits32, digits__count_i range 1 .. 8) {
     constant GOT__TEXT := hex_digits__text(crc__bits32, digits__count_i);
     constant WANTED__TEXT := hex_digits__text(expected__bits32, digits__count_i);
     start context_match if crc__bits32 == expected__bits32 {

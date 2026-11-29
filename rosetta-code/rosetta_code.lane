@@ -112,10 +112,10 @@ procedure fizz_buzz(void) {
 procedure sieve(void) {
     // `composite__flag[first + n]` is about the number n.
     variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all := false };
-    variable prime__count_i range 2 to SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
+    variable prime__count_i range 2 .. SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
     start context_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
         start context_mark if not composite__flag[first + prime__count_i] {
-            variable multiple__count_i range 0 to 2 * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
+            variable multiple__count_i range 0 .. 2 * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
             start context_multiples if multiple__count_i <= SIEVE_LIMIT__COUNT_I {
                 composite__flag[first + multiple__count_i] := true;
                 multiple__count_i := multiple__count_i + prime__count_i;
@@ -141,7 +141,7 @@ procedure sieve(void) {
 
 // Move `disks__count_i` disks from one peg to another: the ones above
 // the largest out of the way, the largest, then those back on top.
-procedure hanoi(disks__count_i range 1 to HANOI_DISKS__COUNT_I, from__character,
+procedure hanoi(disks__count_i range 1 .. HANOI_DISKS__COUNT_I, from__character,
         to__character, via__character)
 -- recursion <= HANOI_DEPTH__COUNT_I;
 -- decreases disks__count_i - 1;
@@ -160,8 +160,8 @@ procedure hanoi(disks__count_i range 1 to HANOI_DISKS__COUNT_I, from__character,
 
 // A(0, n) is n + 1, A(m, 0) is A(m - 1, 1), and A(m, n) is
 // A(m - 1, A(m, n - 1)).
-function ackermann__count_i(m__count_i range 0 to ACKERMANN_M_LIMIT__COUNT_I,
-        n__count_i range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I) range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I
+function ackermann__count_i(m__count_i range 0 .. ACKERMANN_M_LIMIT__COUNT_I,
+        n__count_i range 0 .. ACKERMANN_VALUE_LIMIT__COUNT_I) range 0 .. ACKERMANN_VALUE_LIMIT__COUNT_I
 -- recursion <= ACKERMANN_DEPTH__COUNT_I;
 -- decreases m__count_i, n__count_i;
 {
@@ -190,7 +190,7 @@ procedure doors(void) {
     variable open__flag[DOORS__COUNT_I] := { all := false };
     start context_passes if context_passes.restarts() < DOORS__COUNT_I {
         constant STEP__COUNT_I := context_passes.restarts() + 1;
-        variable door__count_i range 1 to 2 * DOORS__COUNT_I := STEP__COUNT_I;
+        variable door__count_i range 1 .. 2 * DOORS__COUNT_I := STEP__COUNT_I;
         start context_toggle if door__count_i <= DOORS__COUNT_I {
             open__flag[first + (door__count_i - 1)] := not open__flag[first + (door__count_i - 1)];
             door__count_i := door__count_i + STEP__COUNT_I;
@@ -215,7 +215,7 @@ procedure doors(void) {
 // digit is doubled (a two-digit result counts as its digits' sum), and
 // the total must end in 0.
 function luhn_valid__flag(number__text[]) {
-    variable total__count_i range 0 to 10_000 := 0;
+    variable total__count_i range 0 .. 10_000 := 0;
     start context_digits if context_digits.restarts() < number__text.size() {
         constant DIGIT__CHARACTER := number__text[number__text.size() - (context_digits.restarts() + 1)];
         constant DIGIT__COUNT_I := character_code(DIGIT__CHARACTER) - character_code("0");
@@ -245,7 +245,7 @@ procedure show_luhn(number__text[]) {
     return;
 }
 
-procedure show_roman(number__count_i range 1 to 3999) {
+procedure show_roman(number__count_i range 1 .. 3999) {
     constant NUMERAL__ROMAN_NUMERAL := roman_of__roman_numeral(number__count_i);
     write_output("{number__count_i} is {NUMERAL__ROMAN_NUMERAL}\n");
     return;
@@ -296,9 +296,9 @@ procedure sort_and_search(void) {
     return;
 }
 
-function gcd__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_000_000) range 0 to 1_000_000 {
-    variable larger__count_i range 0 to 1_000_000 := a__count_i;
-    variable smaller__count_i range 0 to 1_000_000 := b__count_i;
+function gcd__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_000_000) range 0 .. 1_000_000 {
+    variable larger__count_i range 0 .. 1_000_000 := a__count_i;
+    variable smaller__count_i range 0 .. 1_000_000 := b__count_i;
     start context_euclid if smaller__count_i > 0 {
         constant REMAINDER__COUNT_I := larger__count_i rem smaller__count_i;
         larger__count_i := smaller__count_i;
@@ -309,7 +309,7 @@ function gcd__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_0
 }
 
 // The least common multiple of two numbers, at least one not 0.
-function lcm__count_i(a__count_i range 0 to 1_000_000, b__count_i range 0 to 1_000_000) range 0 to 1_000_000_000_000
+function lcm__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_000_000) range 0 .. 1_000_000_000_000
 -- requires (a__count_i > 0) or (b__count_i > 0);
 {
     return (a__count_i / gcd__count_i(a__count_i, b__count_i)).round_toward_zero() * b__count_i;

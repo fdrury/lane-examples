@@ -4,14 +4,14 @@
 constant NUMBER_LIMIT__COUNT_I := 1_000_000_000_000;
 
 // Whether a number is prime, by trial division up to its square root.
-function prime__flag(number__count_i range 0 to NUMBER_LIMIT__COUNT_I);
+function prime__flag(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I);
 
 // The greatest common divisor of two numbers, by Euclid's algorithm; 0
 // only when both are 0.
-function greatest_common_divisor__count_i(a__count_i range 0 to NUMBER_LIMIT__COUNT_I,
-        b__count_i range 0 to NUMBER_LIMIT__COUNT_I) range 0 to NUMBER_LIMIT__COUNT_I;
+function greatest_common_divisor__count_i(a__count_i range 0 .. NUMBER_LIMIT__COUNT_I,
+        b__count_i range 0 .. NUMBER_LIMIT__COUNT_I) range 0 .. NUMBER_LIMIT__COUNT_I;
 
 // A number with its decimal digits in the opposite order: 9_009 for
 // 9_009, 21 for 120.
-function reversed__count_i(number__count_i range 0 to NUMBER_LIMIT__COUNT_I)
-        range 0 to NUMBER_LIMIT__COUNT_I;
+function reversed__count_i(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I)
+        range 0 .. NUMBER_LIMIT__COUNT_I;

@@ -220,7 +220,7 @@ versions were written later.**
 | **Total** | **190** | **99** | **86** |
 
 These C and Rust versions use plain 64-bit integers with no checks that
-a sum cannot overflow. Lane's ranges prove it (`range 0 to 1_000_000_000_000_000`).
+a sum cannot overflow. Lane's ranges prove it (`range 0 .. 1_000_000_000_000_000`).
 Rust's iterator chains (`(1..1000).filter(..).sum()`) are what make its
 shortest entries.
 
