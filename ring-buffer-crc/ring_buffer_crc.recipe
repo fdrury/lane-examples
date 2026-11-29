@@ -25,7 +25,7 @@ choice Ring_Buffer_Crc_Status {
     FAILED__RING_BUFFER_CRC_STATUS,
 }
 
-encoding exit_code of Ring_Buffer_Crc_Status {
+encoding Ring_Buffer_Crc_Status exit_code {
     PASSED__RING_BUFFER_CRC_STATUS := 0,
     FAILED__RING_BUFFER_CRC_STATUS := 1,
 }

@@ -11,6 +11,6 @@ choice Rosetta_Code_Status {
     DONE__ROSETTA_CODE_STATUS,
 }
 
-encoding exit_code of Rosetta_Code_Status {
+encoding Rosetta_Code_Status exit_code {
     DONE__ROSETTA_CODE_STATUS := 0,
 }

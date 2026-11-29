@@ -15,7 +15,7 @@ choice Number_Formats_Status {
     UNBALANCED__NUMBER_FORMATS_STATUS,
 }
 
-encoding exit_code of Number_Formats_Status {
+encoding Number_Formats_Status exit_code {
     BALANCED__NUMBER_FORMATS_STATUS := 0,
     UNBALANCED__NUMBER_FORMATS_STATUS := 1,
 }

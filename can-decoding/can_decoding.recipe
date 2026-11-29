@@ -39,13 +39,13 @@ choice Can_Decoding_Status {
     BAD_FRAME__CAN_DECODING_STATUS,
 }
 
-encoding exit_code of Can_Decoding_Status {
+encoding Can_Decoding_Status exit_code {
     OK__CAN_DECODING_STATUS := 0,
     BAD_FRAME__CAN_DECODING_STATUS := 1,
 }
 
 // Each gear's raw value; 3 decodes to no member, so the gear is null.
-encoding engine_can of Gear_State {
+encoding Gear_State engine_can {
     PARK__GEAR_STATE := 0b00,
     DRIVE__GEAR_STATE := 0b01,
     REVERSE__GEAR_STATE := 0b10,
@@ -54,7 +54,7 @@ encoding engine_can of Gear_State {
 
 // Big-endian (Motorola) engine frame: speed in bytes 0 and 1, coolant in
 // byte 2 (signed, value = raw + 40), gear in the top 2 bits of byte 3.
-encoding engine_can of Engine_Frame {
+encoding Engine_Frame engine_can {
     byte[8],
     MOST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_MOST_SIGNIFICANT__BIT_NUMBERING,
@@ -65,7 +65,7 @@ encoding engine_can of Engine_Frame {
 }
 
 // Little-endian (Intel) wheel frame: four 12-bit speeds, then unused bits.
-encoding wheel_can of Wheel_Frame {
+encoding Wheel_Frame wheel_can {
     byte[8],
     LEAST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_LEAST_SIGNIFICANT__BIT_NUMBERING,

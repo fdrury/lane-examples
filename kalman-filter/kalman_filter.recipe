@@ -27,7 +27,7 @@ choice Kalman_Filter_Status {
     LOST__KALMAN_FILTER_STATUS,
 }
 
-encoding exit_code of Kalman_Filter_Status {
+encoding Kalman_Filter_Status exit_code {
     TRACKED__KALMAN_FILTER_STATUS := 0,
     LOST__KALMAN_FILTER_STATUS := 1,
 }

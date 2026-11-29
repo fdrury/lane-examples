@@ -29,7 +29,7 @@ choice Pid_Controller_Status {
     NOT_SETTLED__PID_CONTROLLER_STATUS,
 }
 
-encoding exit_code of Pid_Controller_Status {
+encoding Pid_Controller_Status exit_code {
     SETTLED__PID_CONTROLLER_STATUS := 0,
     NOT_SETTLED__PID_CONTROLLER_STATUS := 1,
 }

@@ -3,7 +3,7 @@ choice Crc_Bench_Status {
     FAILED__CRC_BENCH_STATUS,
 }
 
-encoding exit_code of Crc_Bench_Status {
+encoding Crc_Bench_Status exit_code {
     PASSED__CRC_BENCH_STATUS := 0,
     FAILED__CRC_BENCH_STATUS := 1,
 }
