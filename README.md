@@ -38,7 +38,7 @@ lane build ring_buffer_crc.lane --start ring_buffer_crc__ring_buffer_crc_status
 | `ring-buffer-crc` | A message passes through a 4-byte ring buffer; the reader keeps CRC-32 and CRC-16/CCITT-FALSE, bit by bit | `123456789` gives CBF43926 and 29B1; two more messages against values computed elsewhere | 166 | 13 |
 | `state-machine` | A pedestrian crossing controller: 6 states, 4 events, every pair handled with `on`; a script takes all 24 transitions | the run fails if any transition is never taken | 368 | 20 |
 | `project-euler` | Problems 1 to 10, answers only | the known answers, in `project_euler.expected` | 269 | 45 |
-| `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 435 | 55 |
+| `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 434 | 55 |
 | `benchmarks-game` | fannkuch-redux for 7 elements | the published output, 228 and `Pfannkuchen(7) = 16` | 82 | 17 |
 | `number-formats` | Named formats from the bakery: a receipt in dollars from cents, feet from metres, Fahrenheit from Celsius, a register in hex, binary and octal, and floats rounded by each of the five methods | the receipt's total; the rest checked by hand (0.125 is a true half, 2.675 a float just below one) | 64 | 2 |
 
@@ -49,12 +49,15 @@ files; contexts are `start context_` lines.
 statements, decisions and MC/DC from the one script. Hanoi and
 Ackermann recurse, as the other languages' entries do, each with its
 depth stated and a measure each call makes smaller (R5, LN-065); the
-ranges prove both. They kept their pending work on an explicit stack
+ranges prove Hanoi's both, and that each Ackermann call makes its pair
+smaller in order. They kept their pending work on an explicit stack
 before bounded recursion was built, which took 44 and 26 lines against
 16 and 9 now; design notes 6.1b keeps the explicit-stack technique for
-problems with no small depth. Ackermann's measure counts m as more than
-any n (`m * 1001 + n`), so its stated depth, 4,003, is far above the
-126 calls it reaches (LN-773, LN-774).
+problems with no small depth. Ackermann's measure is the pair
+`m__count_i, n__count_i`, compared in order (LN-773), as SPARK's
+`Subprogram_Variant` allows; its stated depth, 4,003, the number of
+pairs below the largest it can start at, is far above the 126 calls it
+reaches (LN-774), and what depth a pair proves is LN-989.
 fannkuch-redux for 10 elements takes 0.45 s natively (0.83 s before the
 native optimisation rules of design notes 13.1a) and 34 s on the VM
 (LN-708).

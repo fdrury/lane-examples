@@ -25,14 +25,14 @@ constant HANOI_DISKS__COUNT_I := 4;
 constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1;
 
 // The Ackermann function for m from 0 to 3 and n from 0 to 4. Inside, n
-// and the values stay within the value limit for those. The measure
-// counts m as more than any n, so each call makes it smaller, and its
-// largest start bounds the depth.
+// and the values stay within the value limit for those. Each call makes
+// the pair (m, n) smaller in order: m falls, or m stays and n falls. The
+// depth is the number of pairs below the largest, (3, 1000), a chain of
+// calls can't be longer (LN-989).
 constant ACKERMANN_M_LIMIT__COUNT_I := 3;
 constant ACKERMANN_N_LIMIT__COUNT_I := 4;
 constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000;
-constant ACKERMANN_STEP__COUNT_I := ACKERMANN_VALUE_LIMIT__COUNT_I + 1;
-constant ACKERMANN_DEPTH__COUNT_I := (ACKERMANN_M_LIMIT__COUNT_I * ACKERMANN_STEP__COUNT_I)
+constant ACKERMANN_DEPTH__COUNT_I := (ACKERMANN_M_LIMIT__COUNT_I * (ACKERMANN_VALUE_LIMIT__COUNT_I + 1))
         + ACKERMANN_VALUE_LIMIT__COUNT_I;
 
 // The 100 doors, all closed at first; pass k toggles every k-th door.
@@ -163,7 +163,7 @@ procedure hanoi(disks__count_i range 1 to HANOI_DISKS__COUNT_I, from__character,
 function ackermann__count_i(m__count_i range 0 to ACKERMANN_M_LIMIT__COUNT_I,
         n__count_i range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I) range 0 to ACKERMANN_VALUE_LIMIT__COUNT_I
 -- recursion <= ACKERMANN_DEPTH__COUNT_I;
--- decreases (m__count_i * ACKERMANN_STEP__COUNT_I) + n__count_i;
+-- decreases m__count_i, n__count_i;
 {
     return n__count_i + 1 if m__count_i < 1;
     return ackermann__count_i(m__count_i - 1, 1) if n__count_i < 1;

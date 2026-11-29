@@ -174,8 +174,9 @@ guide. Where they differ in what they do:
   bounded recursion, it took 44 lines.
 - **Ackermann**: Rust prints one value, A(3,4); C, Ada and Lane print a
   table. Lane also bounds both arguments, and states a depth and a
-  measure (`m * 1001 + n`), whose largest start, 4,003, bounds the depth
-  far above the 126 calls it reaches (LN-774).
+  measure, the pair `m__count_i, n__count_i` compared in order (LN-773);
+  its depth, 4,003, the pairs below the largest start, is far above the
+  126 calls it reaches (LN-774, LN-989).
 - **Luhn, Rust**: the first entry is an ISIN validator that calls an
   external `luhn_test` crate, so its 41 lines overstate the task. C and
   Ada test four numbers.
