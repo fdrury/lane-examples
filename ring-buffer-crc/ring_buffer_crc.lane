@@ -39,19 +39,19 @@ constant CRC16_DIGITS__COUNT_I := 4;
 function crcs_through_ring__crc_pair(message__text[])
 -- requires message__text.size() <= MESSAGE_LIMIT__COUNT_I;
 {
-    variable Ring__Byte_Ring := empty_ring__byte_ring();
+    variable ring__byte_ring := empty_ring__byte_ring();
     variable crc32__bits32 := CRC32_START__BITS32;
     variable crc16__bits16 := CRC16_START__BITS16;
     variable sent__count_i range 0 to MESSAGE_LIMIT__COUNT_I := 0;
     start context_flow {
-        start context_step if (sent__count_i < message__text.size()) and (Ring__Byte_Ring.held__count_i < RING_CAPACITY__COUNT_I) {
+        start context_step if (sent__count_i < message__text.size()) and (ring__byte_ring.held__count_i < RING_CAPACITY__COUNT_I) {
             constant BYTE__BYTE := to_byte(character_code(message__text[first + sent__count_i]));
-            Ring__Byte_Ring := Ring__Byte_Ring.pushed__byte_ring(BYTE__BYTE);
+            ring__byte_ring := ring__byte_ring.pushed__byte_ring(BYTE__BYTE);
             sent__count_i := sent__count_i + 1;
             leave context_step;
-        } else if Ring__Byte_Ring.held__count_i > 0 {
-            constant BYTE__BYTE := Ring__Byte_Ring.oldest__byte();
-            Ring__Byte_Ring := Ring__Byte_Ring.popped__byte_ring();
+        } else if ring__byte_ring.held__count_i > 0 {
+            constant BYTE__BYTE := ring__byte_ring.oldest__byte();
+            ring__byte_ring := ring__byte_ring.popped__byte_ring();
             crc32__bits32 := crc32_after__bits32(crc32__bits32, BYTE__BYTE);
             crc16__bits16 := crc16_after__bits16(crc16__bits16, BYTE__BYTE);
             leave context_step;

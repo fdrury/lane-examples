@@ -2,8 +2,8 @@
 
 // A Roman numeral up to 3999, the longest being MMMDCCCLXXXVIII (15
 // letters), and one symbol of the numerals' table, such as "M" or "CM".
-type roman_numeral is text[15];
-type roman_symbol is text[2];
+type Roman_Numeral is text[15];
+type Roman_Symbol is text[2];
 
 // The tasks print their results; the program can't fail, so it has one
 // status (R122).

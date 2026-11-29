@@ -61,7 +61,7 @@ in most cases. Errors marked "card gap" are not covered by the card.
     says `name[]` for an array parameter.
 12. **L0504** (procedure reaching its end): my slip. Card section 7 says every
     path ends in `return`, procedures too.
-13. **L0802** (`type gear_name is text[7];` in a `.lane` file): my slip. Card
+13. **L0802** (`type Gear_Name is text[7];` in a `.lane` file): my slip. Card
     section 1 says text types go in the recipe.
 14. **L0717** (`VALUE / 16` can leave a remainder): covered by card section 4.
     I wrote it in a probe, then wrote `rem` for the low nibble.

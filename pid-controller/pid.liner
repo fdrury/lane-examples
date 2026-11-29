@@ -19,4 +19,4 @@ function switched_on__pid_state(void);
 function tracking_error__metres_per_second_f(setpoint__metres_per_second_f, measured__metres_per_second_f);
 
 // One control step: the throttle force, and the memory after it.
-function stepped__pid_step(Now__Pid_State, error__metres_per_second_f, dt__seconds_f);
+function stepped__pid_step(now__pid_state, error__metres_per_second_f, dt__seconds_f);

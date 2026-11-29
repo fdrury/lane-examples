@@ -17,7 +17,7 @@ constant PROCESS_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 0.25f;
 constant MEASUREMENT__METRES_SQUARED_F := 4.0f;
 
 // Move the estimate one step ahead in time, growing its uncertainty.
-function predicted__estimate(Now__Estimate);
+function predicted__estimate(now__estimate);
 
 // Fold in a position measurement, in metres, with the Kalman gain.
-function updated__estimate(Ahead__Estimate, measured__metres_f);
+function updated__estimate(ahead__estimate, measured__metres_f);

@@ -17,12 +17,12 @@ function entered__crossing(state__crossing_state, waiting__flag) {
 // tick that brings it to the duration moves on. This is a three-way
 // comparison, the job `compare` is decided for (LN-008); until it is
 // built, the third way is an `else`.
-function ticked__crossing(Now__Crossing, duration__ticks_i range 1 to 10, then__crossing_state, then_waiting__flag) {
-    constant ELAPSED__TICKS_I := Now__Crossing.in_state__ticks_i + 1;
-    variable Later__Crossing := Now__Crossing;
+function ticked__crossing(now__crossing, duration__ticks_i range 1 to 10, then__crossing_state, then_waiting__flag) {
+    constant ELAPSED__TICKS_I := now__crossing.in_state__ticks_i + 1;
+    variable later__crossing := now__crossing;
     start context_due if ELAPSED__TICKS_I < duration__ticks_i {
-        Later__Crossing.in_state__ticks_i := ELAPSED__TICKS_I;
-        return Later__Crossing;
+        later__crossing.in_state__ticks_i := ELAPSED__TICKS_I;
+        return later__crossing;
     } else if ELAPSED__TICKS_I == duration__ticks_i {
         return entered__crossing(then__crossing_state, then_waiting__flag);
     } else {
@@ -34,86 +34,86 @@ function ticked__crossing(Now__Crossing, duration__ticks_i range 1 to 10, then__
 
 // Green, one tick later: green lasts its minimum, then until a walker
 // waits, so its time stops counting at the minimum.
-function green_ticked__crossing(Now__Crossing) {
-    variable Later__Crossing := Now__Crossing;
-    start context_waiting if Now__Crossing.waiting__flag {
-        return ticked__crossing(Now__Crossing, MINIMUM_GREEN__TICKS_I, CARS_AMBER__CROSSING_STATE, true);
+function green_ticked__crossing(now__crossing) {
+    variable later__crossing := now__crossing;
+    start context_waiting if now__crossing.waiting__flag {
+        return ticked__crossing(now__crossing, MINIMUM_GREEN__TICKS_I, CARS_AMBER__CROSSING_STATE, true);
     } end context_waiting
-    Later__Crossing.in_state__ticks_i := minimum(Now__Crossing.in_state__ticks_i + 1, MINIMUM_GREEN__TICKS_I);
-    return Later__Crossing;
+    later__crossing.in_state__ticks_i := minimum(now__crossing.in_state__ticks_i + 1, MINIMUM_GREEN__TICKS_I);
+    return later__crossing;
 }
 
 // The controller with a walker waiting.
-function with_walker__crossing(Now__Crossing) {
-    variable Later__Crossing := Now__Crossing;
-    Later__Crossing.waiting__flag := true;
-    return Later__Crossing;
+function with_walker__crossing(now__crossing) {
+    variable later__crossing := now__crossing;
+    later__crossing.waiting__flag := true;
+    return later__crossing;
 }
 
 function switched_on__crossing(void) {
     return entered__crossing(CARS_GREEN__CROSSING_STATE, false);
 }
 
-function next__crossing(Now__Crossing, event__crossing_event) {
-    start context_state on Now__Crossing.state__crossing_state {
+function next__crossing(now__crossing, event__crossing_event) {
+    start context_state on now__crossing.state__crossing_state {
         CARS_GREEN__CROSSING_STATE {
             start context_event on event__crossing_event {
                 TICK__CROSSING_EVENT {
-                    return green_ticked__crossing(Now__Crossing);
+                    return green_ticked__crossing(now__crossing);
                 }
                 BUTTON__CROSSING_EVENT {
-                    return with_walker__crossing(Now__Crossing);
+                    return with_walker__crossing(now__crossing);
                 }
                 LAMP_FAULT__CROSSING_EVENT {
                     return entered__crossing(FAULT__CROSSING_STATE, false);
                 }
                 RESET__CROSSING_EVENT {
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }
         CARS_AMBER__CROSSING_STATE {
             start context_event on event__crossing_event {
                 TICK__CROSSING_EVENT {
-                    return ticked__crossing(Now__Crossing, AMBER__TICKS_I, WALK__CROSSING_STATE, false);
+                    return ticked__crossing(now__crossing, AMBER__TICKS_I, WALK__CROSSING_STATE, false);
                 }
                 LAMP_FAULT__CROSSING_EVENT {
                     return entered__crossing(FAULT__CROSSING_STATE, false);
                 }
                 BUTTON__CROSSING_EVENT, RESET__CROSSING_EVENT {
                     // The walk is coming already.
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }
         WALK__CROSSING_STATE {
             start context_event on event__crossing_event {
                 TICK__CROSSING_EVENT {
-                    return ticked__crossing(Now__Crossing, WALK__TICKS_I, WALK_ENDING__CROSSING_STATE, false);
+                    return ticked__crossing(now__crossing, WALK__TICKS_I, WALK_ENDING__CROSSING_STATE, false);
                 }
                 LAMP_FAULT__CROSSING_EVENT {
                     return entered__crossing(FAULT__CROSSING_STATE, false);
                 }
                 BUTTON__CROSSING_EVENT, RESET__CROSSING_EVENT {
                     // Walkers are crossing now.
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }
         WALK_ENDING__CROSSING_STATE {
             start context_event on event__crossing_event {
                 TICK__CROSSING_EVENT {
-                    return ticked__crossing(Now__Crossing, WALK_ENDING__TICKS_I, CARS_GREEN__CROSSING_STATE, Now__Crossing.waiting__flag);
+                    return ticked__crossing(now__crossing, WALK_ENDING__TICKS_I, CARS_GREEN__CROSSING_STATE, now__crossing.waiting__flag);
                 }
                 BUTTON__CROSSING_EVENT {
                     // Too late for this walk: served after the next green.
-                    return with_walker__crossing(Now__Crossing);
+                    return with_walker__crossing(now__crossing);
                 }
                 LAMP_FAULT__CROSSING_EVENT {
                     return entered__crossing(FAULT__CROSSING_STATE, false);
                 }
                 RESET__CROSSING_EVENT {
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }
@@ -124,23 +124,23 @@ function next__crossing(Now__Crossing, event__crossing_event) {
                 }
                 TICK__CROSSING_EVENT, BUTTON__CROSSING_EVENT, LAMP_FAULT__CROSSING_EVENT {
                     // Only an engineer's reset leaves the safe state.
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }
         ALL_RED__CROSSING_STATE {
             start context_event on event__crossing_event {
                 TICK__CROSSING_EVENT {
-                    return ticked__crossing(Now__Crossing, ALL_RED__TICKS_I, CARS_GREEN__CROSSING_STATE, Now__Crossing.waiting__flag);
+                    return ticked__crossing(now__crossing, ALL_RED__TICKS_I, CARS_GREEN__CROSSING_STATE, now__crossing.waiting__flag);
                 }
                 BUTTON__CROSSING_EVENT {
-                    return with_walker__crossing(Now__Crossing);
+                    return with_walker__crossing(now__crossing);
                 }
                 LAMP_FAULT__CROSSING_EVENT {
                     return entered__crossing(FAULT__CROSSING_STATE, false);
                 }
                 RESET__CROSSING_EVENT {
-                    return Now__Crossing;
+                    return now__crossing;
                 }
             } end context_event
         }

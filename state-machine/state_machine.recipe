@@ -49,8 +49,8 @@ record Script_Step {
 }
 
 // Names for the trace.
-type state_name is text[11];
-type event_name is text[10];
+type State_Name is text[11];
+type Event_Name is text[10];
 
 // How the run ends: every transition was taken, or some never were.
 choice State_Machine_Status {

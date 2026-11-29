@@ -23,7 +23,7 @@ record Wheel_Frame {
 }
 
 // A gear's name, for the printed output.
-type gear_name is text[7];
+type Gear_Name is text[7];
 
 // The gear, sent in 2 bits. The raw value 3 is no gear.
 choice Gear_State {

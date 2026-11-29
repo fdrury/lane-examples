@@ -22,5 +22,5 @@ function tracking_error__metres_per_second_q(setpoint__metres_per_second_q range
         range -2000.0 to 2000.0 delta 0.001;
 
 // One control step: the throttle force, and the memory after it.
-function stepped__pid_step(Now__Pid_State, error__metres_per_second_q range -2000.0 to 2000.0 delta 0.001,
+function stepped__pid_step(now__pid_state, error__metres_per_second_q range -2000.0 to 2000.0 delta 0.001,
         dt__seconds_q range 0.01 to 1.0 delta 0.01);

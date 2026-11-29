@@ -1,5 +1,5 @@
 // A pedestrian crossing controller as a state machine: each event gives
-// the next controller, written `Now__Crossing := Now__Crossing.next__crossing(e);`.
+// the next controller, written `now__crossing := now__crossing.next__crossing(e);`.
 
 // How long the states that time out last: cars get at least
 // `MINIMUM_GREEN` before a waiting walker is served, then amber, the
@@ -14,4 +14,4 @@ constant ALL_RED__TICKS_I := 2;
 function switched_on__crossing(void);
 
 // The controller after one event.
-function next__crossing(Now__Crossing, event__crossing_event);
+function next__crossing(now__crossing, event__crossing_event);

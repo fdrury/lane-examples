@@ -54,9 +54,9 @@ function saturated__newtons_f(force__newtons_f) {
     return force__newtons_f;
 }
 
-function stepped__pid_step(Now__Pid_State, error__metres_per_second_f, dt__seconds_f) {
-    constant INTEGRAL__METRES_F := integrated__metres_f(Now__Pid_State.integral__metres_f, error__metres_per_second_f, dt__seconds_f);
-    constant RATE__METRES_PER_SECOND_PER_SECOND_F := (error__metres_per_second_f - Now__Pid_State.previous_error__metres_per_second_f) / dt__seconds_f;
+function stepped__pid_step(now__pid_state, error__metres_per_second_f, dt__seconds_f) {
+    constant INTEGRAL__METRES_F := integrated__metres_f(now__pid_state.integral__metres_f, error__metres_per_second_f, dt__seconds_f);
+    constant RATE__METRES_PER_SECOND_PER_SECOND_F := (error__metres_per_second_f - now__pid_state.previous_error__metres_per_second_f) / dt__seconds_f;
     constant PROPORTIONAL__NEWTONS_F := KP__NEWTONS_PER_METRES_PER_SECOND_F * error__metres_per_second_f;
     constant INTEGRAL_TERM__NEWTONS_F := KI__NEWTONS_PER_METRE_F * INTEGRAL__METRES_F;
     constant DERIVATIVE__NEWTONS_F := KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_F * RATE__METRES_PER_SECOND_PER_SECOND_F;

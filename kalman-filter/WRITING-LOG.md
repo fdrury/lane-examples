@@ -16,7 +16,7 @@ not `tests/` as the brief said, so that file was opened to find the list.
 
 | # | Command | Result |
 |---|---------|--------|
-| 1 | `check kalman.lane` | 3 errors: L0410 (record parameter `Predicted__Estimate` has the same name as function `predicted__estimate`), L0710 (unit `ratio` undeclared), L0889 (no `kalman_filter.lane` for the program) |
+| 1 | `check kalman.lane` | 3 errors: L0410 (record parameter `predicted__estimate` has the same name as function `predicted__estimate`), L0710 (unit `ratio` undeclared), L0889 (no `kalman_filter.lane` for the program) |
 | 2 | `check kalman_filter.lane` | about 9 errors: L0713 (unit mismatches, mostly my use of a `ratio` name), L0607 (`guess__metres_f` clashes with `GUESS__METRES_F`, since names ignore case), L0409 and L0506 (entry procedure name) |
 | 3 | `check kalman_filter.lane` | 4 errors: L0409 (entry name), L0818 twice (choice name mismatch), L0848 (liner parameter name differs from body) |
 | 4 | `check kalman_filter.lane` | 0 errors |
@@ -30,8 +30,8 @@ initializing the two locals it printed the report, and a second run gave identic
 
 ## Compile errors and their fixes
 
-- **L0410**: a record parameter named `Predicted__Estimate` collided with the function
-  `predicted__estimate`. Renamed to `Ahead__Estimate`.
+- **L0410**: a record parameter named `predicted__estimate` collided with the function
+  `predicted__estimate`. Renamed to `ahead__estimate`.
 - **L0710**: `unit ratio` undeclared. Declared it, and later removed it (see LN-901).
 - **L0889**: a program is named by its file. Added `kalman_filter.lane`.
 - **L0713**: `metres_squared / metres_squared` is `count`, not a unit I could name.
@@ -44,8 +44,8 @@ initializing the two locals it printed the report, and a second run gave identic
   with the entry `kalman_filter__kalman_filter_status` (LN-904).
 - **L0818**: the entry's name ends in a unit, and that unit must equal the choice's name.
   Renamed the choice (same as above).
-- **L0848**: the liner's parameter names must match the body (`Predicted__Estimate` in
-  the liner, `Ahead__Estimate` in the body). Fixed the liner (LN-909).
+- **L0848**: the liner's parameter names must match the body (`predicted__estimate` in
+  the liner, `ahead__estimate` in the body). Fixed the liner (LN-909).
 - **L0711**: `metres / 100` is not an exact factor. `1/100 * metres` is accepted. (LN-905)
 - **L0882**: a float does not convert between units, though the card says a stored value
   converts (LN-900). Fixed by multiplying by a declared `centimetres_per_metre` constant.

@@ -63,7 +63,7 @@ procedure kalman_filter__kalman_filter_status(void) {
     variable seed__count_i range 0 to 2_147_483_647 := SEED_START__COUNT_I;
     variable true_position__metres_f := 0.0f;
     variable true_velocity__metres_per_second_f := START_VELOCITY__METRES_PER_SECOND_F;
-    variable Now__Estimate := Estimate {
+    variable now__estimate := Estimate {
         position__metres_f := 0.0f,
         velocity__metres_per_second_f := 0.0f,
         variance_position__metres_squared_f := START_VARIANCE_POSITION__METRES_SQUARED_F,
@@ -76,7 +76,7 @@ procedure kalman_filter__kalman_filter_status(void) {
         constant STEP__COUNT_I := context_steps.restarts();
         variable measured__metres_f := 0.0f;
         variable error__metres_f := 0.0f;
-        variable Ahead__Estimate := predicted__estimate(Now__Estimate);
+        variable ahead__estimate := predicted__estimate(now__estimate);
         start context_turn if STEP__COUNT_I == TURN_STEP__COUNT_I {
             true_velocity__metres_per_second_f := TURN_VELOCITY__METRES_PER_SECOND_F;
             leave context_turn;
@@ -84,13 +84,13 @@ procedure kalman_filter__kalman_filter_status(void) {
         true_position__metres_f := true_position__metres_f + (DT__SECONDS_F * true_velocity__metres_per_second_f);
         seed__count_i := next_seed__count_i(seed__count_i);
         measured__metres_f := true_position__metres_f + noise__metres_f(seed__count_i);
-        Now__Estimate := updated__estimate(Ahead__Estimate, measured__metres_f);
-        error__metres_f := Now__Estimate.position__metres_f - measured__metres_f;
+        now__estimate := updated__estimate(ahead__estimate, measured__metres_f);
+        error__metres_f := now__estimate.position__metres_f - measured__metres_f;
         sum_squared_error__metres_squared_f := sum_squared_error__metres_squared_f + (error__metres_f * error__metres_f);
         // A row of the table: each position to the centimetre, by the
         // bakery's `metres` format.
         start context_report if (STEP__COUNT_I rem REPORT_EVERY__COUNT_I) == 0 {
-            write_output("{STEP__COUNT_I:step}{true_position__metres_f:metres}{measured__metres_f:metres}{Now__Estimate.position__metres_f:metres}\n");
+            write_output("{STEP__COUNT_I:step}{true_position__metres_f:metres}{measured__metres_f:metres}{now__estimate.position__metres_f:metres}\n");
             leave context_report;
         } end context_report
         restart context_steps;
