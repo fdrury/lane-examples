@@ -1,0 +1,48 @@
+// Units and types for the engine's idle speed controller.
+
+// Time: the tasks are released on a clock counting microseconds from
+// start-up, a reading of microseconds (R101), which the bakery names.
+unit microseconds;
+unit milliseconds equals 1000 * microseconds;
+unit release_microseconds is reading of microseconds;
+
+// The engine's speed, the throttle's opening, and the control law's gain
+// between them.
+unit rpm;
+unit percent;
+unit rpm_per_percent is rpm / percent;
+
+// The speed sensor's last four raw readings, oldest overwritten first.
+record Speed_Filter {
+    samples__rpm_i[4] range 0 .. 8000;
+    slot__count_i range 0 .. 3;
+}
+
+// The control law's memory: the sum of the speed errors so far, held
+// within a band so it can't wind up without limit.
+record Idle_Control {
+    integral__rpm_i range -40_000 .. 40_000;
+}
+
+// Where the throttle plate stands.
+record Throttle_Servo {
+    position__percent_i range 0 .. 100;
+}
+
+// What can go wrong: the throttle couldn't follow the demand within one
+// release, or the overspeed switch tripped.
+choice Fault_Kind {
+    THROTTLE_LIMITED__FAULT_KIND,
+    OVERSPEED__FAULT_KIND,
+}
+
+record Fault_Event {
+    kind__fault_kind;
+    at__release_microseconds_i range 0 .. 9_223_372_036_854_775_807;
+}
+
+// The fault logger's count of events, and the latest one.
+record Fault_Log {
+    seen__count_i range 0 .. 65_535;
+    last__fault_event_n;
+}

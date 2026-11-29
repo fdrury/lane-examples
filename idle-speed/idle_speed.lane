@@ -1,0 +1,130 @@
+// An engine's idle speed controller, as four tasks and an interrupt
+// handler (LN-500 to LN-512). Each task is a step: one procedure, given
+// the task's old state and giving the new one, called once per release.
+// The bakery declares the tasks, their timing, and how they connect;
+// this file has no task syntax at all.
+//
+//   speed_input        every 5 ms: filters the raw speed, publishes it
+//   idle_control       every 10 ms: the control law, publishes a demand
+//   throttle_actuator  every 10 ms, 5 ms after: moves the throttle
+//   fault_logger       on each fault event: counts and reports it
+//   overspeed_switch   an interrupt: reports an overspeed
+//
+// Run it in logical time with its script:
+//   lane run idle_speed.lane --script idle_speed.script
+
+constant SAMPLES__COUNT_I := 4;
+constant TARGET__RPM_I := 800;
+constant BASE__PERCENT_I := 12;
+constant PROPORTIONAL__RPM_PER_PERCENT_I := 20;
+constant INTEGRAL__RPM_PER_PERCENT_I := 400;
+constant INTEGRAL_LIMIT__RPM_I := 40_000;
+constant FULL__PERCENT_I := 100;
+constant STEP__PERCENT_I := 5;
+constant SEEN_LIMIT__COUNT_I := 65_535;
+
+// Starting states, which the bakery names.
+constant SPEED_START__SPEED_FILTER := Speed_Filter {
+    samples__rpm_i := { all := 0 },
+    slot__count_i := 0,
+};
+constant CONTROL_START__IDLE_CONTROL := Idle_Control {
+    integral__rpm_i := 0,
+};
+constant SERVO_START__THROTTLE_SERVO := Throttle_Servo {
+    position__percent_i := 0,
+};
+constant EMPTY__FAULT_LOG := Fault_Log {
+    seen__count_i := 0,
+    last__fault_event_n := null,
+};
+
+// The speed sensor, every 5 ms: keeps the last four raw readings and
+// publishes their mean. The raw speed comes from outside the program (on
+// the VM, from the script).
+procedure filtered__speed_filter(old__speed_filter,
+        raw_speed__rpm_i_shared range 0 .. 8000,
+        speed__rpm_i_shared range 0 .. 8000) {
+    constant SLOT__COUNT_I := old__speed_filter.slot__count_i;
+    variable new__speed_filter := old__speed_filter;
+    variable sum__rpm_i range 0 .. 32_000 := 0;
+    new__speed_filter.samples__rpm_i[first + SLOT__COUNT_I] := latest(raw_speed__rpm_i_shared);
+    new__speed_filter.slot__count_i := (SLOT__COUNT_I + 1) mod SAMPLES__COUNT_I;
+    sum__rpm_i := new__speed_filter.samples__rpm_i.sum();
+    publish(speed__rpm_i_shared, (sum__rpm_i / SAMPLES__COUNT_I).round_toward_zero());
+    return new__speed_filter;
+}
+
+// The control law, every 10 ms: proportional and integral on the speed
+// error. It reads the speed as it was at its release, and its demand is
+// seen at its deadline (logical execution time, LN-503).
+procedure controlled__idle_control(old__idle_control,
+        speed__rpm_i_shared range 0 .. 8000,
+        demand__percent_i_shared range 0 .. 100) {
+    constant ERROR__RPM_I := TARGET__RPM_I - latest(speed__rpm_i_shared);
+    variable new__idle_control := old__idle_control;
+    variable wanted__percent_i range ? := 0;
+    new__idle_control.integral__rpm_i := maximum(-INTEGRAL_LIMIT__RPM_I,
+            minimum(INTEGRAL_LIMIT__RPM_I, old__idle_control.integral__rpm_i + ERROR__RPM_I));
+    wanted__percent_i := BASE__PERCENT_I
+            + (ERROR__RPM_I / PROPORTIONAL__RPM_PER_PERCENT_I).round_toward_zero()
+            + (new__idle_control.integral__rpm_i / INTEGRAL__RPM_PER_PERCENT_I).round_toward_zero();
+    publish(demand__percent_i_shared, maximum(0, minimum(FULL__PERCENT_I, wanted__percent_i)));
+    return new__idle_control;
+}
+
+// The throttle actuator, every 10 ms: moves the plate toward the demand
+// by at most STEP__PERCENT_I, and reports a fault when it falls short.
+procedure moved__throttle_servo(old__throttle_servo,
+        demand__percent_i_shared range 0 .. 100,
+        faults__fault_event_channel) {
+    constant DEMAND__PERCENT_I := latest(demand__percent_i_shared);
+    constant WAS__PERCENT_I := old__throttle_servo.position__percent_i;
+    constant NOW__RELEASE_MICROSECONDS_I := release_time();
+    variable new__throttle_servo := old__throttle_servo;
+    new__throttle_servo.position__percent_i := maximum(WAS__PERCENT_I - STEP__PERCENT_I,
+            minimum(WAS__PERCENT_I + STEP__PERCENT_I, DEMAND__PERCENT_I));
+    start context_short if new__throttle_servo.position__percent_i != DEMAND__PERCENT_I {
+        send(faults__fault_event_channel, Fault_Event {
+            kind__fault_kind := THROTTLE_LIMITED__FAULT_KIND,
+            at__release_microseconds_i := NOW__RELEASE_MICROSECONDS_I,
+        });
+        leave context_short;
+    } end context_short
+    write_output("{NOW__RELEASE_MICROSECONDS_I} us: throttle {new__throttle_servo.position__percent_i}%, demand {DEMAND__PERCENT_I}%\n");
+    return new__throttle_servo;
+}
+
+// The overspeed switch's interrupt handler: no state, one report.
+procedure tripped(faults__fault_event_channel) {
+    send(faults__fault_event_channel, Fault_Event {
+        kind__fault_kind := OVERSPEED__FAULT_KIND,
+        at__release_microseconds_i := release_time(),
+    });
+    return;
+}
+
+// The fault logger, released by each fault event: counts the events,
+// keeps the latest, and reports an overspeed and any events the full
+// channel dropped (LN-504).
+procedure logged__fault_log(old__fault_log, event__fault_event,
+        faults__fault_event_channel) {
+    constant DROPPED__COUNT_I := faults__fault_event_channel.dropped();
+    variable new__fault_log := old__fault_log;
+    new__fault_log.seen__count_i := minimum(old__fault_log.seen__count_i + 1, SEEN_LIMIT__COUNT_I);
+    new__fault_log.last__fault_event_n := event__fault_event;
+    start context_kind on event__fault_event.kind__fault_kind {
+        OVERSPEED__FAULT_KIND {
+            write_output("{event__fault_event.at__release_microseconds_i} us: overspeed reported\n");
+            leave context_kind;
+        }
+        THROTTLE_LIMITED__FAULT_KIND {
+            leave context_kind;
+        }
+    } end context_kind
+    start context_lost if DROPPED__COUNT_I > 0 {
+        write_output("fault events dropped so far: {DROPPED__COUNT_I}\n");
+        leave context_lost;
+    } end context_lost
+    return new__fault_log;
+}

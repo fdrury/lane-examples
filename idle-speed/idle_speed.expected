@@ -1,0 +1,20 @@
+5000 us: throttle 0%, demand 0%
+10000 microseconds: demand__percent_i_shared := 54
+15000 us: throttle 5%, demand 54%
+20000 microseconds: demand__percent_i_shared := 38
+25000 us: throttle 10%, demand 38%
+30000 microseconds: demand__percent_i_shared := 22
+35000 us: throttle 15%, demand 22%
+40000 microseconds: demand__percent_i_shared := 22
+45000 us: throttle 20%, demand 22%
+50000 microseconds: demand__percent_i_shared := 23
+55000 us: throttle 23%, demand 23%
+55250 us: overspeed reported
+60000 microseconds: demand__percent_i_shared := 16
+65000 us: throttle 18%, demand 16%
+70000 microseconds: demand__percent_i_shared := 8
+75000 us: throttle 13%, demand 8%
+80000 microseconds: demand__percent_i_shared := 8
+85000 us: throttle 8%, demand 8%
+90000 microseconds: demand__percent_i_shared := 12
+95000 us: throttle 12%, demand 12%

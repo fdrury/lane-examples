@@ -41,6 +41,7 @@ lane build ring_buffer_crc.lane --main ring_buffer_crc__ring_buffer_crc_status
 | `rosetta-code` | FizzBuzz, the sieve, Towers of Hanoi, Ackermann, 100 doors, Luhn, Roman numerals both ways, bubble sort, binary search, GCD and LCM | Rosetta Code's sample results | 434 | 55 |
 | `benchmarks-game` | fannkuch-redux for 7 elements | the published output, 228 and `Pfannkuchen(7) = 16` | 82 | 17 |
 | `number-formats` | Named formats from the bakery: a receipt in dollars from cents, feet from metres, Fahrenheit from Celsius, a register in hex, binary and octal, and floats rounded by each of the five methods | the receipt's total; the rest checked by hand (0.125 is a true half, 2.675 a float just below one) | 64 | 2 |
+| `idle-speed` | An engine's idle speed controller as tasks: a sensor, a control law, a throttle actuator, a fault logger on a channel, and an overspeed interrupt, run on the VM in logical time from a script (its own [README](idle-speed/README.md)) | the run's output, in `idle_speed.expected`; it doesn't build natively until Lane's kernel exists (LN-511) | 96 | 3 |
 
 Lines are non-blank, non-comment lines of the `.lane` and `.liner`
 files; contexts are `start context_` lines.

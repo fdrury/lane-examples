@@ -1,0 +1,74 @@
+// The project root of the idle speed example: an engine's idle speed
+// controller as tasks (LN-500 to LN-512).
+
+project idle_speed {
+    lane: "0.0.1",
+}
+
+// A program with tasks names its clock, the unit its times are in,
+// instead of a main procedure: its entry points are the steps.
+program idle_speed {
+    clock: release_microseconds,
+}
+
+// The raw speed, written by the sensor's hardware: on the VM, by the
+// script.
+shared raw_speed__rpm_i_shared {
+    initial: 0,
+    outside: true,
+}
+
+shared speed__rpm_i_shared {
+    initial: 0,
+}
+
+shared demand__percent_i_shared {
+    initial: 0,
+}
+
+// A full channel drops its oldest event and counts it (LN-504).
+channel faults__fault_event_channel {
+    capacity: 4,
+}
+
+interrupt overspeed_switch {
+    step: tripped,
+    vector: exti3,
+    separation__microseconds: 500,
+    deadline__microseconds: 200,
+    budget__microseconds: 5,
+}
+
+task speed_input {
+    step: filtered__speed_filter,
+    initial: SPEED_START__SPEED_FILTER,
+    every__milliseconds: 5,
+    deadline__milliseconds: 5,
+    budget__microseconds: 40,
+}
+
+task idle_control {
+    step: controlled__idle_control,
+    initial: CONTROL_START__IDLE_CONTROL,
+    every__milliseconds: 10,
+    deadline__milliseconds: 10,
+    budget__microseconds: 200,
+}
+
+task throttle_actuator {
+    step: moved__throttle_servo,
+    initial: SERVO_START__THROTTLE_SERVO,
+    every__milliseconds: 10,
+    offset__milliseconds: 5,
+    deadline__milliseconds: 10,
+    budget__microseconds: 100,
+}
+
+task fault_logger {
+    step: logged__fault_log,
+    initial: EMPTY__FAULT_LOG,
+    on: faults__fault_event_channel,
+    separation__milliseconds: 1,
+    deadline__milliseconds: 1,
+    budget__microseconds: 50,
+}
