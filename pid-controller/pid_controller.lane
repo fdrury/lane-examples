@@ -31,7 +31,7 @@ procedure pid_controller__pid_controller_status(void) {
     variable speed__metres_per_second_f := 0.0f;
     variable step__count_i range 0 .. 300 := 0;
     write_output("   time(s)  setpoint  measured output(N)\n");
-    start context_steps if step__count_i < STEPS__COUNT_I {
+    start loop_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_F := to_float(step__count_i) * DT__SECONDS_F;
         constant SETPOINT__METRES_PER_SECOND_F := setpoint_at__metres_per_second_f(step__count_i);
         constant ERROR__METRES_PER_SECOND_F := tracking_error__metres_per_second_f(SETPOINT__METRES_PER_SECOND_F, speed__metres_per_second_f);
@@ -46,8 +46,8 @@ procedure pid_controller__pid_controller_status(void) {
         speed__metres_per_second_f := next__metres_per_second_f(speed__metres_per_second_f, STEP__PID_STEP.throttle__newtons_f, DT__SECONDS_F);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
         step__count_i := step__count_i + 1;
-        restart context_steps;
-    } end context_steps
+        restart loop_steps;
+    } end loop_steps
     start context_settled on compare(speed__metres_per_second_f, LOW__METRES_PER_SECOND_F) {
         below {
             leave context_settled;

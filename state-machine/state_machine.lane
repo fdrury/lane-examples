@@ -213,25 +213,25 @@ constant SCRIPT__SCRIPT_STEP[40] := {
 procedure state_machine__state_machine_status(void) {
     variable now__crossing := switched_on__crossing();
     variable covered__transition_set[TRANSITIONS__COUNT_I] := {};
-    start context_steps for step__script_step in SCRIPT__SCRIPT_STEP {
+    start loop_steps for step__script_step in SCRIPT__SCRIPT_STEP {
         constant FROM__STATE_NAME := STATE_NAMES__STATE_NAME[now__crossing.state__crossing_state];
         constant EVENT__EVENT_NAME := EVENT_NAMES__EVENT_NAME[step__script_step.event__crossing_event];
         constant TIMES__COUNT_I := step__script_step.times__count_i;
         variable to__state_name;
-        start context_times if context_times.restarts() < step__script_step.times__count_i {
+        start loop_times if loop_times.restarts() < step__script_step.times__count_i {
             covered__transition_set := covered__transition_set.add(transition {
                 from__crossing_state := now__crossing.state__crossing_state,
                 event__crossing_event := step__script_step.event__crossing_event,
             });
             now__crossing := now__crossing.next__crossing(step__script_step.event__crossing_event);
-            restart context_times;
-        } end context_times
+            restart loop_times;
+        } end loop_times
         to__state_name := STATE_NAMES__STATE_NAME[now__crossing.state__crossing_state];
         write_output("{TIMES__COUNT_I} x {EVENT__EVENT_NAME}: {FROM__STATE_NAME} -> {to__state_name}\n");
-        restart context_steps;
-    } end context_steps
-    start context_states for state__crossing_state in ALL_STATES__CROSSING_STATE {
-        start context_events for event__crossing_event in ALL_EVENTS__CROSSING_EVENT {
+        restart loop_steps;
+    } end loop_steps
+    start loop_states for state__crossing_state in ALL_STATES__CROSSING_STATE {
+        start loop_events for event__crossing_event in ALL_EVENTS__CROSSING_EVENT {
             constant SEEN__FLAG := covered__transition_set.contains(transition {
                 from__crossing_state := state__crossing_state,
                 event__crossing_event := event__crossing_event,
@@ -242,10 +242,10 @@ procedure state_machine__state_machine_status(void) {
                 write_output("never taken: {EVENT__EVENT_NAME} in {STATE__STATE_NAME}\n");
                 leave context_missing;
             } end context_missing
-            restart context_events;
-        } end context_events
-        restart context_states;
-    } end context_states
+            restart loop_events;
+        } end loop_events
+        restart loop_states;
+    } end loop_states
     start context_summary {
         constant COVERED__COUNT_I := covered__transition_set.used();
         write_output("{COVERED__COUNT_I} of {TRANSITIONS__COUNT_I} transitions taken\n");

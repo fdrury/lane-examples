@@ -86,12 +86,12 @@ function hex_digit__character(nibble__count_i range 0 .. 15) {
 
 // Writes a frame's bytes in hex, each after a space.
 procedure write_frame(frame__byte[]) {
-    start context_bytes for byte__byte in frame__byte {
+    start loop_bytes for byte__byte in frame__byte {
         write_output(" ");
         write_output(hex_digit__character(high_nibble__count_i(byte__byte)));
         write_output(hex_digit__character(low_nibble__count_i(byte__byte)));
-        restart context_bytes;
-    } end context_bytes
+        restart loop_bytes;
+    } end loop_bytes
     return;
 }
 

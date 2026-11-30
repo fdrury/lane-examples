@@ -52,10 +52,10 @@ function noise__metres_f(seed__count_i range 0 .. 2_147_483_647) {
 // is x + (v - x * x) / (x + x), which is the average of x and v / x.
 function root__metres_f(value__metres_squared_f) {
     variable guess__metres_f := FIRST_GUESS__METRES_F;
-    start context_newton if context_newton.restarts() < NEWTON_STEPS__COUNT_I {
+    start loop_newton if loop_newton.restarts() < NEWTON_STEPS__COUNT_I {
         guess__metres_f := guess__metres_f + ((value__metres_squared_f - (guess__metres_f * guess__metres_f)) / (guess__metres_f + guess__metres_f));
-        restart context_newton;
-    } end context_newton
+        restart loop_newton;
+    } end loop_newton
     return guess__metres_f;
 }
 
@@ -72,8 +72,8 @@ procedure kalman_filter__kalman_filter_status(void) {
     };
     variable sum_squared_error__metres_squared_f := 0.0f;
     write_output("step      true (m)  measured (m)  estimate (m)\n");
-    start context_steps if context_steps.restarts() < STEPS__COUNT_I {
-        constant STEP__COUNT_I := context_steps.restarts();
+    start loop_steps if loop_steps.restarts() < STEPS__COUNT_I {
+        constant STEP__COUNT_I := loop_steps.restarts();
         variable measured__metres_f := 0.0f;
         variable error__metres_f := 0.0f;
         variable ahead__estimate := predicted__estimate(now__estimate);
@@ -93,8 +93,8 @@ procedure kalman_filter__kalman_filter_status(void) {
             write_output("{STEP__COUNT_I:number}{true_position__metres_f:metres}{measured__metres_f:metres}{now__estimate.position__metres_f:metres}\n");
             leave context_report;
         } end context_report
-        restart context_steps;
-    } end context_steps
+        restart loop_steps;
+    } end loop_steps
     start context_summary {
         constant MEAN_SQUARED__METRES_SQUARED_F := sum_squared_error__metres_squared_f / to_float(STEPS__COUNT_I);
         constant RMSE__METRES_F := root__metres_f(MEAN_SQUARED__METRES_SQUARED_F);

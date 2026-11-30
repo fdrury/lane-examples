@@ -63,14 +63,14 @@ constant PROBLEM_10_LIMIT__COUNT_I := 2_000_000;
 
 function problem_1__count_i(void) range 0 .. 1_000_000 {
     variable sum__count_i range 0 .. 1_000_000 := 0;
-    start context_numbers if context_numbers.restarts() < PROBLEM_1_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := context_numbers.restarts();
+    start loop_numbers if loop_numbers.restarts() < PROBLEM_1_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := loop_numbers.restarts();
         start context_add if ((NUMBER__COUNT_I rem THREE__COUNT_I) == 0) or ((NUMBER__COUNT_I rem FIVE__COUNT_I) == 0) {
             sum__count_i := sum__count_i + NUMBER__COUNT_I;
             leave context_add;
         } end context_add
-        restart context_numbers;
-    } end context_numbers
+        restart loop_numbers;
+    } end loop_numbers
     return sum__count_i;
 }
 
@@ -78,7 +78,7 @@ function problem_2__count_i(void) range 0 .. 100_000_000 {
     variable sum__count_i range 0 .. 100_000_000 := 0;
     variable smaller__count_i range 1 .. PROBLEM_2_LIMIT__COUNT_I := 1;
     variable larger__count_i range 1 .. (2 * PROBLEM_2_LIMIT__COUNT_I) := EVEN__COUNT_I;
-    start context_terms if larger__count_i <= PROBLEM_2_LIMIT__COUNT_I {
+    start loop_terms if larger__count_i <= PROBLEM_2_LIMIT__COUNT_I {
         constant NEXT__COUNT_I := smaller__count_i + larger__count_i;
         start context_add if (larger__count_i rem EVEN__COUNT_I) == 0 {
             sum__count_i := sum__count_i + larger__count_i;
@@ -86,8 +86,8 @@ function problem_2__count_i(void) range 0 .. 100_000_000 {
         } end context_add
         smaller__count_i := larger__count_i;
         larger__count_i := NEXT__COUNT_I;
-        restart context_terms;
-    } end context_terms
+        restart loop_terms;
+    } end loop_terms
     return sum__count_i;
 }
 
@@ -96,7 +96,7 @@ function problem_2__count_i(void) range 0 .. 100_000_000 {
 function problem_3__count_i(void) range 1 .. PROBLEM_3_NUMBER__COUNT_I {
     variable rest__count_i range 1 .. PROBLEM_3_NUMBER__COUNT_I := PROBLEM_3_NUMBER__COUNT_I;
     variable factor__count_i range 2 .. 1_000_000 := SMALLEST_PRIME__COUNT_I;
-    start context_factors if (factor__count_i * factor__count_i) <= rest__count_i {
+    start loop_factors if (factor__count_i * factor__count_i) <= rest__count_i {
         start context_divide if (rest__count_i rem factor__count_i) == 0 {
             rest__count_i := (rest__count_i / factor__count_i).round_toward_zero();
             leave context_divide;
@@ -104,8 +104,8 @@ function problem_3__count_i(void) range 1 .. PROBLEM_3_NUMBER__COUNT_I {
             factor__count_i := factor__count_i + 1;
             leave context_divide;
         } end context_divide
-        restart context_factors;
-    } end context_factors
+        restart loop_factors;
+    } end loop_factors
     return rest__count_i;
 }
 
@@ -114,84 +114,84 @@ function problem_3__count_i(void) range 1 .. PROBLEM_3_NUMBER__COUNT_I {
 function problem_4__count_i(void) range 0 .. 1_000_000 {
     variable best__count_i range 0 .. 1_000_000 := 0;
     variable a__count_i range 99 .. LARGEST_FACTOR__COUNT_I := LARGEST_FACTOR__COUNT_I;
-    start context_a if a__count_i >= SMALLEST_FACTOR__COUNT_I {
+    start loop_a if a__count_i >= SMALLEST_FACTOR__COUNT_I {
         variable b__count_i range 99 .. LARGEST_FACTOR__COUNT_I := LARGEST_FACTOR__COUNT_I;
-        start context_b if b__count_i >= a__count_i {
+        start loop_b if b__count_i >= a__count_i {
             constant PRODUCT__COUNT_I := a__count_i * b__count_i;
-            leave context_b if PRODUCT__COUNT_I <= best__count_i;
+            leave loop_b if PRODUCT__COUNT_I <= best__count_i;
             start context_palindrome if reversed__count_i(PRODUCT__COUNT_I) == PRODUCT__COUNT_I {
                 best__count_i := PRODUCT__COUNT_I;
                 leave context_palindrome;
             } end context_palindrome
             b__count_i := b__count_i - 1;
-            restart context_b;
-        } end context_b
+            restart loop_b;
+        } end loop_b
         a__count_i := a__count_i - 1;
-        restart context_a;
-    } end context_a
+        restart loop_a;
+    } end loop_a
     return best__count_i;
 }
 
 // The least common multiple of 1 to 20, one number at a time.
 function problem_5__count_i(void) range 1 .. 1_000_000_000_000 {
     variable multiple__count_i range 1 .. 1_000_000_000_000 := 1;
-    start context_numbers if context_numbers.restarts() < PROBLEM_5_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+    start loop_numbers if loop_numbers.restarts() < PROBLEM_5_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := loop_numbers.restarts() + 1;
         constant SHARED__COUNT_I := greatest_common_divisor__count_i(multiple__count_i, NUMBER__COUNT_I);
         multiple__count_i := (multiple__count_i / SHARED__COUNT_I).round_toward_zero() * NUMBER__COUNT_I;
-        restart context_numbers;
-    } end context_numbers
+        restart loop_numbers;
+    } end loop_numbers
     return multiple__count_i;
 }
 
 function problem_6__count_i(void) range 0 .. 100_000_000 {
     variable sum__count_i range 0 .. 10_000 := 0;
     variable sum_of_squares__count_i range 0 .. 1_000_000 := 0;
-    start context_numbers if context_numbers.restarts() < PROBLEM_6_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+    start loop_numbers if loop_numbers.restarts() < PROBLEM_6_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := loop_numbers.restarts() + 1;
         sum__count_i := sum__count_i + NUMBER__COUNT_I;
         sum_of_squares__count_i := sum_of_squares__count_i + (NUMBER__COUNT_I * NUMBER__COUNT_I);
-        restart context_numbers;
-    } end context_numbers
+        restart loop_numbers;
+    } end loop_numbers
     return (sum__count_i * sum__count_i) - sum_of_squares__count_i;
 }
 
 function problem_7__count_i(void) range 2 .. 1_000_000 {
     variable found__count_i range 0 .. PROBLEM_7_PRIME__COUNT_I := 0;
     variable number__count_i range 1 .. 1_000_000 := 1;
-    start context_numbers if found__count_i < PROBLEM_7_PRIME__COUNT_I {
+    start loop_numbers if found__count_i < PROBLEM_7_PRIME__COUNT_I {
         number__count_i := number__count_i + 1;
         start context_count if prime__flag(number__count_i) {
             found__count_i := found__count_i + 1;
             leave context_count;
         } end context_count
-        restart context_numbers;
-    } end context_numbers
+        restart loop_numbers;
+    } end loop_numbers
     return number__count_i;
 }
 
 function problem_8__count_i(void) range 0 .. 2_541_865_828_329 {
     variable best__count_i range 0 .. 2_541_865_828_329 := 0;
     constant WINDOWS__COUNT_I := (THOUSAND_DIGITS__TEXT.capacity() - ADJACENT_DIGITS__COUNT_I) + 1;
-    start context_windows if context_windows.restarts() < WINDOWS__COUNT_I {
+    start loop_windows if loop_windows.restarts() < WINDOWS__COUNT_I {
         variable product__count_i range 0 .. 2_541_865_828_329 := 1;
-        start context_digits for digit__character in THOUSAND_DIGITS__TEXT[first + context_windows.restarts() .. first + context_windows.restarts() + (ADJACENT_DIGITS__COUNT_I - 1)] {
+        start loop_digits for digit__character in THOUSAND_DIGITS__TEXT[first + loop_windows.restarts() .. first + loop_windows.restarts() + (ADJACENT_DIGITS__COUNT_I - 1)] {
             product__count_i := product__count_i * (character_code(digit__character) - character_code("0"));
-            restart context_digits;
-        } end context_digits
+            restart loop_digits;
+        } end loop_digits
         best__count_i := maximum(best__count_i, product__count_i);
-        restart context_windows;
-    } end context_windows
+        restart loop_windows;
+    } end loop_windows
     return best__count_i;
 }
 
 // The shortest side `a` is less than a third of the perimeter, and `b`
 // less than half of what `a` leaves.
 function problem_9__right_triangle_n(void) {
-    start context_a if context_a.restarts() < ((PERIMETER__COUNT_I / THREE__COUNT_I).round_toward_zero()) {
-        constant A__COUNT_I := context_a.restarts() + 1;
-        start context_b if (A__COUNT_I + context_b.restarts() + 1) < (((PERIMETER__COUNT_I - A__COUNT_I) / EVEN__COUNT_I).round_toward_zero()) {
-            constant B__COUNT_I := A__COUNT_I + context_b.restarts() + 1;
+    start loop_a if loop_a.restarts() < ((PERIMETER__COUNT_I / THREE__COUNT_I).round_toward_zero()) {
+        constant A__COUNT_I := loop_a.restarts() + 1;
+        start loop_b if (A__COUNT_I + loop_b.restarts() + 1) < (((PERIMETER__COUNT_I - A__COUNT_I) / EVEN__COUNT_I).round_toward_zero()) {
+            constant B__COUNT_I := A__COUNT_I + loop_b.restarts() + 1;
             constant C__COUNT_I := PERIMETER__COUNT_I - (A__COUNT_I + B__COUNT_I);
             start context_right if ((A__COUNT_I * A__COUNT_I) + (B__COUNT_I * B__COUNT_I)) == (C__COUNT_I * C__COUNT_I) {
                 return right_triangle {
@@ -200,10 +200,10 @@ function problem_9__right_triangle_n(void) {
                     c__count_i := C__COUNT_I,
                 };
             } end context_right
-            restart context_b;
-        } end context_b
-        restart context_a;
-    } end context_a
+            restart loop_b;
+        } end loop_b
+        restart loop_a;
+    } end loop_a
     return null;
 }
 
@@ -212,27 +212,27 @@ function problem_10__count_i(void) range 0 .. 1_000_000_000_000_000 {
     variable composite__flag[PROBLEM_10_LIMIT__COUNT_I] := { all := false };
     variable sum__count_i range 0 .. 1_000_000_000_000_000 := 0;
     variable prime__count_i range 2 .. PROBLEM_10_LIMIT__COUNT_I := SMALLEST_PRIME__COUNT_I;
-    start context_primes if (prime__count_i * prime__count_i) < PROBLEM_10_LIMIT__COUNT_I {
+    start loop_primes if (prime__count_i * prime__count_i) < PROBLEM_10_LIMIT__COUNT_I {
         start context_mark if not composite__flag[first + prime__count_i] {
             variable multiple__count_i range 0 .. (2 * PROBLEM_10_LIMIT__COUNT_I) := prime__count_i * prime__count_i;
-            start context_multiples if multiple__count_i < PROBLEM_10_LIMIT__COUNT_I {
+            start loop_multiples if multiple__count_i < PROBLEM_10_LIMIT__COUNT_I {
                 composite__flag[first + multiple__count_i] := true;
                 multiple__count_i := multiple__count_i + prime__count_i;
-                restart context_multiples;
-            } end context_multiples
+                restart loop_multiples;
+            } end loop_multiples
             leave context_mark;
         } end context_mark
         prime__count_i := prime__count_i + 1;
-        restart context_primes;
-    } end context_primes
-    start context_sum if context_sum.restarts() < PROBLEM_10_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := context_sum.restarts();
+        restart loop_primes;
+    } end loop_primes
+    start loop_sum if loop_sum.restarts() < PROBLEM_10_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := loop_sum.restarts();
         start context_add if (NUMBER__COUNT_I >= SMALLEST_PRIME__COUNT_I) and (not composite__flag[first + NUMBER__COUNT_I]) {
             sum__count_i := sum__count_i + NUMBER__COUNT_I;
             leave context_add;
         } end context_add
-        restart context_sum;
-    } end context_sum
+        restart loop_sum;
+    } end loop_sum
     return sum__count_i;
 }
 

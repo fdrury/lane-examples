@@ -88,8 +88,8 @@ constant LCM_A__COUNT_I := 12;
 constant LCM_B__COUNT_I := 18;
 
 procedure fizz_buzz(void) {
-    start context_numbers if context_numbers.restarts() < FIZZ_BUZZ_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := context_numbers.restarts() + 1;
+    start loop_numbers if loop_numbers.restarts() < FIZZ_BUZZ_LIMIT__COUNT_I {
+        constant NUMBER__COUNT_I := loop_numbers.restarts() + 1;
         constant FIZZ__FLAG := (NUMBER__COUNT_I rem FIZZ__COUNT_I) == 0;
         constant BUZZ__FLAG := (NUMBER__COUNT_I rem BUZZ__COUNT_I) == 0;
         start context_say if FIZZ__FLAG and BUZZ__FLAG {
@@ -105,8 +105,8 @@ procedure fizz_buzz(void) {
             write_output("{NUMBER__COUNT_I}\n");
             leave context_say;
         } end context_say
-        restart context_numbers;
-    } end context_numbers
+        restart loop_numbers;
+    } end loop_numbers
     return;
 }
 
@@ -114,28 +114,28 @@ procedure sieve(void) {
     // `composite__flag[first + n]` is about the number n.
     variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all := false };
     variable prime__count_i range 2 .. SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
-    start context_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
+    start loop_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
         start context_mark if not composite__flag[first + prime__count_i] {
             variable multiple__count_i range 0 .. 2 * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
-            start context_multiples if multiple__count_i <= SIEVE_LIMIT__COUNT_I {
+            start loop_multiples if multiple__count_i <= SIEVE_LIMIT__COUNT_I {
                 composite__flag[first + multiple__count_i] := true;
                 multiple__count_i := multiple__count_i + prime__count_i;
-                restart context_multiples;
-            } end context_multiples
+                restart loop_multiples;
+            } end loop_multiples
             leave context_mark;
         } end context_mark
         prime__count_i := prime__count_i + 1;
-        restart context_primes;
-    } end context_primes
+        restart loop_primes;
+    } end loop_primes
     write_output("Primes up to {SIEVE_LIMIT__COUNT_I}:");
-    start context_show for is_composite__flag in composite__flag {
-        constant NUMBER__COUNT_I := context_show.restarts();
+    start loop_show for is_composite__flag in composite__flag {
+        constant NUMBER__COUNT_I := loop_show.restarts();
         start context_prime if (NUMBER__COUNT_I >= SMALLEST_PRIME__COUNT_I) and (not is_composite__flag) {
             write_output(" {NUMBER__COUNT_I}");
             leave context_prime;
         } end context_prime
-        restart context_show;
-    } end context_show
+        restart loop_show;
+    } end loop_show
     write_output("\n");
     return;
 }
@@ -172,42 +172,42 @@ function ackermann__count_i(m__count_i range 0 .. ACKERMANN_M_LIMIT__COUNT_I,
 }
 
 procedure ackermann_table(void) {
-    start context_m if context_m.restarts() < (ACKERMANN_M_LIMIT__COUNT_I + 1) {
-        constant M__COUNT_I := context_m.restarts();
+    start loop_m if loop_m.restarts() < (ACKERMANN_M_LIMIT__COUNT_I + 1) {
+        constant M__COUNT_I := loop_m.restarts();
         write_output("A({M__COUNT_I}, 0..{ACKERMANN_N_LIMIT__COUNT_I}):");
-        start context_n if context_n.restarts() < (ACKERMANN_N_LIMIT__COUNT_I + 1) {
-            constant VALUE__COUNT_I := ackermann__count_i(M__COUNT_I, context_n.restarts());
+        start loop_n if loop_n.restarts() < (ACKERMANN_N_LIMIT__COUNT_I + 1) {
+            constant VALUE__COUNT_I := ackermann__count_i(M__COUNT_I, loop_n.restarts());
             write_output(" {VALUE__COUNT_I}");
-            restart context_n;
-        } end context_n
+            restart loop_n;
+        } end loop_n
         write_output("\n");
-        restart context_m;
-    } end context_m
+        restart loop_m;
+    } end loop_m
     return;
 }
 
 procedure doors(void) {
     // `open__flag[first + k]` is about door k + 1.
     variable open__flag[DOORS__COUNT_I] := { all := false };
-    start context_passes if context_passes.restarts() < DOORS__COUNT_I {
-        constant STEP__COUNT_I := context_passes.restarts() + 1;
+    start loop_passes if loop_passes.restarts() < DOORS__COUNT_I {
+        constant STEP__COUNT_I := loop_passes.restarts() + 1;
         variable door__count_i range 1 .. 2 * DOORS__COUNT_I := STEP__COUNT_I;
-        start context_toggle if door__count_i <= DOORS__COUNT_I {
+        start loop_toggle if door__count_i <= DOORS__COUNT_I {
             open__flag[first + (door__count_i - 1)] := not open__flag[first + (door__count_i - 1)];
             door__count_i := door__count_i + STEP__COUNT_I;
-            restart context_toggle;
-        } end context_toggle
-        restart context_passes;
-    } end context_passes
+            restart loop_toggle;
+        } end loop_toggle
+        restart loop_passes;
+    } end loop_passes
     write_output("Open doors:");
-    start context_show for door_open__flag in open__flag {
-        constant DOOR__COUNT_I := context_show.restarts() + 1;
+    start loop_show for door_open__flag in open__flag {
+        constant DOOR__COUNT_I := loop_show.restarts() + 1;
         start context_open if door_open__flag {
             write_output(" {DOOR__COUNT_I}");
             leave context_open;
         } end context_open
-        restart context_show;
-    } end context_show
+        restart loop_show;
+    } end loop_show
     write_output("\n");
     return;
 }
@@ -217,10 +217,10 @@ procedure doors(void) {
 // the total must end in 0.
 function luhn_valid__flag(number__text[]) {
     variable total__count_i range 0 .. 10_000 := 0;
-    start context_digits if context_digits.restarts() < number__text.used() {
-        constant DIGIT__CHARACTER := number__text[last - context_digits.restarts()];
+    start loop_digits if loop_digits.restarts() < number__text.used() {
+        constant DIGIT__CHARACTER := number__text[last - loop_digits.restarts()];
         constant DIGIT__COUNT_I := character_code(DIGIT__CHARACTER) - character_code("0");
-        start context_add if (context_digits.restarts() rem DOUBLED__COUNT_I) == 0 {
+        start context_add if (loop_digits.restarts() rem DOUBLED__COUNT_I) == 0 {
             total__count_i := total__count_i + DIGIT__COUNT_I;
             leave context_add;
         } else if (DOUBLED__COUNT_I * DIGIT__COUNT_I) > DIGIT_FOLD__COUNT_I {
@@ -230,8 +230,8 @@ function luhn_valid__flag(number__text[]) {
             total__count_i := total__count_i + (DOUBLED__COUNT_I * DIGIT__COUNT_I);
             leave context_add;
         } end context_add
-        restart context_digits;
-    } end context_digits
+        restart loop_digits;
+    } end loop_digits
     return (total__count_i rem DECIMAL_BASE__COUNT_I) == 0;
 }
 
@@ -270,17 +270,17 @@ procedure show_number(numeral__roman_numeral) {
 procedure sort_and_search(void) {
     constant SORTED__COUNT_I := bubble_sorted__count_i(UNSORTED__COUNT_I);
     write_output("Unsorted:");
-    start context_unsorted for value__count_i in UNSORTED__COUNT_I {
+    start loop_unsorted for value__count_i in UNSORTED__COUNT_I {
         write_output(" {value__count_i}");
-        restart context_unsorted;
-    } end context_unsorted
+        restart loop_unsorted;
+    } end loop_unsorted
     write_output("\nSorted:");
-    start context_sorted for value__count_i in SORTED__COUNT_I {
+    start loop_sorted for value__count_i in SORTED__COUNT_I {
         write_output(" {value__count_i}");
-        restart context_sorted;
-    } end context_sorted
+        restart loop_sorted;
+    } end loop_sorted
     write_output("\n");
-    start context_searches for wanted__count_i in SOUGHT__COUNT_I {
+    start loop_searches for wanted__count_i in SOUGHT__COUNT_I {
         constant AT__COUNT_I_N := position__count_i_n(SORTED__COUNT_I, wanted__count_i);
         start context_found on AT__COUNT_I_N {
             null {
@@ -292,20 +292,20 @@ procedure sort_and_search(void) {
                 leave context_found;
             }
         } end context_found
-        restart context_searches;
-    } end context_searches
+        restart loop_searches;
+    } end loop_searches
     return;
 }
 
 function gcd__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_000_000) range 0 .. 1_000_000 {
     variable larger__count_i range 0 .. 1_000_000 := a__count_i;
     variable smaller__count_i range 0 .. 1_000_000 := b__count_i;
-    start context_euclid if smaller__count_i > 0 {
+    start loop_euclid if smaller__count_i > 0 {
         constant REMAINDER__COUNT_I := larger__count_i rem smaller__count_i;
         larger__count_i := smaller__count_i;
         smaller__count_i := REMAINDER__COUNT_I;
-        restart context_euclid;
-    } end context_euclid
+        restart loop_euclid;
+    } end loop_euclid
     return larger__count_i;
 }
 

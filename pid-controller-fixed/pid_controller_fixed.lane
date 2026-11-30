@@ -46,7 +46,7 @@ procedure pid_controller_fixed__pid_controller_fixed_status(void) {
     variable speed__metres_per_second_q range -1000.0 .. 1000.0 delta 0.001 := 0;
     variable step__count_i range 0 .. 300 := 0;
     write_output("time(s)\tsetpoint\tmeasured\toutput(N)\n");
-    start context_steps if step__count_i < STEPS__COUNT_I {
+    start loop_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_Q delta 0.01 := step__count_i * DT__SECONDS_Q;
         constant SETPOINT__METRES_PER_SECOND_Q delta 0.001 := setpoint_at__metres_per_second_q(step__count_i);
         constant ERROR__METRES_PER_SECOND_Q delta 0.001 := tracking_error__metres_per_second_q(SETPOINT__METRES_PER_SECOND_Q, speed__metres_per_second_q);
@@ -58,8 +58,8 @@ procedure pid_controller_fixed__pid_controller_fixed_status(void) {
         speed__metres_per_second_q := next__metres_per_second_q(speed__metres_per_second_q, STEP__PID_STEP.throttle__newtons_q, DT__SECONDS_Q);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
         step__count_i := step__count_i + 1;
-        restart context_steps;
-    } end context_steps
+        restart loop_steps;
+    } end loop_steps
     // Fixed point is exact, so the band is two plain comparisons.
     start context_settled if (speed__metres_per_second_q >= LOW__METRES_PER_SECOND_Q)
             and (speed__metres_per_second_q <= HIGH__METRES_PER_SECOND_Q) {
