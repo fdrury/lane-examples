@@ -11,18 +11,18 @@ use local sorting { LIST_LENGTH__COUNT_I, bubble_sorted__count_i, position__coun
 
 // FizzBuzz: 1 to 100, with Fizz for multiples of 3, Buzz for multiples
 // of 5, and FizzBuzz for both.
-constant FIZZ_BUZZ_LIMIT__COUNT_I := 100;
-constant FIZZ__COUNT_I := 3;
-constant BUZZ__COUNT_I := 5;
+constant FIZZ_BUZZ_LIMIT__COUNT_I := 100__count_i;
+constant FIZZ__COUNT_I := 3__count_i;
+constant BUZZ__COUNT_I := 5__count_i;
 
 // The sieve: the primes up to 100.
-constant SIEVE_LIMIT__COUNT_I := 100;
-constant SMALLEST_PRIME__COUNT_I := 2;
+constant SIEVE_LIMIT__COUNT_I := 100__count_i;
+constant SMALLEST_PRIME__COUNT_I := 2__count_i;
 
 // The Towers of Hanoi: 4 disks from peg A to peg C. Moving n disks
 // moves n - 1 twice, so the calls nest 3 deep below the first.
-constant HANOI_DISKS__COUNT_I := 4;
-constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1;
+constant HANOI_DISKS__COUNT_I := 4__count_i;
+constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1__count_i;
 
 // The Ackermann function for m from 0 to 3 and n from 0 to 4. Inside, n
 // and the values stay within the value limit for those. Each call makes
@@ -30,30 +30,30 @@ constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1;
 // depth is the number of pairs below the largest, (3, 1000), which a
 // chain of calls can't be longer than: 4 * 1001 - 1, as a proven build
 // shows (LN-989).
-constant ACKERMANN_M_LIMIT__COUNT_I := 3;
-constant ACKERMANN_N_LIMIT__COUNT_I := 4;
-constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000;
-constant ACKERMANN_DEPTH__COUNT_I := (ACKERMANN_M_LIMIT__COUNT_I * (ACKERMANN_VALUE_LIMIT__COUNT_I + 1))
+constant ACKERMANN_M_LIMIT__COUNT_I := 3__count_i;
+constant ACKERMANN_N_LIMIT__COUNT_I := 4__count_i;
+constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000__count_i;
+constant ACKERMANN_DEPTH__COUNT_I := (ACKERMANN_M_LIMIT__COUNT_I * (ACKERMANN_VALUE_LIMIT__COUNT_I + 1__count_i))
         + ACKERMANN_VALUE_LIMIT__COUNT_I;
 
 // The 100 doors, all closed at first; pass k toggles every k-th door.
-constant DOORS__COUNT_I := 100;
+constant DOORS__COUNT_I := 100__count_i;
 
 // The Luhn test: Rosetta Code's four numbers.
 constant LUHN_A__TEXT := "49927398716";
 constant LUHN_B__TEXT := "49927398717";
 constant LUHN_C__TEXT := "1234567812345678";
 constant LUHN_D__TEXT := "1234567812345670";
-constant DECIMAL_BASE__COUNT_I := 10;
-constant DOUBLED__COUNT_I := 2;
-constant DIGIT_FOLD__COUNT_I := 9;
+constant DECIMAL_BASE__COUNT_I := 10__count_i;
+constant DOUBLED__COUNT_I := 2__count_i;
+constant DIGIT_FOLD__COUNT_I := 9__count_i;
 
 // Roman numerals: numbers to write, and numerals to read (the last
 // holds a letter that isn't a Roman digit).
-constant ROMAN_A__COUNT_I := 1990;
-constant ROMAN_B__COUNT_I := 2008;
-constant ROMAN_C__COUNT_I := 1666;
-constant ROMAN_D__COUNT_I := 3999;
+constant ROMAN_A__COUNT_I := 1990__count_i;
+constant ROMAN_B__COUNT_I := 2008__count_i;
+constant ROMAN_C__COUNT_I := 1666__count_i;
+constant ROMAN_D__COUNT_I := 3999__count_i;
 constant NUMERAL_A__ROMAN_NUMERAL := "MCMXC";
 constant NUMERAL_B__ROMAN_NUMERAL := "MMVIII";
 constant NUMERAL_C__ROMAN_NUMERAL := "MDCLXVI";
@@ -61,35 +61,35 @@ constant NUMERAL_D__ROMAN_NUMERAL := "MXQ";
 
 // A list to sort, and numbers to look for in it once sorted.
 constant UNSORTED__COUNT_I[LIST_LENGTH__COUNT_I] := {
-    31,
-    41,
-    59,
-    26,
-    53,
-    58,
-    97,
-    93,
-    23,
-    84,
-    -62,
-    64,
+    31__count_i,
+    41__count_i,
+    59__count_i,
+    26__count_i,
+    53__count_i,
+    58__count_i,
+    97__count_i,
+    93__count_i,
+    23__count_i,
+    84__count_i,
+    -62__count_i,
+    64__count_i,
 };
-constant SOUGHT__COUNT_I[4] := {
-    23,
-    -62,
-    97,
-    50,
+constant SOUGHT__COUNT_I[4__count_i] := {
+    23__count_i,
+    -62__count_i,
+    97__count_i,
+    50__count_i,
 };
 
 // GCD and LCM.
-constant GCD_A__COUNT_I := 40_902;
-constant GCD_B__COUNT_I := 24_140;
-constant LCM_A__COUNT_I := 12;
-constant LCM_B__COUNT_I := 18;
+constant GCD_A__COUNT_I := 40_902__count_i;
+constant GCD_B__COUNT_I := 24_140__count_i;
+constant LCM_A__COUNT_I := 12__count_i;
+constant LCM_B__COUNT_I := 18__count_i;
 
 procedure fizz_buzz(void) {
     start loop_numbers if loop_numbers.restarts() < FIZZ_BUZZ_LIMIT__COUNT_I {
-        constant NUMBER__COUNT_I := loop_numbers.restarts() + 1;
+        constant NUMBER__COUNT_I := loop_numbers.restarts() + 1__count_i;
         constant FIZZ__FLAG := (NUMBER__COUNT_I rem FIZZ__COUNT_I) == 0;
         constant BUZZ__FLAG := (NUMBER__COUNT_I rem BUZZ__COUNT_I) == 0;
         start context_say if FIZZ__FLAG and BUZZ__FLAG {
@@ -112,11 +112,11 @@ procedure fizz_buzz(void) {
 
 procedure sieve(void) {
     // `composite__flag[first + n]` is about the number n.
-    variable composite__flag[SIEVE_LIMIT__COUNT_I + 1] := { all := false };
-    variable prime__count_i range 2 .. SIEVE_LIMIT__COUNT_I + 1 := SMALLEST_PRIME__COUNT_I;
+    variable composite__flag[SIEVE_LIMIT__COUNT_I + 1__count_i] := { all := false };
+    variable prime__count_i range 2__count_i .. SIEVE_LIMIT__COUNT_I + 1__count_i := SMALLEST_PRIME__COUNT_I;
     start loop_primes if (prime__count_i * prime__count_i) <= SIEVE_LIMIT__COUNT_I {
         start context_mark if not composite__flag[first + prime__count_i] {
-            variable multiple__count_i range 0 .. 2 * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
+            variable multiple__count_i range 0 .. 2__count_i * SIEVE_LIMIT__COUNT_I := prime__count_i * prime__count_i;
             start loop_multiples if multiple__count_i <= SIEVE_LIMIT__COUNT_I {
                 composite__flag[first + multiple__count_i] := true;
                 multiple__count_i := multiple__count_i + prime__count_i;
@@ -124,7 +124,7 @@ procedure sieve(void) {
             } end loop_multiples
             leave context_mark;
         } end context_mark
-        prime__count_i := prime__count_i + 1;
+        prime__count_i := prime__count_i + 1__count_i;
         restart loop_primes;
     } end loop_primes
     write_output("Primes up to {SIEVE_LIMIT__COUNT_I}:");
@@ -142,15 +142,15 @@ procedure sieve(void) {
 
 // Move `disks__count_i` disks from one peg to another: the ones above
 // the largest out of the way, the largest, then those back on top.
-procedure hanoi(disks__count_i range 1 .. HANOI_DISKS__COUNT_I, from__character,
+procedure hanoi(disks__count_i range 1__count_i .. HANOI_DISKS__COUNT_I, from__character,
         to__character, via__character)
 -- recursion <= HANOI_DEPTH__COUNT_I;
--- decreases disks__count_i - 1;
+-- decreases disks__count_i - 1__count_i;
 {
-    start context_move if disks__count_i > 1 {
-        hanoi(disks__count_i - 1, from__character, via__character, to__character);
+    start context_move if disks__count_i > 1__count_i {
+        hanoi(disks__count_i - 1__count_i, from__character, via__character, to__character);
         write_output("Move disk {disks__count_i} from {from__character} to {to__character}\n");
-        hanoi(disks__count_i - 1, via__character, to__character, from__character);
+        hanoi(disks__count_i - 1__count_i, via__character, to__character, from__character);
         leave context_move;
     } else {
         write_output("Move disk 1 from {from__character} to {to__character}\n");
@@ -166,16 +166,16 @@ function ackermann__count_i(m__count_i range 0 .. ACKERMANN_M_LIMIT__COUNT_I,
 -- recursion <= ACKERMANN_DEPTH__COUNT_I;
 -- decreases m__count_i, n__count_i;
 {
-    return n__count_i + 1 if m__count_i < 1;
-    return ackermann__count_i(m__count_i - 1, 1) if n__count_i < 1;
-    return ackermann__count_i(m__count_i - 1, ackermann__count_i(m__count_i, n__count_i - 1));
+    return n__count_i + 1__count_i if m__count_i < 1__count_i;
+    return ackermann__count_i(m__count_i - 1__count_i, 1__count_i) if n__count_i < 1__count_i;
+    return ackermann__count_i(m__count_i - 1__count_i, ackermann__count_i(m__count_i, n__count_i - 1__count_i));
 }
 
 procedure ackermann_table(void) {
-    start loop_m if loop_m.restarts() < (ACKERMANN_M_LIMIT__COUNT_I + 1) {
+    start loop_m if loop_m.restarts() < (ACKERMANN_M_LIMIT__COUNT_I + 1__count_i) {
         constant M__COUNT_I := loop_m.restarts();
         write_output("A({M__COUNT_I}, 0..{ACKERMANN_N_LIMIT__COUNT_I}):");
-        start loop_n if loop_n.restarts() < (ACKERMANN_N_LIMIT__COUNT_I + 1) {
+        start loop_n if loop_n.restarts() < (ACKERMANN_N_LIMIT__COUNT_I + 1__count_i) {
             constant VALUE__COUNT_I := ackermann__count_i(M__COUNT_I, loop_n.restarts());
             write_output(" {VALUE__COUNT_I}");
             restart loop_n;
@@ -190,10 +190,10 @@ procedure doors(void) {
     // `open__flag[first + k]` is about door k + 1.
     variable open__flag[DOORS__COUNT_I] := { all := false };
     start loop_passes if loop_passes.restarts() < DOORS__COUNT_I {
-        constant STEP__COUNT_I := loop_passes.restarts() + 1;
-        variable door__count_i range 1 .. 2 * DOORS__COUNT_I := STEP__COUNT_I;
+        constant STEP__COUNT_I := loop_passes.restarts() + 1__count_i;
+        variable door__count_i range 1__count_i .. 2__count_i * DOORS__COUNT_I := STEP__COUNT_I;
         start loop_toggle if door__count_i <= DOORS__COUNT_I {
-            open__flag[first + (door__count_i - 1)] := not open__flag[first + (door__count_i - 1)];
+            open__flag[first + (door__count_i - 1__count_i)] := not open__flag[first + (door__count_i - 1__count_i)];
             door__count_i := door__count_i + STEP__COUNT_I;
             restart loop_toggle;
         } end loop_toggle
@@ -201,7 +201,7 @@ procedure doors(void) {
     } end loop_passes
     write_output("Open doors:");
     start loop_show for door_open__flag in open__flag {
-        constant DOOR__COUNT_I := loop_show.restarts() + 1;
+        constant DOOR__COUNT_I := loop_show.restarts() + 1__count_i;
         start context_open if door_open__flag {
             write_output(" {DOOR__COUNT_I}");
             leave context_open;
@@ -216,7 +216,7 @@ procedure doors(void) {
 // digit is doubled (a two-digit result counts as its digits' sum), and
 // the total must end in 0.
 function luhn_valid__flag(number__text[]) {
-    variable total__count_i range 0 .. 10_000 := 0;
+    variable total__count_i range 0 .. 10_000__count_i := 0;
     start loop_digits if loop_digits.restarts() < number__text.used() {
         constant DIGIT__CHARACTER := number__text[last - loop_digits.restarts()];
         constant DIGIT__COUNT_I := character_code(DIGIT__CHARACTER) - character_code("0");
@@ -246,7 +246,7 @@ procedure show_luhn(number__text[]) {
     return;
 }
 
-procedure show_roman(number__count_i range 1 .. 3999) {
+procedure show_roman(number__count_i range 1__count_i .. 3999__count_i) {
     constant NUMERAL__ROMAN_NUMERAL := roman_of__roman_numeral(number__count_i);
     write_output("{number__count_i} is {NUMERAL__ROMAN_NUMERAL}\n");
     return;
@@ -297,9 +297,9 @@ procedure sort_and_search(void) {
     return;
 }
 
-function gcd__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_000_000) range 0 .. 1_000_000 {
-    variable larger__count_i range 0 .. 1_000_000 := a__count_i;
-    variable smaller__count_i range 0 .. 1_000_000 := b__count_i;
+function gcd__count_i(a__count_i range 0 .. 1_000_000__count_i, b__count_i range 0 .. 1_000_000__count_i) range 0 .. 1_000_000__count_i {
+    variable larger__count_i range 0 .. 1_000_000__count_i := a__count_i;
+    variable smaller__count_i range 0 .. 1_000_000__count_i := b__count_i;
     start loop_euclid if smaller__count_i > 0 {
         constant REMAINDER__COUNT_I := larger__count_i rem smaller__count_i;
         larger__count_i := smaller__count_i;
@@ -310,7 +310,7 @@ function gcd__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_0
 }
 
 // The least common multiple of two numbers, at least one not 0.
-function lcm__count_i(a__count_i range 0 .. 1_000_000, b__count_i range 0 .. 1_000_000) range 0 .. 1_000_000_000_000
+function lcm__count_i(a__count_i range 0 .. 1_000_000__count_i, b__count_i range 0 .. 1_000_000__count_i) range 0 .. 1_000_000_000_000__count_i
 -- requires (a__count_i > 0) or (b__count_i > 0);
 {
     return (a__count_i / gcd__count_i(a__count_i, b__count_i)).round_toward_zero() * b__count_i;

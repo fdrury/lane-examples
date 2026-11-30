@@ -2,13 +2,13 @@
 // IV and CM).
 
 // The largest number written in Roman numerals without a bar.
-constant ROMAN_LIMIT__COUNT_I := 3999;
+constant ROMAN_LIMIT__COUNT_I := 3999__count_i;
 
 // The Roman numeral of a number, such as "MCMXC" for 1990.
-function roman_of__roman_numeral(number__count_i range 1 .. ROMAN_LIMIT__COUNT_I);
+function roman_of__roman_numeral(number__count_i range 1__count_i .. ROMAN_LIMIT__COUNT_I);
 
 // The number a Roman numeral stands for, or null if it holds a letter
 // that isn't a Roman digit. Each letter counts, minus when a larger one
 // follows it, so the numeral is read as it is meant, not checked to be
 // in the modern form.
-function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000;
+function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000__count_i;

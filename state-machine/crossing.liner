@@ -4,11 +4,11 @@
 // How long the states that time out last: cars get at least
 // `MINIMUM_GREEN` before a waiting walker is served, then amber, the
 // walk, its ending (flashing "don't walk"), and, after a reset, all red.
-constant MINIMUM_GREEN__TICKS_I := 10;
-constant AMBER__TICKS_I := 3;
-constant WALK__TICKS_I := 6;
-constant WALK_ENDING__TICKS_I := 4;
-constant ALL_RED__TICKS_I := 2;
+constant MINIMUM_GREEN__TICKS_I := 10__ticks_i;
+constant AMBER__TICKS_I := 3__ticks_i;
+constant WALK__TICKS_I := 6__ticks_i;
+constant WALK_ENDING__TICKS_I := 4__ticks_i;
+constant ALL_RED__TICKS_I := 2__ticks_i;
 
 // A controller just switched on: green for cars, nobody waiting.
 function switched_on__crossing(void);

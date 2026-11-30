@@ -7,9 +7,9 @@
 // the capacity, 4, is written here and again as `RING_CAPACITY__COUNT_I`
 // in ring.liner.
 record byte_ring {
-    bytes__byte[4];
-    oldest__count_i range 0 .. 3;
-    held__count_i range 0 .. 4;
+    bytes__byte[4__count_i];
+    oldest__count_i range 0 .. 3__count_i;
+    held__count_i range 0 .. 4__count_i;
 }
 
 // Both CRCs of one message.

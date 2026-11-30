@@ -8,28 +8,28 @@
 use local pid { switched_on__pid_state, stepped__pid_step, tracking_error__metres_per_second_f };
 use local plant { next__metres_per_second_f };
 
-constant DT__SECONDS_F := 0.1f;
-constant STEPS__COUNT_I := 300;
-constant SWITCH_STEP__COUNT_I := 150;
-constant EVERY__COUNT_I := 25;
-constant FIRST_SETPOINT__METRES_PER_SECOND_F := 20.0f;
-constant SECOND_SETPOINT__METRES_PER_SECOND_F := 12.0f;
-constant TWO_PERCENT__COUNT_F := 0.02f;
+constant DT__SECONDS_F := 0.1__seconds_f;
+constant STEPS__COUNT_I := 300__count_i;
+constant SWITCH_STEP__COUNT_I := 150__count_i;
+constant EVERY__COUNT_I := 25__count_i;
+constant FIRST_SETPOINT__METRES_PER_SECOND_F := 20.0__metres_per_second_f;
+constant SECOND_SETPOINT__METRES_PER_SECOND_F := 12.0__metres_per_second_f;
+constant TWO_PERCENT__COUNT_F := 0.02__count_f;
 
 // The setpoint at a step.
-function setpoint_at__metres_per_second_f(step__count_i range 0 .. 1000) {
+function setpoint_at__metres_per_second_f(step__count_i range 0 .. 1000__count_i) {
     return FIRST_SETPOINT__METRES_PER_SECOND_F if step__count_i < SWITCH_STEP__COUNT_I;
     return SECOND_SETPOINT__METRES_PER_SECOND_F;
 }
 
 procedure pid_controller__pid_controller_status(void) {
-    constant FINAL_SETPOINT__METRES_PER_SECOND_F := setpoint_at__metres_per_second_f(STEPS__COUNT_I - 1);
-    constant LOW__METRES_PER_SECOND_F := FINAL_SETPOINT__METRES_PER_SECOND_F * (1.0f - TWO_PERCENT__COUNT_F);
-    constant HIGH__METRES_PER_SECOND_F := FINAL_SETPOINT__METRES_PER_SECOND_F * (1.0f + TWO_PERCENT__COUNT_F);
+    constant FINAL_SETPOINT__METRES_PER_SECOND_F := setpoint_at__metres_per_second_f(STEPS__COUNT_I - 1__count_i);
+    constant LOW__METRES_PER_SECOND_F := FINAL_SETPOINT__METRES_PER_SECOND_F * (1.0__count_f - TWO_PERCENT__COUNT_F);
+    constant HIGH__METRES_PER_SECOND_F := FINAL_SETPOINT__METRES_PER_SECOND_F * (1.0__count_f + TWO_PERCENT__COUNT_F);
     variable status__pid_controller_status := NOT_SETTLED__PID_CONTROLLER_STATUS;
     variable pid__pid_state := switched_on__pid_state();
     variable speed__metres_per_second_f := 0.0f;
-    variable step__count_i range 0 .. 300 := 0;
+    variable step__count_i range 0 .. 300__count_i := 0;
     write_output("   time(s)  setpoint  measured output(N)\n");
     start loop_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_F := to_float(step__count_i) * DT__SECONDS_F;
@@ -45,7 +45,7 @@ procedure pid_controller__pid_controller_status(void) {
         } end context_row
         speed__metres_per_second_f := next__metres_per_second_f(speed__metres_per_second_f, STEP__PID_STEP.throttle__newtons_f, DT__SECONDS_F);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
-        step__count_i := step__count_i + 1;
+        step__count_i := step__count_i + 1__count_i;
         restart loop_steps;
     } end loop_steps
     start context_settled on compare(speed__metres_per_second_f, LOW__METRES_PER_SECOND_F) {

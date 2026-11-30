@@ -63,9 +63,9 @@ task idle_control {
     program: idle_speed,
     step: controlled__idle_control,
     initial: CONTROL_START__IDLE_CONTROL,
-    every__milliseconds: 10,
-    deadline__milliseconds: 10,
-    budget__microseconds: 200,
+    every: 10__milliseconds_i,
+    deadline: 10__milliseconds_i,
+    budget: 200__microseconds_i,
 }
 ```
 
@@ -291,7 +291,7 @@ building tasks and writing this example; the ones a reader of this
 example meets:
 
 - LN-1260: a bakery time names its unit in its key
-  (`every__milliseconds: 5,`), as `memory__mebibytes` does.
+  (`every: 5__milliseconds_i,`), as `memory__mebibytes` does.
 - LN-1262: `outside: true` marks a connection the world outside the
   program writes (the raw speed here), which only a test program's
   scenario feeds on the VM.

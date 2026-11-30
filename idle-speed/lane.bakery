@@ -41,37 +41,37 @@ interrupt overspeed_switch {
     program: idle_speed,
     step: tripped,
     vector: exti3,
-    separation__microseconds: 500,
-    deadline__microseconds: 200,
-    budget__microseconds: 5,
+    separation: 500__microseconds_i,
+    deadline: 200__microseconds_i,
+    budget: 5__microseconds_i,
 }
 
 task speed_input {
     program: idle_speed,
     step: filtered__speed_filter,
     initial: SPEED_START__SPEED_FILTER,
-    every__milliseconds: 5,
-    deadline__milliseconds: 5,
-    budget__microseconds: 40,
+    every: 5__milliseconds_i,
+    deadline: 5__milliseconds_i,
+    budget: 40__microseconds_i,
 }
 
 task idle_control {
     program: idle_speed,
     step: controlled__idle_control,
     initial: CONTROL_START__IDLE_CONTROL,
-    every__milliseconds: 10,
-    deadline__milliseconds: 10,
-    budget__microseconds: 200,
+    every: 10__milliseconds_i,
+    deadline: 10__milliseconds_i,
+    budget: 200__microseconds_i,
 }
 
 task throttle_actuator {
     program: idle_speed,
     step: moved__throttle_servo,
     initial: SERVO_START__THROTTLE_SERVO,
-    every__milliseconds: 10,
-    offset__milliseconds: 5,
-    deadline__milliseconds: 10,
-    budget__microseconds: 100,
+    every: 10__milliseconds_i,
+    offset: 5__milliseconds_i,
+    deadline: 10__milliseconds_i,
+    budget: 100__microseconds_i,
 }
 
 task fault_logger {
@@ -79,9 +79,9 @@ task fault_logger {
     step: logged__fault_log,
     initial: EMPTY__FAULT_LOG,
     on: faults__fault_event_channel,
-    separation__milliseconds: 1,
-    deadline__milliseconds: 1,
-    budget__microseconds: 50,
+    separation: 1__milliseconds_i,
+    deadline: 1__milliseconds_i,
+    budget: 50__microseconds_i,
 }
 
 // The health step (LN-508): told, on its own fault channel, of each job
@@ -92,9 +92,9 @@ health monitor {
     step: handled__health_log,
     initial: HEALTHY__HEALTH_LOG,
     capacity: 4,
-    separation__milliseconds: 1,
-    deadline__milliseconds: 1,
-    budget__microseconds: 20,
+    separation: 1__milliseconds_i,
+    deadline: 1__milliseconds_i,
+    budget: 20__microseconds_i,
 }
 
 // The engine controller's core, for `lane timing` (LN-510): a simple core

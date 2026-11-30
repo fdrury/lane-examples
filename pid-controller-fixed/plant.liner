@@ -3,11 +3,11 @@
 
 // The steady speed per newton of throttle, and how long the speed takes
 // to cover about two thirds of the way to it.
-constant GAIN__METRES_PER_SECOND_PER_NEWTON_Q delta 0.0001 := 0.1;
-constant TIME_CONSTANT__SECONDS_Q delta 0.01 := 4.0;
+constant GAIN__METRES_PER_SECOND_PER_NEWTON_Q delta 0.0001 := 0.1__metres_per_second_per_newton_q;
+constant TIME_CONSTANT__SECONDS_Q delta 0.01 := 4.0__seconds_q;
 
 // The speed one step later, for a throttle held over the step of `dt`.
-function next__metres_per_second_q(speed__metres_per_second_q range -1000.0 .. 1000.0 delta 0.001,
-        throttle__newtons_q range 0.0 .. 2000.0 delta 0.01,
-        dt__seconds_q range 0.01 .. 1.0 delta 0.01)
-        range -1000.0 .. 1000.0 delta 0.001;
+function next__metres_per_second_q(speed__metres_per_second_q range -1000.0__metres_per_second_q .. 1000.0__metres_per_second_q delta 0.001,
+        throttle__newtons_q range 0.0 .. 2000.0__newtons_q delta 0.01,
+        dt__seconds_q range 0.01__seconds_q .. 1.0__seconds_q delta 0.01)
+        range -1000.0__metres_per_second_q .. 1000.0__metres_per_second_q delta 0.001;

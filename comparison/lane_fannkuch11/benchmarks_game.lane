@@ -8,9 +8,9 @@ use local fannkuch { fannkuch__fannkuch_result };
 // Run: lane run benchmarks_game.lane --main benchmarks_game__benchmarks_game_status
 
 // The size, and the published results for it.
-constant ELEMENTS__COUNT_I := 11;
-constant PUBLISHED_CHECKSUM__COUNT_I := 556_355;
-constant PUBLISHED_MAXIMUM_FLIPS__COUNT_I := 51;
+constant ELEMENTS__COUNT_I := 11__count_i;
+constant PUBLISHED_CHECKSUM__COUNT_I := 556_355__count_i;
+constant PUBLISHED_MAXIMUM_FLIPS__COUNT_I := 51__count_i;
 
 procedure benchmarks_game__benchmarks_game_status(void) {
     constant RESULT__FANNKUCH_RESULT := fannkuch__fannkuch_result(ELEMENTS__COUNT_I);

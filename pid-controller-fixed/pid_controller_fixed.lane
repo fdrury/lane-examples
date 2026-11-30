@@ -10,26 +10,26 @@
 use local pid { switched_on__pid_state, stepped__pid_step, tracking_error__metres_per_second_q };
 use local plant { next__metres_per_second_q };
 
-constant DT__SECONDS_Q delta 0.01 := 0.1;
-constant STEPS__COUNT_I := 300;
-constant SWITCH_STEP__COUNT_I := 150;
-constant EVERY__COUNT_I := 25;
-constant FIRST_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := 20.0;
-constant SECOND_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := 12.0;
-constant TWO_PERCENT__COUNT_Q delta 0.01 := 0.02;
+constant DT__SECONDS_Q delta 0.01 := 0.1__seconds_q;
+constant STEPS__COUNT_I := 300__count_i;
+constant SWITCH_STEP__COUNT_I := 150__count_i;
+constant EVERY__COUNT_I := 25__count_i;
+constant FIRST_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := 20.0__metres_per_second_q;
+constant SECOND_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := 12.0__metres_per_second_q;
+constant TWO_PERCENT__COUNT_Q delta 0.01 := 0.02__count_q;
 
 // The setpoint at a step.
-function setpoint_at__metres_per_second_q(step__count_i range 0 .. 1000)
-        range 0.0 .. 1000.0 delta 0.001 {
+function setpoint_at__metres_per_second_q(step__count_i range 0 .. 1000__count_i)
+        range 0.0 .. 1000.0__metres_per_second_q delta 0.001 {
     return FIRST_SETPOINT__METRES_PER_SECOND_Q if step__count_i < SWITCH_STEP__COUNT_I;
     return SECOND_SETPOINT__METRES_PER_SECOND_Q;
 }
 
 // A row of the table: each value to hundredths, rounded to nearest even.
-procedure write_row(time__seconds_q range 0.0 .. 100.0 delta 0.01,
-        setpoint__metres_per_second_q range 0.0 .. 1000.0 delta 0.001,
-        measured__metres_per_second_q range -1000.0 .. 1000.0 delta 0.001,
-        output__newtons_q range 0.0 .. 2000.0 delta 0.01) {
+procedure write_row(time__seconds_q range 0.0 .. 100.0__seconds_q delta 0.01,
+        setpoint__metres_per_second_q range 0.0 .. 1000.0__metres_per_second_q delta 0.001,
+        measured__metres_per_second_q range -1000.0__metres_per_second_q .. 1000.0__metres_per_second_q delta 0.001,
+        output__newtons_q range 0.0 .. 2000.0__newtons_q delta 0.01) {
     constant SHOWN_SETPOINT__METRES_PER_SECOND_Q delta 0.01 := setpoint__metres_per_second_q.round_nearest_even();
     constant SHOWN_MEASURED__METRES_PER_SECOND_Q delta 0.01 := measured__metres_per_second_q.round_nearest_even();
     write_output("{time__seconds_q}\t{SHOWN_SETPOINT__METRES_PER_SECOND_Q}\t{SHOWN_MEASURED__METRES_PER_SECOND_Q}\t{output__newtons_q}\n");
@@ -37,14 +37,14 @@ procedure write_row(time__seconds_q range 0.0 .. 100.0 delta 0.01,
 }
 
 procedure pid_controller_fixed__pid_controller_fixed_status(void) {
-    constant FINAL_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := setpoint_at__metres_per_second_q(STEPS__COUNT_I - 1);
+    constant FINAL_SETPOINT__METRES_PER_SECOND_Q delta 0.001 := setpoint_at__metres_per_second_q(STEPS__COUNT_I - 1__count_i);
     constant BAND__METRES_PER_SECOND_Q delta 0.001 := (FINAL_SETPOINT__METRES_PER_SECOND_Q * TWO_PERCENT__COUNT_Q).round_nearest_even();
     constant LOW__METRES_PER_SECOND_Q delta 0.001 := FINAL_SETPOINT__METRES_PER_SECOND_Q - BAND__METRES_PER_SECOND_Q;
     constant HIGH__METRES_PER_SECOND_Q delta 0.001 := FINAL_SETPOINT__METRES_PER_SECOND_Q + BAND__METRES_PER_SECOND_Q;
     variable status__pid_controller_fixed_status := NOT_SETTLED__PID_CONTROLLER_FIXED_STATUS;
     variable pid__pid_state := switched_on__pid_state();
-    variable speed__metres_per_second_q range -1000.0 .. 1000.0 delta 0.001 := 0;
-    variable step__count_i range 0 .. 300 := 0;
+    variable speed__metres_per_second_q range -1000.0__metres_per_second_q .. 1000.0__metres_per_second_q delta 0.001 := 0;
+    variable step__count_i range 0 .. 300__count_i := 0;
     write_output("time(s)\tsetpoint\tmeasured\toutput(N)\n");
     start loop_steps if step__count_i < STEPS__COUNT_I {
         constant TIME__SECONDS_Q delta 0.01 := step__count_i * DT__SECONDS_Q;
@@ -57,7 +57,7 @@ procedure pid_controller_fixed__pid_controller_fixed_status(void) {
         } end context_row
         speed__metres_per_second_q := next__metres_per_second_q(speed__metres_per_second_q, STEP__PID_STEP.throttle__newtons_q, DT__SECONDS_Q);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
-        step__count_i := step__count_i + 1;
+        step__count_i := step__count_i + 1__count_i;
         restart loop_steps;
     } end loop_steps
     // Fixed point is exact, so the band is two plain comparisons.

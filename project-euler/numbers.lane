@@ -1,15 +1,15 @@
 // Whole-number helpers: the bodies of the functions that numbers.liner
 // lists, with their comments there.
 
-constant DECIMAL_BASE__COUNT_I := 10;
-constant SMALLEST_PRIME__COUNT_I := 2;
+constant DECIMAL_BASE__COUNT_I := 10__count_i;
+constant SMALLEST_PRIME__COUNT_I := 2__count_i;
 
 function prime__flag(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I) {
-    variable divisor__count_i range 2 .. 1_000_001 := SMALLEST_PRIME__COUNT_I;
+    variable divisor__count_i range 2__count_i .. 1_000_001__count_i := SMALLEST_PRIME__COUNT_I;
     return false if number__count_i < SMALLEST_PRIME__COUNT_I;
     start loop_divisors if (divisor__count_i * divisor__count_i) <= number__count_i {
         return false if (number__count_i rem divisor__count_i) == 0;
-        divisor__count_i := divisor__count_i + 1;
+        divisor__count_i := divisor__count_i + 1__count_i;
         restart loop_divisors;
     } end loop_divisors
     return true;

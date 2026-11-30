@@ -1,23 +1,23 @@
 // Sorting and searching: the bodies of the functions that sorting.liner
 // lists, with their comments there.
 
-constant HALVES__COUNT_I := 2;
+constant HALVES__COUNT_I := 2__count_i;
 
-function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
-        range -1_000_000 .. 1_000_000
+function bubble_sorted__count_i(values__count_i[] range -1_000_000__count_i .. 1_000_000__count_i)
+        range -1_000_000__count_i .. 1_000_000__count_i
 -- requires values__count_i.capacity() == LIST_LENGTH__COUNT_I;
 {
-    variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000 .. 1_000_000;
+    variable list__count_i[LIST_LENGTH__COUNT_I] range -1_000_000__count_i .. 1_000_000__count_i;
     list__count_i := values__count_i;
     start loop_passes {
         variable swapped__flag := false;
-        start loop_pairs if loop_pairs.restarts() < (list__count_i.capacity() - 1) {
+        start loop_pairs if loop_pairs.restarts() < (list__count_i.capacity() - 1__count_i) {
             constant AT__COUNT_I := loop_pairs.restarts();
             constant LEFT__COUNT_I := list__count_i[first + AT__COUNT_I];
-            constant RIGHT__COUNT_I := list__count_i[first + AT__COUNT_I + 1];
+            constant RIGHT__COUNT_I := list__count_i[first + AT__COUNT_I + 1__count_i];
             start context_swap if LEFT__COUNT_I > RIGHT__COUNT_I {
                 list__count_i[first + AT__COUNT_I] := RIGHT__COUNT_I;
-                list__count_i[first + AT__COUNT_I + 1] := LEFT__COUNT_I;
+                list__count_i[first + AT__COUNT_I + 1__count_i] := LEFT__COUNT_I;
                 swapped__flag := true;
                 leave context_swap;
             } end context_swap
@@ -29,8 +29,8 @@ function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
     return list__count_i;
 }
 
-function position__count_i_n(sorted__count_i[] range -1_000_000 .. 1_000_000,
-        wanted__count_i range -1_000_000 .. 1_000_000) range 0 .. LIST_LENGTH__COUNT_I
+function position__count_i_n(sorted__count_i[] range -1_000_000__count_i .. 1_000_000__count_i,
+        wanted__count_i range -1_000_000__count_i .. 1_000_000__count_i) range 0 .. LIST_LENGTH__COUNT_I
 -- requires sorted__count_i.capacity() == LIST_LENGTH__COUNT_I;
 {
     // The number is at `low` or after it, and before `high`, if anywhere.
@@ -40,7 +40,7 @@ function position__count_i_n(sorted__count_i[] range -1_000_000 .. 1_000_000,
         constant MIDDLE__COUNT_I := low__count_i + ((high__count_i - low__count_i) / HALVES__COUNT_I).round_toward_zero();
         constant VALUE__COUNT_I := sorted__count_i[first + MIDDLE__COUNT_I];
         start context_compare if VALUE__COUNT_I < wanted__count_i {
-            low__count_i := MIDDLE__COUNT_I + 1;
+            low__count_i := MIDDLE__COUNT_I + 1__count_i;
             leave context_compare;
         } else if VALUE__COUNT_I > wanted__count_i {
             high__count_i := MIDDLE__COUNT_I;

@@ -3,7 +3,7 @@
 // so a caller writes `ring__byte_ring := ring__byte_ring.pushed__byte_ring(b);`.
 
 // How many bytes a ring holds; `byte_ring` in the recipe repeats it.
-constant RING_CAPACITY__COUNT_I := 4;
+constant RING_CAPACITY__COUNT_I := 4__count_i;
 
 // A ring that holds nothing.
 function empty_ring__byte_ring(void);

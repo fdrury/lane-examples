@@ -3,7 +3,7 @@
 
 // The symbols a numeral is written with, largest first, with the
 // subtractive pairs among them, and what each is worth.
-constant SYMBOLS__ROMAN_SYMBOL[13] := {
+constant SYMBOLS__ROMAN_SYMBOL[13__count_i] := {
     "M",
     "CM",
     "D",
@@ -18,41 +18,41 @@ constant SYMBOLS__ROMAN_SYMBOL[13] := {
     "IV",
     "I",
 };
-constant SYMBOL_VALUES__COUNT_I[13] := {
-    1000,
-    900,
-    500,
-    400,
-    100,
-    90,
-    50,
-    40,
-    10,
-    9,
-    5,
-    4,
-    1,
+constant SYMBOL_VALUES__COUNT_I[13__count_i] := {
+    1000__count_i,
+    900__count_i,
+    500__count_i,
+    400__count_i,
+    100__count_i,
+    90__count_i,
+    50__count_i,
+    40__count_i,
+    10__count_i,
+    9__count_i,
+    5__count_i,
+    4__count_i,
+    1__count_i,
 };
 
 // The seven Roman digits, and what each is worth.
 constant DIGITS__TEXT := "IVXLCDM";
-constant DIGIT_VALUES__COUNT_I[7] := {
-    1,
-    5,
-    10,
-    50,
-    100,
-    500,
-    1000,
+constant DIGIT_VALUES__COUNT_I[7__count_i] := {
+    1__count_i,
+    5__count_i,
+    10__count_i,
+    50__count_i,
+    100__count_i,
+    500__count_i,
+    1000__count_i,
 };
 
-function roman_of__roman_numeral(number__count_i range 1 .. ROMAN_LIMIT__COUNT_I) {
+function roman_of__roman_numeral(number__count_i range 1__count_i .. ROMAN_LIMIT__COUNT_I) {
     variable numeral__roman_numeral := "";
     variable rest__count_i range 0 .. ROMAN_LIMIT__COUNT_I := number__count_i;
     start loop_symbols for symbol__roman_symbol in SYMBOLS__ROMAN_SYMBOL {
         constant VALUE__COUNT_I := SYMBOL_VALUES__COUNT_I[first + loop_symbols.restarts()];
         start loop_repeat if rest__count_i >= VALUE__COUNT_I {
-            start loop_letters for letter__character in symbol__roman_symbol[first .. first + (symbol__roman_symbol.used() - 1)] {
+            start loop_letters for letter__character in symbol__roman_symbol[first .. first + (symbol__roman_symbol.used() - 1__count_i)] {
                 numeral__roman_numeral := "{numeral__roman_numeral}{letter__character}";
                 restart loop_letters;
             } end loop_letters
@@ -64,9 +64,9 @@ function roman_of__roman_numeral(number__count_i range 1 .. ROMAN_LIMIT__COUNT_I
     return numeral__roman_numeral;
 }
 
-function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000 {
-    variable total__count_i range 0 .. 15_000 := 0;
-    variable previous__count_i range 0 .. 1000 := 0;
+function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000__count_i {
+    variable total__count_i range 0 .. 15_000__count_i := 0;
+    variable previous__count_i range 0 .. 1000__count_i := 0;
     // From the right: a digit smaller than the one after it is taken away.
     start loop_letters if loop_letters.restarts() < numeral__roman_numeral.used() {
         constant LETTER__CHARACTER := numeral__roman_numeral[last - loop_letters.restarts()];

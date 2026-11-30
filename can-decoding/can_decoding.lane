@@ -5,7 +5,7 @@
 // Run: lane run can_decoding.lane --main can_decoding__can_decoding_status
 
 // Three engine frames, each as bytes in the order they are sent.
-constant ENGINE_DRIVING__BYTE[8] := {
+constant ENGINE_DRIVING__BYTE[8__count_i] := {
     0x1F,
     0x40,
     0x32,
@@ -15,7 +15,7 @@ constant ENGINE_DRIVING__BYTE[8] := {
     0x00,
     0x00,
 };
-constant ENGINE_REVERSING__BYTE[8] := {
+constant ENGINE_REVERSING__BYTE[8__count_i] := {
     0x12,
     0xC0,
     0xC4,
@@ -26,7 +26,7 @@ constant ENGINE_REVERSING__BYTE[8] := {
     0x00,
 };
 // The gear bits are 3, which is no gear.
-constant ENGINE_BAD_GEAR__BYTE[8] := {
+constant ENGINE_BAD_GEAR__BYTE[8__count_i] := {
     0x0C,
     0x80,
     0x3C,
@@ -38,7 +38,7 @@ constant ENGINE_BAD_GEAR__BYTE[8] := {
 };
 
 // Two wheel frames.
-constant WHEELS_STRAIGHT__BYTE[8] := {
+constant WHEELS_STRAIGHT__BYTE[8__count_i] := {
     0x64,
     0x50,
     0x06,
@@ -48,7 +48,7 @@ constant WHEELS_STRAIGHT__BYTE[8] := {
     0x00,
     0x00,
 };
-constant WHEELS_MIXED__BYTE[8] := {
+constant WHEELS_MIXED__BYTE[8__count_i] := {
     0xFF,
     0x03,
     0x00,
@@ -60,7 +60,7 @@ constant WHEELS_MIXED__BYTE[8] := {
 };
 
 constant HEX_DIGITS__TEXT := "0123456789ABCDEF";
-constant SIXTEEN__COUNT_I := 16;
+constant SIXTEEN__COUNT_I := 16__count_i;
 
 // The gear's name, for each member.
 constant GEAR_NAMES__GEAR_NAME[gear_state] := {
@@ -70,17 +70,17 @@ constant GEAR_NAMES__GEAR_NAME[gear_state] := {
 };
 
 // One hex digit of a byte, the high or the low half.
-function high_nibble__count_i(b__byte) range 0 .. 15 {
+function high_nibble__count_i(b__byte) range 0 .. 15__count_i {
     constant VALUE__COUNT_I := to_count(b__byte);
     return (VALUE__COUNT_I / SIXTEEN__COUNT_I).round_toward_zero();
 }
 
-function low_nibble__count_i(b__byte) range 0 .. 15 {
+function low_nibble__count_i(b__byte) range 0 .. 15__count_i {
     constant VALUE__COUNT_I := to_count(b__byte);
     return VALUE__COUNT_I rem SIXTEEN__COUNT_I;
 }
 
-function hex_digit__character(nibble__count_i range 0 .. 15) {
+function hex_digit__character(nibble__count_i range 0 .. 15__count_i) {
     return HEX_DIGITS__TEXT[first + nibble__count_i];
 }
 
@@ -101,7 +101,7 @@ procedure show_engine__can_decoding_status(frame__byte[]) {
     constant FRAME__ENGINE_FRAME := decoded(frame__byte, engine_can);
     constant SPEED__REVOLUTIONS_PER_MINUTE_I :=
             FRAME__ENGINE_FRAME.speed__quarter_revolutions_per_minute_i.round_toward_zero();
-    constant AGAIN__BYTE[8] := encoded(FRAME__ENGINE_FRAME, engine_can);
+    constant AGAIN__BYTE[8__count_i] := encoded(FRAME__ENGINE_FRAME, engine_can);
     constant SAME__FLAG := AGAIN__BYTE == frame__byte;
 
     write_output("engine frame:");
@@ -133,7 +133,7 @@ procedure show_engine__can_decoding_status(frame__byte[]) {
 // it again, and says whether the bytes came back the same.
 procedure show_wheels__can_decoding_status(frame__byte[]) {
     constant FRAME__WHEEL_FRAME := decoded(frame__byte, wheel_can);
-    constant AGAIN__BYTE[8] := encoded(FRAME__WHEEL_FRAME, wheel_can);
+    constant AGAIN__BYTE[8__count_i] := encoded(FRAME__WHEEL_FRAME, wheel_can);
     constant SAME__FLAG := AGAIN__BYTE == frame__byte;
 
     write_output("wheel frame:");

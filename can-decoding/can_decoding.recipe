@@ -9,21 +9,21 @@ unit celsius;
 
 // The engine frame: speed, coolant temperature, and the gear.
 record engine_frame {
-    speed__quarter_revolutions_per_minute_i range 0 .. 65_535;
-    coolant__celsius_i range -88 .. 167;
+    speed__quarter_revolutions_per_minute_i range 0 .. 65_535__quarter_revolutions_per_minute_i;
+    coolant__celsius_i range -88__celsius_i .. 167__celsius_i;
     gear__gear_state_n;
 }
 
 // The wheel frame: four wheel speeds.
 record wheel_frame {
-    front_left__kilometres_per_hour_i range 0 .. 4095;
-    front_right__kilometres_per_hour_i range 0 .. 4095;
-    rear_left__kilometres_per_hour_i range 0 .. 4095;
-    rear_right__kilometres_per_hour_i range 0 .. 4095;
+    front_left__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
+    front_right__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
+    rear_left__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
+    rear_right__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
 }
 
 // A gear's name, for the printed output.
-type gear_name is text[7];
+type gear_name is text[7__count_i];
 
 // The gear, sent in 2 bits. The raw value 3 is no gear.
 choice gear_state {

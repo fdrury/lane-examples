@@ -14,19 +14,19 @@ unit rpm_per_percent is rpm / percent;
 
 // The speed sensor's last four raw readings, oldest overwritten first.
 record speed_filter {
-    samples__rpm_i[4] range 0 .. 8000;
-    slot__count_i range 0 .. 3;
+    samples__rpm_i[4__count_i] range 0 .. 8000__rpm_i;
+    slot__count_i range 0 .. 3__count_i;
 }
 
 // The control law's memory: the sum of the speed errors so far, held
 // within a band so it can't wind up without limit.
 record idle_control {
-    integral__rpm_i range -40_000 .. 40_000;
+    integral__rpm_i range -40_000__rpm_i .. 40_000__rpm_i;
 }
 
 // Where the throttle plate stands.
 record throttle_servo {
-    position__percent_i range 0 .. 100;
+    position__percent_i range 0 .. 100__percent_i;
 }
 
 // What can go wrong: the throttle couldn't follow the demand within one
@@ -38,16 +38,16 @@ choice fault_kind {
 
 record fault_event {
     kind__fault_kind;
-    at__release_microseconds_i range 0 .. 9_223_372_036_854_775_807;
+    at__release_microseconds_i range 0 .. 9_223_372_036_854_775_807__release_microseconds_i;
 }
 
 // The fault logger's count of events, and the latest one.
 record fault_log {
-    seen__count_i range 0 .. 65_535;
+    seen__count_i range 0 .. 65_535__count_i;
     last__fault_event_n;
 }
 
 // The health step's count of the faults the runtime reported (LN-508).
 record health_log {
-    faults__count_i range 0 .. 65_535;
+    faults__count_i range 0 .. 65_535__count_i;
 }

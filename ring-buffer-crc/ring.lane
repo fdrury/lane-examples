@@ -16,7 +16,7 @@ function pushed__byte_ring(ring__byte_ring, byte__byte)
     constant FREE__COUNT_I := (ring__byte_ring.oldest__count_i + ring__byte_ring.held__count_i)
             rem RING_CAPACITY__COUNT_I;
     next__byte_ring.bytes__byte[first + FREE__COUNT_I] := byte__byte;
-    next__byte_ring.held__count_i := ring__byte_ring.held__count_i + 1;
+    next__byte_ring.held__count_i := ring__byte_ring.held__count_i + 1__count_i;
     return next__byte_ring;
 }
 
@@ -30,7 +30,7 @@ function popped__byte_ring(ring__byte_ring)
 -- requires ring__byte_ring.held__count_i > 0;
 {
     variable next__byte_ring := ring__byte_ring;
-    next__byte_ring.oldest__count_i := (ring__byte_ring.oldest__count_i + 1) rem RING_CAPACITY__COUNT_I;
-    next__byte_ring.held__count_i := ring__byte_ring.held__count_i - 1;
+    next__byte_ring.oldest__count_i := (ring__byte_ring.oldest__count_i + 1__count_i) rem RING_CAPACITY__COUNT_I;
+    next__byte_ring.held__count_i := ring__byte_ring.held__count_i - 1__count_i;
     return next__byte_ring;
 }

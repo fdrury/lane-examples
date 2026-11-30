@@ -12,21 +12,21 @@ constant LOW_BIT__BITS32 := 0x0000_0001;
 constant HIGH_BIT__BITS16 := 0x8000;
 
 // The bits in a byte; CRC-16 takes a byte into its high byte.
-constant BYTE_BITS__COUNT_I := 8;
+constant BYTE_BITS__COUNT_I := 8__count_i;
 
 // Hex digits, and the bits one digit holds.
 constant HEX_ALPHABET__TEXT := "0123456789ABCDEF";
-constant DIGIT_BITS__COUNT_I := 4;
+constant DIGIT_BITS__COUNT_I := 4__count_i;
 constant LOW_DIGIT__BITS32 := 0x0000_000f;
 
 function crc32_after__bits32(crc__bits32, byte__byte) {
     variable value__bits32 := crc__bits32 xor to_bits32(to_count(byte__byte));
     start loop_bits if loop_bits.restarts() < BYTE_BITS__COUNT_I {
         start context_bit if (value__bits32 and LOW_BIT__BITS32) == LOW_BIT__BITS32 {
-            value__bits32 := (value__bits32 >> 1) xor CRC32_REFLECTED_POLYNOMIAL__BITS32;
+            value__bits32 := (value__bits32 >> 1__count_i) xor CRC32_REFLECTED_POLYNOMIAL__BITS32;
             leave context_bit;
         } else {
-            value__bits32 := value__bits32 >> 1;
+            value__bits32 := value__bits32 >> 1__count_i;
             leave context_bit;
         } end context_bit
         restart loop_bits;
@@ -42,10 +42,10 @@ function crc16_after__bits16(crc__bits16, byte__byte) {
     variable value__bits16 := crc__bits16 xor (to_bits16(to_count(byte__byte)) << BYTE_BITS__COUNT_I);
     start loop_bits if loop_bits.restarts() < BYTE_BITS__COUNT_I {
         start context_bit if (value__bits16 and HIGH_BIT__BITS16) == HIGH_BIT__BITS16 {
-            value__bits16 := (value__bits16 << 1) xor CRC16_POLYNOMIAL__BITS16;
+            value__bits16 := (value__bits16 << 1__count_i) xor CRC16_POLYNOMIAL__BITS16;
             leave context_bit;
         } else {
-            value__bits16 := value__bits16 << 1;
+            value__bits16 := value__bits16 << 1__count_i;
             leave context_bit;
         } end context_bit
         restart loop_bits;
@@ -53,10 +53,10 @@ function crc16_after__bits16(crc__bits16, byte__byte) {
     return value__bits16;
 }
 
-function hex_digits__text(value__bits32, digits__count_i range 1 .. 8) {
-    variable digits__text[8] := "";
+function hex_digits__text(value__bits32, digits__count_i range 1__count_i .. 8__count_i) {
+    variable digits__text[8__count_i] := "";
     start loop_digits if loop_digits.restarts() < digits__count_i {
-        constant SHIFT__COUNT_I := DIGIT_BITS__COUNT_I * ((digits__count_i - 1) - loop_digits.restarts());
+        constant SHIFT__COUNT_I := DIGIT_BITS__COUNT_I * ((digits__count_i - 1__count_i) - loop_digits.restarts());
         constant DIGIT__COUNT_I := to_count((value__bits32 >> SHIFT__COUNT_I) and LOW_DIGIT__BITS32);
         constant DIGIT__CHARACTER := HEX_ALPHABET__TEXT[first + DIGIT__COUNT_I];
         digits__text := "{digits__text}{DIGIT__CHARACTER}";

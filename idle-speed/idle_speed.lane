@@ -19,15 +19,15 @@
 //   lane run idle_speed_test.lane --main faulted
 //   lane timing idle_speed.lane
 
-constant SAMPLES__COUNT_I := 4;
-constant TARGET__RPM_I := 800;
-constant BASE__PERCENT_I := 12;
-constant PROPORTIONAL__RPM_PER_PERCENT_I := 20;
-constant INTEGRAL__RPM_PER_PERCENT_I := 400;
-constant INTEGRAL_LIMIT__RPM_I := 40_000;
-constant FULL__PERCENT_I := 100;
-constant STEP__PERCENT_I := 5;
-constant SEEN_LIMIT__COUNT_I := 65_535;
+constant SAMPLES__COUNT_I := 4__count_i;
+constant TARGET__RPM_I := 800__rpm_i;
+constant BASE__PERCENT_I := 12__percent_i;
+constant PROPORTIONAL__RPM_PER_PERCENT_I := 20__rpm_per_percent_i;
+constant INTEGRAL__RPM_PER_PERCENT_I := 400__rpm_per_percent_i;
+constant INTEGRAL_LIMIT__RPM_I := 40_000__rpm_i;
+constant FULL__PERCENT_I := 100__percent_i;
+constant STEP__PERCENT_I := 5__percent_i;
+constant SEEN_LIMIT__COUNT_I := 65_535__count_i;
 
 // Starting states, which the bakery names.
 constant SPEED_START__SPEED_FILTER := speed_filter {
@@ -52,13 +52,13 @@ constant HEALTHY__HEALTH_LOG := health_log {
 // publishes their mean. The raw speed comes from outside the program (on
 // the VM, from the test program's scenario).
 procedure filtered__speed_filter(old__speed_filter,
-        raw_speed__rpm_i_shared range 0 .. 8000,
-        speed__rpm_i_shared range 0 .. 8000) {
+        raw_speed__rpm_i_shared range 0 .. 8000__rpm_i,
+        speed__rpm_i_shared range 0 .. 8000__rpm_i) {
     constant SLOT__COUNT_I := old__speed_filter.slot__count_i;
     variable new__speed_filter := old__speed_filter;
-    variable sum__rpm_i range 0 .. 32_000 := 0;
+    variable sum__rpm_i range 0 .. 32_000__rpm_i := 0;
     new__speed_filter.samples__rpm_i[first + SLOT__COUNT_I] := latest(raw_speed__rpm_i_shared);
-    new__speed_filter.slot__count_i := (SLOT__COUNT_I + 1) mod SAMPLES__COUNT_I;
+    new__speed_filter.slot__count_i := (SLOT__COUNT_I + 1__count_i) mod SAMPLES__COUNT_I;
     sum__rpm_i := new__speed_filter.samples__rpm_i.sum();
     publish(speed__rpm_i_shared, (sum__rpm_i / SAMPLES__COUNT_I).round_toward_zero());
     return new__speed_filter;
@@ -68,8 +68,8 @@ procedure filtered__speed_filter(old__speed_filter,
 // error. It reads the speed as it was at its release, and its demand is
 // seen at its deadline (logical execution time, LN-503).
 procedure controlled__idle_control(old__idle_control,
-        speed__rpm_i_shared range 0 .. 8000,
-        demand__percent_i_shared range 0 .. 100) {
+        speed__rpm_i_shared range 0 .. 8000__rpm_i,
+        demand__percent_i_shared range 0 .. 100__percent_i) {
     constant ERROR__RPM_I := TARGET__RPM_I - latest(speed__rpm_i_shared);
     variable new__idle_control := old__idle_control;
     variable wanted__percent_i range ? := 0;
@@ -85,7 +85,7 @@ procedure controlled__idle_control(old__idle_control,
 // The throttle actuator, every 10 ms: moves the plate toward the demand
 // by at most STEP__PERCENT_I, and reports a fault when it falls short.
 procedure moved__throttle_servo(old__throttle_servo,
-        demand__percent_i_shared range 0 .. 100,
+        demand__percent_i_shared range 0 .. 100__percent_i,
         faults__fault_event_channel) {
     constant DEMAND__PERCENT_I := latest(demand__percent_i_shared);
     constant WAS__PERCENT_I := old__throttle_servo.position__percent_i;
@@ -120,7 +120,7 @@ procedure logged__fault_log(old__fault_log, event__fault_event,
         faults__fault_event_channel) {
     constant DROPPED__COUNT_I := faults__fault_event_channel.dropped();
     variable new__fault_log := old__fault_log;
-    new__fault_log.seen__count_i := minimum(old__fault_log.seen__count_i + 1, SEEN_LIMIT__COUNT_I);
+    new__fault_log.seen__count_i := minimum(old__fault_log.seen__count_i + 1__count_i, SEEN_LIMIT__COUNT_I);
     new__fault_log.last__fault_event_n := event__fault_event;
     start context_kind on event__fault_event.kind__fault_kind {
         OVERSPEED__FAULT_KIND {
@@ -145,7 +145,7 @@ procedure logged__fault_log(old__fault_log, event__fault_event,
 procedure handled__health_log(old__health_log, fault__task_fault) {
     constant AT__RELEASE_MICROSECONDS_I := fault__task_fault.at__release_microseconds_i;
     variable new__health_log := old__health_log;
-    new__health_log.faults__count_i := minimum(old__health_log.faults__count_i + 1, SEEN_LIMIT__COUNT_I);
+    new__health_log.faults__count_i := minimum(old__health_log.faults__count_i + 1__count_i, SEEN_LIMIT__COUNT_I);
     write_output("{AT__RELEASE_MICROSECONDS_I} us: health: ");
     written(fault__task_fault.source__task_part);
     start context_kind on fault__task_fault.kind__task_fault_kind {

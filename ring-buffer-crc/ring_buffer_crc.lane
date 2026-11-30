@@ -27,11 +27,11 @@ constant EMPTY_CRC32__BITS32 := 0x0000_0000;
 constant EMPTY_CRC16__BITS16 := 0xffff;
 
 // The longest message the check takes.
-constant MESSAGE_LIMIT__COUNT_I := 64;
+constant MESSAGE_LIMIT__COUNT_I := 64__count_i;
 
 // Hex digits shown for each CRC.
-constant CRC32_DIGITS__COUNT_I := 8;
-constant CRC16_DIGITS__COUNT_I := 4;
+constant CRC32_DIGITS__COUNT_I := 8__count_i;
+constant CRC16_DIGITS__COUNT_I := 4__count_i;
 
 // Both CRCs of a message, taken byte by byte from a ring buffer that
 // the message's bytes are put into. Trailing spaces are padding, not
@@ -47,7 +47,7 @@ function crcs_through_ring__crc_pair(message__text[])
         start context_step if (sent__count_i < message__text.used()) and (ring__byte_ring.held__count_i < RING_CAPACITY__COUNT_I) {
             constant BYTE__BYTE := to_byte(character_code(message__text[first + sent__count_i]));
             ring__byte_ring := ring__byte_ring.pushed__byte_ring(BYTE__BYTE);
-            sent__count_i := sent__count_i + 1;
+            sent__count_i := sent__count_i + 1__count_i;
             leave context_step;
         } else if ring__byte_ring.held__count_i > 0 {
             constant BYTE__BYTE := ring__byte_ring.oldest__byte();
@@ -69,7 +69,7 @@ function crcs_through_ring__crc_pair(message__text[])
 
 // Prints one CRC beside its expected value, and gives whether they
 // match.
-procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bits32, digits__count_i range 1 .. 8) {
+procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bits32, digits__count_i range 1__count_i .. 8__count_i) {
     constant GOT__TEXT := hex_digits__text(crc__bits32, digits__count_i);
     constant WANTED__TEXT := hex_digits__text(expected__bits32, digits__count_i);
     start context_match if crc__bits32 == expected__bits32 {

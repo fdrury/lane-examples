@@ -5,46 +5,46 @@
 
 use local kalman { predicted__estimate, updated__estimate, DT__SECONDS_F };
 
-constant STEPS__COUNT_I := 60;
-constant REPORT_EVERY__COUNT_I := 5;
-constant TURN_STEP__COUNT_I := 30;
-constant START_VELOCITY__METRES_PER_SECOND_F := 2.5f;
-constant TURN_VELOCITY__METRES_PER_SECOND_F := -1.0f;
+constant STEPS__COUNT_I := 60__count_i;
+constant REPORT_EVERY__COUNT_I := 5__count_i;
+constant TURN_STEP__COUNT_I := 30__count_i;
+constant START_VELOCITY__METRES_PER_SECOND_F := 2.5__metres_per_second_f;
+constant TURN_VELOCITY__METRES_PER_SECOND_F := -1.0__metres_per_second_f;
 
 // The measurement noise is uniform over plus or minus this many metres.
-constant NOISE_WIDTH__METRES_F := 3.4f;
+constant NOISE_WIDTH__METRES_F := 3.4__metres_f;
 
 // The run passes when the estimate's error is below this many metres.
-constant TRACKING_LIMIT__METRES_F := 3.0f;
+constant TRACKING_LIMIT__METRES_F := 3.0__metres_f;
 
 // A linear congruential generator: seed := (seed * MULTIPLIER + INCREMENT)
 // mod MODULUS, the constants of the common C library generator. Its output
 // is the same on every run and every engine.
-constant SEED_START__COUNT_I := 12_345;
-constant MULTIPLIER__COUNT_I := 1_103_515_245;
-constant INCREMENT__COUNT_I := 12_345;
-constant MODULUS__COUNT_I := 2_147_483_648;
-constant SEED_SPAN__COUNT_F := 2_147_483_648.0f;
+constant SEED_START__COUNT_I := 12_345__count_i;
+constant MULTIPLIER__COUNT_I := 1_103_515_245__count_i;
+constant INCREMENT__COUNT_I := 12_345__count_i;
+constant MODULUS__COUNT_I := 2_147_483_648__count_i;
+constant SEED_SPAN__COUNT_F := 2_147_483_648.0__count_f;
 
 // The filter starts sure of nothing: a position variance of 100 square
 // metres and a velocity variance of 4 square metres per second squared.
-constant START_VARIANCE_POSITION__METRES_SQUARED_F := 100.0f;
-constant START_VARIANCE_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 4.0f;
+constant START_VARIANCE_POSITION__METRES_SQUARED_F := 100.0__metres_squared_f;
+constant START_VARIANCE_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 4.0__metres_squared_per_second_squared_f;
 
 // Newton's method for the square root, from a first guess of one metre.
-constant NEWTON_STEPS__COUNT_I := 40;
-constant FIRST_GUESS__METRES_F := 1.0f;
+constant NEWTON_STEPS__COUNT_I := 40__count_i;
+constant FIRST_GUESS__METRES_F := 1.0__metres_f;
 
 // The next generator state, in 0 to MODULUS - 1.
-function next_seed__count_i(seed__count_i range 0 .. 2_147_483_647) range 0 .. 2_147_483_647 {
+function next_seed__count_i(seed__count_i range 0 .. 2_147_483_647__count_i) range 0 .. 2_147_483_647__count_i {
     return ((seed__count_i * MULTIPLIER__COUNT_I) + INCREMENT__COUNT_I) rem MODULUS__COUNT_I;
 }
 
 // Noise in metres, from the generator state: a uniform value from -1 up
 // to 1, times the width.
-function noise__metres_f(seed__count_i range 0 .. 2_147_483_647) {
+function noise__metres_f(seed__count_i range 0 .. 2_147_483_647__count_i) {
     constant FRACTION__COUNT_F := to_float(seed__count_i) / SEED_SPAN__COUNT_F;
-    constant UNIFORM__COUNT_F := (FRACTION__COUNT_F + FRACTION__COUNT_F) - 1.0f;
+    constant UNIFORM__COUNT_F := (FRACTION__COUNT_F + FRACTION__COUNT_F) - 1.0__count_f;
     return NOISE_WIDTH__METRES_F * UNIFORM__COUNT_F;
 }
 
@@ -60,7 +60,7 @@ function root__metres_f(value__metres_squared_f) {
 }
 
 procedure kalman_filter__kalman_filter_status(void) {
-    variable seed__count_i range 0 .. 2_147_483_647 := SEED_START__COUNT_I;
+    variable seed__count_i range 0 .. 2_147_483_647__count_i := SEED_START__COUNT_I;
     variable true_position__metres_f := 0.0f;
     variable true_velocity__metres_per_second_f := START_VELOCITY__METRES_PER_SECOND_F;
     variable now__estimate := estimate {

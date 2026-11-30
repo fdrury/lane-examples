@@ -3,13 +3,13 @@
 // drive can give. Gains carry their units in their names.
 
 // Proportional, integral and derivative gains.
-constant KP__NEWTONS_PER_METRES_PER_SECOND_F := 100.0f;
-constant KI__NEWTONS_PER_METRE_F := 20.0f;
-constant KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_F := 5.0f;
+constant KP__NEWTONS_PER_METRES_PER_SECOND_F := 100.0__newtons_per_metres_per_second_f;
+constant KI__NEWTONS_PER_METRE_F := 20.0__newtons_per_metre_f;
+constant KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_F := 5.0__newton_seconds_per_metres_per_second_f;
 
 // The most the drive can push, and the largest integral that can ever
 // matter: past it, the integral term alone is at the drive's limit.
-constant MAX_THROTTLE__NEWTONS_F := 2000.0f;
+constant MAX_THROTTLE__NEWTONS_F := 2000.0__newtons_f;
 constant INTEGRAL_LIMIT__METRES_F := MAX_THROTTLE__NEWTONS_F / KI__NEWTONS_PER_METRE_F;
 
 // A controller just switched on: nothing remembered.

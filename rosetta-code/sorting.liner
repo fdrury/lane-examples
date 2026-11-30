@@ -1,16 +1,16 @@
 // Sorting and searching a list of whole numbers.
 
 // How many numbers a list holds; each is within a million either way.
-constant LIST_LENGTH__COUNT_I := 12;
+constant LIST_LENGTH__COUNT_I := 12__count_i;
 
 // The list in ascending order, by bubble sort: passes over the list swap
 // each pair out of order, until a pass swaps none.
-function bubble_sorted__count_i(values__count_i[] range -1_000_000 .. 1_000_000)
-        range -1_000_000 .. 1_000_000
+function bubble_sorted__count_i(values__count_i[] range -1_000_000__count_i .. 1_000_000__count_i)
+        range -1_000_000__count_i .. 1_000_000__count_i
 -- requires values__count_i.capacity() == LIST_LENGTH__COUNT_I;
 
 // Where `wanted__count_i` is in an ascending list, counted from `first`,
 // or null if it isn't there; by binary search.
-function position__count_i_n(sorted__count_i[] range -1_000_000 .. 1_000_000,
-        wanted__count_i range -1_000_000 .. 1_000_000) range 0 .. LIST_LENGTH__COUNT_I
+function position__count_i_n(sorted__count_i[] range -1_000_000__count_i .. 1_000_000__count_i,
+        wanted__count_i range -1_000_000__count_i .. 1_000_000__count_i) range 0 .. LIST_LENGTH__COUNT_I
 -- requires sorted__count_i.capacity() == LIST_LENGTH__COUNT_I;

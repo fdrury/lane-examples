@@ -17,8 +17,8 @@ function entered__crossing(state__crossing_state, waiting__flag) {
 // tick that brings it to the duration moves on. This is a three-way
 // comparison, the job `compare` is decided for (LN-008); until it is
 // built, the third way is an `else`.
-function ticked__crossing(now__crossing, duration__ticks_i range 1 .. 10, then__crossing_state, then_waiting__flag) {
-    constant ELAPSED__TICKS_I := now__crossing.in_state__ticks_i + 1;
+function ticked__crossing(now__crossing, duration__ticks_i range 1__ticks_i .. 10__ticks_i, then__crossing_state, then_waiting__flag) {
+    constant ELAPSED__TICKS_I := now__crossing.in_state__ticks_i + 1__ticks_i;
     variable later__crossing := now__crossing;
     start context_due if ELAPSED__TICKS_I < duration__ticks_i {
         later__crossing.in_state__ticks_i := ELAPSED__TICKS_I;
@@ -39,7 +39,7 @@ function green_ticked__crossing(now__crossing) {
     start context_waiting if now__crossing.waiting__flag {
         return ticked__crossing(now__crossing, MINIMUM_GREEN__TICKS_I, CARS_AMBER__CROSSING_STATE, true);
     } end context_waiting
-    later__crossing.in_state__ticks_i := minimum(now__crossing.in_state__ticks_i + 1, MINIMUM_GREEN__TICKS_I);
+    later__crossing.in_state__ticks_i := minimum(now__crossing.in_state__ticks_i + 1__ticks_i, MINIMUM_GREEN__TICKS_I);
     return later__crossing;
 }
 

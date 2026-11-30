@@ -11,32 +11,32 @@ constant ROUTER__TEXT := "router";
 constant CABLE__TEXT := "cable, 30 m";
 constant SERVICE__TEXT := "install";
 constant TOTAL__TEXT := "total";
-constant ROUTER__CENTS_I := 1_234_550;
-constant CABLE__CENTS_I := 4999;
-constant SERVICE__CENTS_I := 25_000;
-constant PRINTED_TOTAL__CENTS_I := 1_264_549;
+constant ROUTER__CENTS_I := 1_234_550__cents_i;
+constant CABLE__CENTS_I := 4999__cents_i;
+constant SERVICE__CENTS_I := 25_000__cents_i;
+constant PRINTED_TOTAL__CENTS_I := 1_264_549__cents_i;
 
 // Three runs of cable, in metres.
-constant SHORT__METRES_I := 1;
-constant LONG__METRES_I := 30;
-constant SPOOL__METRES_I := 305;
+constant SHORT__METRES_I := 1__metres_i;
+constant LONG__METRES_I := 30__metres_i;
+constant SPOOL__METRES_I := 305__metres_i;
 
 // Temperatures: freezing, boiling, and the point where both scales meet.
 constant FREEZING__CELSIUS_I := 0;
-constant BOILING__CELSIUS_I := 100;
-constant MEETING__CELSIUS_I := -40;
+constant BOILING__CELSIUS_I := 100__celsius_i;
+constant MEETING__CELSIUS_I := -40__celsius_i;
 
 // A status register.
-constant REGISTER__COUNT_I := 48_879;
+constant REGISTER__COUNT_I := 48_879__count_i;
 
 // Floats near and at a half, at two places. 0.125 and -0.125 are halves
 // exactly; 2.675 is just below one (its float is
 // 2.67499999999999982236431605997495353221893310546875); 1.005 too.
-constant EIGHTH__COUNT_F := 0.125f;
-constant MINUS_EIGHTH__COUNT_F := -0.125f;
-constant THREE_EIGHTHS__COUNT_F := 0.375f;
-constant NEAR_HALF__COUNT_F := 2.675f;
-constant PENNY__COUNT_F := 1.005f;
+constant EIGHTH__COUNT_F := 0.125__count_f;
+constant MINUS_EIGHTH__COUNT_F := -0.125__count_f;
+constant THREE_EIGHTHS__COUNT_F := 0.375__count_f;
+constant NEAR_HALF__COUNT_F := 2.675__count_f;
+constant PENNY__COUNT_F := 1.005__count_f;
 
 // A row of the rounding table: the value, then each method. The value
 // is shown with no places, so every digit of its float: the long ones

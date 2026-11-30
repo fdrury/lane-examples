@@ -4,13 +4,13 @@
 // each step rotates the first `rotated__count_i + 1` elements of the
 // permutation left by one.
 
-constant EVEN__COUNT_I := 2;
+constant EVEN__COUNT_I := 2__count_i;
 
-function fannkuch__fannkuch_result(elements__count_i range 1 .. ELEMENT_LIMIT__COUNT_I) {
-    variable permutation__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1 := { all := 0 };
+function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT_LIMIT__COUNT_I) {
+    variable permutation__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1__count_i := { all := 0 };
     variable counts__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I := { all := 0 };
-    variable rotated__count_i range 1 .. ELEMENT_LIMIT__COUNT_I := elements__count_i;
-    variable permutations__count_i range 0 .. 1_000_000_000 := 0;
+    variable rotated__count_i range 1__count_i .. ELEMENT_LIMIT__COUNT_I := elements__count_i;
+    variable permutations__count_i range 0 .. 1_000_000_000__count_i := 0;
     variable result__fannkuch_result := fannkuch_result {
         checksum__count_i := 0,
         maximum_flips__count_i := 0,
@@ -20,27 +20,27 @@ function fannkuch__fannkuch_result(elements__count_i range 1 .. ELEMENT_LIMIT__C
         restart loop_start;
     } end loop_start
     start loop_permutations {
-        variable flipped__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1 := permutation__count_i;
-        variable flips__count_i range 0 .. 1000 := 0;
+        variable flipped__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1__count_i := permutation__count_i;
+        variable flips__count_i range 0 .. 1000__count_i := 0;
         // Reset the counter's digits below the one that just moved.
-        start loop_reset if rotated__count_i > 1 {
-            counts__count_i[first + (rotated__count_i - 1)] := rotated__count_i;
-            rotated__count_i := rotated__count_i - 1;
+        start loop_reset if rotated__count_i > 1__count_i {
+            counts__count_i[first + (rotated__count_i - 1__count_i)] := rotated__count_i;
+            rotated__count_i := rotated__count_i - 1__count_i;
             restart loop_reset;
         } end loop_reset
         // Flip until 0 is first.
         start loop_flips if flipped__count_i[first] != 0 {
             variable low__count_i range 0 .. ELEMENT_LIMIT__COUNT_I := 0;
-            variable high__count_i range -1 .. ELEMENT_LIMIT__COUNT_I := flipped__count_i[first];
+            variable high__count_i range -1__count_i .. ELEMENT_LIMIT__COUNT_I := flipped__count_i[first];
             start loop_reverse if low__count_i < high__count_i {
                 constant LOW_VALUE__COUNT_I := flipped__count_i[first + low__count_i];
                 flipped__count_i[first + low__count_i] := flipped__count_i[first + high__count_i];
                 flipped__count_i[first + high__count_i] := LOW_VALUE__COUNT_I;
-                low__count_i := low__count_i + 1;
-                high__count_i := high__count_i - 1;
+                low__count_i := low__count_i + 1__count_i;
+                high__count_i := high__count_i - 1__count_i;
                 restart loop_reverse;
             } end loop_reverse
-            flips__count_i := flips__count_i + 1;
+            flips__count_i := flips__count_i + 1__count_i;
             restart loop_flips;
         } end loop_flips
         result__fannkuch_result.maximum_flips__count_i := maximum(result__fannkuch_result.maximum_flips__count_i, flips__count_i);
@@ -57,18 +57,18 @@ function fannkuch__fannkuch_result(elements__count_i range 1 .. ELEMENT_LIMIT__C
             start context_rotate {
                 constant FIRST__COUNT_I := permutation__count_i[first];
                 start loop_shift if loop_shift.restarts() < rotated__count_i {
-                    permutation__count_i[first + loop_shift.restarts()] := permutation__count_i[first + (loop_shift.restarts() + 1)];
+                    permutation__count_i[first + loop_shift.restarts()] := permutation__count_i[first + (loop_shift.restarts() + 1__count_i)];
                     restart loop_shift;
                 } end loop_shift
                 permutation__count_i[first + rotated__count_i] := FIRST__COUNT_I;
-                counts__count_i[first + rotated__count_i] := counts__count_i[first + rotated__count_i] - 1;
+                counts__count_i[first + rotated__count_i] := counts__count_i[first + rotated__count_i] - 1__count_i;
                 leave context_rotate;
             } end context_rotate
             leave loop_next if counts__count_i[first + rotated__count_i] > 0;
-            rotated__count_i := rotated__count_i + 1;
+            rotated__count_i := rotated__count_i + 1__count_i;
             restart loop_next;
         } end loop_next
-        permutations__count_i := permutations__count_i + 1;
+        permutations__count_i := permutations__count_i + 1__count_i;
         restart loop_permutations;
     } end loop_permutations
 }

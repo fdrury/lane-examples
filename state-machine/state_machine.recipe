@@ -31,7 +31,7 @@ choice crossing_event {
 // waiting to cross.
 record crossing {
     state__crossing_state;
-    in_state__ticks_i range 0 .. 10;
+    in_state__ticks_i range 0 .. 10__ticks_i;
     waiting__flag;
 }
 
@@ -45,12 +45,12 @@ record transition {
 // One step of a test script: an event, given a number of times in a row.
 record script_step {
     event__crossing_event;
-    times__count_i range 1 .. 20;
+    times__count_i range 1__count_i .. 20__count_i;
 }
 
 // Names for the trace.
-type state_name is text[11];
-type event_name is text[10];
+type state_name is text[11__count_i];
+type event_name is text[10__count_i];
 
 // How the run ends: every transition was taken, or some never were.
 choice state_machine_status {
