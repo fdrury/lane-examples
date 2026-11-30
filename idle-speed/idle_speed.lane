@@ -144,22 +144,60 @@ procedure logged__fault_log(old__fault_log, event__fault_event,
 // state after too many.
 procedure handled__health_log(old__health_log, fault__task_fault) {
     constant AT__RELEASE_MICROSECONDS_I := fault__task_fault.at__release_microseconds_i;
-    constant SOURCE__COUNT_I := fault__task_fault.source__count_i;
     variable new__health_log := old__health_log;
     new__health_log.faults__count_i := minimum(old__health_log.faults__count_i + 1, SEEN_LIMIT__COUNT_I);
+    write_output("{AT__RELEASE_MICROSECONDS_I} us: health: ");
+    written(fault__task_fault.source__task_part);
     start context_kind on fault__task_fault.kind__task_fault_kind {
         OVERRUN__TASK_FAULT_KIND {
-            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: task {SOURCE__COUNT_I} was stopped at its budget\n");
+            write_output(" was stopped at its budget\n");
             leave context_kind;
         }
         DROPPED__TASK_FAULT_KIND {
-            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: channel {SOURCE__COUNT_I} dropped an item\n");
+            write_output(" dropped an item\n");
             leave context_kind;
         }
         EARLY__TASK_FAULT_KIND {
-            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: interrupt {SOURCE__COUNT_I} was raised again too soon\n");
+            write_output(" was raised again too soon\n");
             leave context_kind;
         }
     } end context_kind
     return new__health_log;
+}
+
+// Which part of the system a fault came from: `Task_Part` names each
+// task, interrupt, health step, and channel of the bakery (LN-1301), so
+// adding a task to the bakery makes this `on` name it too.
+procedure written(source__task_part) {
+    start context_source on source__task_part {
+        OVERSPEED_SWITCH__TASK_PART {
+            write_output("the overspeed switch");
+            leave context_source;
+        }
+        SPEED_INPUT__TASK_PART {
+            write_output("the speed filter");
+            leave context_source;
+        }
+        IDLE_CONTROL__TASK_PART {
+            write_output("the control law");
+            leave context_source;
+        }
+        THROTTLE_ACTUATOR__TASK_PART {
+            write_output("the throttle actuator");
+            leave context_source;
+        }
+        FAULT_LOGGER__TASK_PART {
+            write_output("the fault logger");
+            leave context_source;
+        }
+        MONITOR__TASK_PART {
+            write_output("the health step");
+            leave context_source;
+        }
+        FAULTS__TASK_PART {
+            write_output("the fault channel");
+            leave context_source;
+        }
+    } end context_source
+    return;
 }

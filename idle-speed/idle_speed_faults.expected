@@ -4,13 +4,13 @@
 20000 microseconds: demand__percent_i_shared := 38
 25000 us: throttle 10%, demand 38%
 30000 microseconds: demand__percent_i_shared := 22
-30200 microseconds: fault: `idle_control` overran its budget and was stopped (OVERRUN__TASK_FAULT_KIND, source 2)
-30200 us: health: task 2 was stopped at its budget
+30200 microseconds: fault: `idle_control` overran its budget and was stopped (OVERRUN__TASK_FAULT_KIND, IDLE_CONTROL__TASK_PART)
+30200 us: health: the control law was stopped at its budget
 35000 us: throttle 15%, demand 22%
 45000 us: overspeed reported
 45000 us: throttle 20%, demand 22%
-45200 microseconds: fault: `overspeed_switch` was raised again while one was waiting (EARLY__TASK_FAULT_KIND, source 0)
-45200 us: health: interrupt 0 was raised again too soon
+45200 microseconds: fault: `overspeed_switch` was raised again while one was waiting (EARLY__TASK_FAULT_KIND, OVERSPEED_SWITCH__TASK_PART)
+45200 us: health: the overspeed switch was raised again too soon
 45500 us: overspeed reported
 50000 microseconds: demand__percent_i_shared := 22
 55000 us: throttle 22%, demand 22%

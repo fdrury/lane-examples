@@ -125,11 +125,11 @@ overrun idle_control {
 
 ```
 30000 microseconds: demand__percent_i_shared := 22
-30200 microseconds: fault: `idle_control` overran its budget and was stopped (OVERRUN__TASK_FAULT_KIND, source 2)
-30200 us: health: task 2 was stopped at its budget
+30200 microseconds: fault: `idle_control` overran its budget and was stopped (OVERRUN__TASK_FAULT_KIND, IDLE_CONTROL__TASK_PART)
+30200 us: health: the control law was stopped at its budget
 ...
-45200 microseconds: fault: `overspeed_switch` was raised again while one was waiting (EARLY__TASK_FAULT_KIND, source 0)
-45200 us: health: interrupt 0 was raised again too soon
+45200 microseconds: fault: `overspeed_switch` was raised again while one was waiting (EARLY__TASK_FAULT_KIND, OVERSPEED_SWITCH__TASK_PART)
+45200 us: health: the overspeed switch was raised again too soon
 ```
 
 - **The stopped job** ran, then was stopped at its budget, 200
@@ -138,8 +138,14 @@ overrun idle_control {
   next job, at 40 ms, starts from the old state.
 - **The health step** (`health monitor { ... }` in the bakery, LN-1300)
   is released by each fault, on its own fault channel, and takes a
-  `Task_Fault`: what went wrong, the task's or channel's number in
-  bakery order, and when (LN-1301). It counts them; a real controller
+  `Task_Fault`: what went wrong, its source, and when (LN-1301). The
+  source names the task or channel: it is a member of `Task_Part`, a
+  choice the compiler makes from the bakery, one member per task,
+  interrupt, and health step (`IDLE_CONTROL__TASK_PART`) and per channel
+  (`FAULTS__TASK_PART`), so reordering the bakery changes nothing. The
+  procedure `written` names each part in an `on`, which, like any
+  choice's, names every member: a task added to the bakery is one it
+  must name too. The health step counts the faults; a real controller
   might command its safe state after too many.
 - **The bouncing switch**: the second raise waits for the separation,
   and the third finds one already waiting, so the two are handled once,
@@ -165,26 +171,26 @@ steps (WCET in cycles, and in the clock's unit rounded up)
   controlled__idle_control  idle_control       174          2     200     covered
   moved__throttle_servo     throttle_actuator  222          3     100     covered
   logged__fault_log         fault_logger       148          2     50      covered
-  handled__health_log       monitor            134          2     20      covered
+  handled__health_log       monitor            150          2     20      covered
 
 tasks, highest priority first
-  #  name               kind       priority  release                                     deadline  budget  blocking  response  verdict
-  0  overspeed_switch   interrupt  1         vector exti3, 500 apart                     200       5       1         6         met
-  4  fault_logger       task       2         on faults__fault_event_channel, 1000 apart  1000      50      1         56        met
-  5  monitor            health     3         each fault, 1000 apart                      1000      20      1         76        met
-  1  speed_input        task       4         every 5000                                  5000      40      1         116       met
-  2  idle_control       task       5         every 10000                                 10000     200     1         316       met
-  3  throttle_actuator  task       6         every 10000, from 5000                      10000     100     0         415       met
+  name               kind       priority  release                                     deadline  budget  blocking  response  verdict
+  overspeed_switch   interrupt  1         vector exti3, 500 apart                     200       5       1         6         met
+  fault_logger       task       2         on faults__fault_event_channel, 1000 apart  1000      50      1         56        met
+  monitor            health     3         each fault, 1000 apart                      1000      20      1         76        met
+  speed_input        task       4         every 5000                                  5000      40      1         116       met
+  idle_control       task       5         every 10000                                 10000     200     1         316       met
+  throttle_actuator  task       6         every 10000, from 5000                      10000     100     0         415       met
 
 the budgets use 0.12 of the processor; a job's own blocking is one `send` on a channel with several senders (1 microseconds)
 
 connections (data coupling)
-  #  connection                   kind     written by                           read by            seen
-  0  raw_speed__rpm_i_shared      shared   outside the program                  speed_input        at the writer's deadline
-  1  speed__rpm_i_shared          shared   speed_input                          idle_control       at the writer's deadline
-  2  demand__percent_i_shared     shared   idle_control                         throttle_actuator  at the writer's deadline
-  3  faults__fault_event_channel  channel  overspeed_switch, throttle_actuator  fault_logger       at once, 4 items
-  -  the fault channel            channel  the runtime                          monitor            at once, 4 items
+  connection                   kind     written by                           read by            seen
+  raw_speed__rpm_i_shared      shared   outside the program                  speed_input        at the writer's deadline
+  speed__rpm_i_shared          shared   speed_input                          idle_control       at the writer's deadline
+  demand__percent_i_shared     shared   idle_control                         throttle_actuator  at the writer's deadline
+  faults__fault_event_channel  channel  overspeed_switch, throttle_actuator  fault_logger       at once, 4 items
+  the fault channel            channel  the runtime                          monitor            at once, 4 items
 
 the clock (LN-509): `release_time()` is the same on every run; `clock_time()` is not
   overspeed_switch (`tripped`) reads `release_time()` at idle_speed.lane:111
@@ -194,10 +200,11 @@ functions (WCET in cycles)
   function                  WCET  where
   controlled__idle_control  174   idle_speed.lane:70
   filtered__speed_filter    193   idle_speed.lane:54
-  handled__health_log       134   idle_speed.lane:145
+  handled__health_log       150   idle_speed.lane:145
   logged__fault_log         148   idle_speed.lane:119
   moved__throttle_servo     222   idle_speed.lane:87
   tripped                   31    idle_speed.lane:108
+  written                   42    idle_speed.lane:171
 ```
 
 - **Each WCET** is the longest path through the step's IR, each
@@ -212,7 +219,7 @@ functions (WCET in cycles)
   L0874.
 - **The coupling**: which task writes and reads each connection, when a
   reader sees it, and which steps read the clock (section 5.3,
-  LN-1311). The numbers are the ones a `Task_Fault` gives.
+  LN-1311).
 
 ## Checked when compiling
 
@@ -245,8 +252,8 @@ example meets:
 From the health step and timing, LN-1300 to LN-1315:
 
 - LN-1300: the health step is a `health` block.
-- LN-1301: what it is told, a `Task_Fault`, with numbers for tasks and
-  channels.
+- LN-1301: what it is told, a `Task_Fault`, whose source names a task
+  or channel by a member of `Task_Part`.
 - LN-1302: a script's `overrun` line stops a job at its end.
 - LN-1306: the core's speed and costs are in a `target` block, which
   needs no `system`.
