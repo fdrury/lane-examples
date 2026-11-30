@@ -4,32 +4,38 @@ An engine's idle speed controller, written as Lane tasks (LN-500 to
 LN-512, the [concurrency proposal](https://github.com/fdrury/lane/blob/main/language/docs/proposals/concurrency-and-timing.md)
 in the `lane` repository). It is the first example with tasks: a sensor
 task, a control-law task, an actuator task, an event-driven fault
-logger, and an interrupt handler, connected by shared values and a
-channel.
+logger, an interrupt handler, and a health step, connected by shared
+values and a channel.
 
 ## Running it
 
 ```
 lane check idle_speed.lane
 lane run idle_speed.lane --script idle_speed.script
+lane run idle_speed.lane --script idle_speed_faults.script
+lane timing idle_speed.lane
 ```
 
 `lane run` runs the tasks on the VM in logical time and prints exactly
-what `idle_speed.expected` holds. The stage 0 test
+what `idle_speed.expected` (or `idle_speed_faults.expected`) holds.
+`lane timing` gives each step's worst-case execution time and each
+task's worst-case response time (below). The stage 0 test
 `the_idle_speed_example_runs_as_expected` (in
-`language/stage0/src/tests_tasks.rs`) runs it and compares. `lane build`
-refuses it for now: tasks run on a target under Lane's own kernel, which
-isn't built yet (LN-511).
+`language/stage0/src/tests_tasks.rs`) runs both scripts and compares,
+and checks the timing. `lane build` refuses it for now: tasks run on a
+target under Lane's own kernel, which isn't built yet (LN-511).
 
 ## The files
 
 | File | What it holds |
 |------|---------------|
-| `lane.bakery` | the program with tasks (its `clock`, not a `main`), its three shared values and one channel, its four tasks and one interrupt, and every time |
+| `lane.bakery` | the program with tasks (its `clock`, not a `main`), its three shared values and one channel, its four tasks, one interrupt, and health step, every time, and the target core `lane timing` uses |
 | `idle_speed.recipe` | the units (microseconds, milliseconds, the release clock, rpm, percent) and the tasks' state records |
-| `idle_speed.lane` | the five steps, and the starting states |
+| `idle_speed.lane` | the six steps, and the starting states |
 | `idle_speed.script` | what the test feeds the system and when, and what it watches |
 | `idle_speed.expected` | what the run prints |
+| `idle_speed_faults.script` | the same, with a job that overruns its budget and an interrupt that bounces |
+| `idle_speed_faults.expected` | what that run prints |
 
 ## How it is written
 
@@ -67,10 +73,12 @@ task idle_control {
 | `throttle_actuator` | every 10 ms, from 5 ms | `demand__percent_i_shared` | `faults__fault_event_channel`, and standard output |
 | `fault_logger` | each fault event, at least 1 ms apart | `faults__fault_event_channel` | standard output |
 | `overspeed_switch` (interrupt) | the switch, at least 500 us apart | | `faults__fault_event_channel` |
+| `monitor` (health step) | each fault the runtime reports, at least 1 ms apart | its fault channel | standard output |
 
-Priorities come from deadlines, the shorter first, and the interrupt is
-above every task (LN-506): `overspeed_switch`, `fault_logger`,
-`speed_input`, `idle_control`, `throttle_actuator`.
+Priorities come from deadlines, the shorter first, ties in bakery
+order, and the interrupt is above every task (LN-506):
+`overspeed_switch`, `fault_logger`, `monitor`, `speed_input`,
+`idle_control`, `throttle_actuator`.
 
 ## What the run shows
 
@@ -99,6 +107,110 @@ above every task (LN-506): `overspeed_switch`, `fault_logger`,
   events, and the logger would report how many were dropped
   (`faults__fault_event_channel.dropped()`); in this run none are.
 
+## With faults
+
+`idle_speed_faults.script` makes the control law's job released at
+30 ms overrun its budget, and raises the overspeed switch three times
+within its separation. The VM has no real time, so the script says
+which job overruns (LN-508, LN-1302):
+
+```
+overrun idle_control {
+    at__milliseconds: 30,
+}
+```
+
+```
+30000 microseconds: demand__percent_i_shared := 22
+30200 microseconds: fault: `idle_control` overran its budget and was stopped (OVERRUN__TASK_FAULT_KIND, source 2)
+30200 us: health: task 2 was stopped at its budget
+...
+45200 microseconds: fault: `overspeed_switch` was raised again while one was waiting (EARLY__TASK_FAULT_KIND, source 0)
+45200 us: health: interrupt 0 was raised again too soon
+```
+
+- **The stopped job** ran, then was stopped at its budget, 200
+  microseconds after its release. Its task keeps its old state, and the
+  demand it computed is never seen: no new demand appears at 40 ms. The
+  next job, at 40 ms, starts from the old state.
+- **The health step** (`health monitor { ... }` in the bakery, LN-1300)
+  is released by each fault, on its own fault channel, and takes a
+  `Task_Fault`: what went wrong, the task's or channel's number in
+  bakery order, and when (LN-1301). It counts them; a real controller
+  might command its safe state after too many.
+- **The bouncing switch**: the second raise waits for the separation,
+  and the third finds one already waiting, so the two are handled once,
+  and that is a fault (LN-1267). A channel's first drop would be one
+  too (LN-1264).
+
+## Its timing
+
+`lane timing` computes each step's worst-case execution time (WCET) on
+the target's core, from the bakery's `target ecu` block (100 cycles a
+microsecond, division at 40 cycles), and each task's worst-case
+response time from the budgets, with every interrupt first (section 4
+of the proposal):
+
+```
+$ lane timing idle_speed.lane
+target ecu (cycles_per__microseconds: 100, the cost table with 1 opcode changed); times in microseconds
+
+steps (WCET in cycles, and in the clock's unit rounded up)
+  step                      task               WCET cycles  WCET  budget  verdict
+  tripped                   overspeed_switch   31           1     5       covered
+  filtered__speed_filter    speed_input        193          2     40      covered
+  controlled__idle_control  idle_control       174          2     200     covered
+  moved__throttle_servo     throttle_actuator  222          3     100     covered
+  logged__fault_log         fault_logger       148          2     50      covered
+  handled__health_log       monitor            134          2     20      covered
+
+tasks, highest priority first
+  #  name               kind       priority  release                                     deadline  budget  blocking  response  verdict
+  0  overspeed_switch   interrupt  1         vector exti3, 500 apart                     200       5       1         6         met
+  4  fault_logger       task       2         on faults__fault_event_channel, 1000 apart  1000      50      1         56        met
+  5  monitor            health     3         each fault, 1000 apart                      1000      20      1         76        met
+  1  speed_input        task       4         every 5000                                  5000      40      1         116       met
+  2  idle_control       task       5         every 10000                                 10000     200     1         316       met
+  3  throttle_actuator  task       6         every 10000, from 5000                      10000     100     0         415       met
+
+the budgets use 0.12 of the processor; a job's own blocking is one `send` on a channel with several senders (1 microseconds)
+
+connections (data coupling)
+  #  connection                   kind     written by                           read by            seen
+  0  raw_speed__rpm_i_shared      shared   outside the program                  speed_input        at the writer's deadline
+  1  speed__rpm_i_shared          shared   speed_input                          idle_control       at the writer's deadline
+  2  demand__percent_i_shared     shared   idle_control                         throttle_actuator  at the writer's deadline
+  3  faults__fault_event_channel  channel  overspeed_switch, throttle_actuator  fault_logger       at once, 4 items
+  -  the fault channel            channel  the runtime                          monitor            at once, 4 items
+
+the clock (LN-509): `release_time()` is the same on every run; `clock_time()` is not
+  overspeed_switch (`tripped`) reads `release_time()` at idle_speed.lane:111
+  throttle_actuator (`moved__throttle_servo`) reads `release_time()` at idle_speed.lane:92
+
+functions (WCET in cycles)
+  function                  WCET  where
+  controlled__idle_control  174   idle_speed.lane:70
+  filtered__speed_filter    193   idle_speed.lane:54
+  handled__health_log       134   idle_speed.lane:145
+  logged__fault_log         148   idle_speed.lane:119
+  moved__throttle_servo     222   idle_speed.lane:87
+  tripped                   31    idle_speed.lane:108
+```
+
+- **Each WCET** is the longest path through the step's IR, each
+  instruction at its opcode's cycles, each call at the callee's WCET:
+  `filtered__speed_filter`'s `.sum()` is a loop over the 4 samples. Every
+  step fits its budget.
+- **Each response time** is the task's budget, plus the budgets of the
+  tasks above it released meanwhile, plus its blocking: the fault channel
+  has two senders, so a sender holds its lock for one `send`, and a
+  higher task may wait for it (section 3.8). Every deadline is met; a
+  task that might miss one would be L0873, and a step over its budget
+  L0874.
+- **The coupling**: which task writes and reads each connection, when a
+  reader sees it, and which steps read the clock (section 5.3,
+  LN-1311). The numbers are the ones a `Task_Fault` gives.
+
 ## Checked when compiling
 
 `lane check` checks the wiring against the bakery (section 6 of the
@@ -126,6 +238,16 @@ example meets:
   and must agree.
 - LN-1265: the script's form.
 - LN-1266: on the VM every job takes no logical time.
+
+From the health step and timing, LN-1300 to LN-1315:
+
+- LN-1300: the health step is a `health` block.
+- LN-1301: what it is told, a `Task_Fault`, with numbers for tasks and
+  channels.
+- LN-1302: a script's `overrun` line stops a job at its end.
+- LN-1306: the core's speed and costs are in a `target` block, which
+  needs no `system`.
+- LN-1311: the coupling report is part of `lane timing`.
 
 ## License
 
