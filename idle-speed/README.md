@@ -10,18 +10,19 @@ values and a channel.
 ## Running it
 
 ```
-lane check idle_speed.lane
-lane run idle_speed.lane --script idle_speed.script
-lane run idle_speed.lane --script idle_speed_faults.script
+lane check idle_speed.lane idle_speed_test.lane
+lane run idle_speed_test.lane
+lane run idle_speed_test.lane --main faulted
 lane timing idle_speed.lane
 ```
 
-`lane run` runs the tasks on the VM in logical time and prints exactly
-what `idle_speed.expected` (or `idle_speed_faults.expected`) holds.
-`lane timing` gives each step's worst-case execution time and each
-task's worst-case response time (below). The stage 0 test
-`the_idle_speed_example_runs_as_expected` (in
-`language/stage0/src/tests_tasks.rs`) runs both scripts and compares,
+`lane run` runs the test program: its scenario drives the tasks on the
+VM in logical time, and the run prints exactly what
+`idle_speed.expected` (or, for the scenario `faulted`,
+`idle_speed_faults.expected`) holds. `lane timing` gives each step's
+worst-case execution time and each task's worst-case response time
+(below). The stage 0 test `the_idle_speed_example_runs_as_expected` (in
+`language/stage0/src/tests_tasks.rs`) runs both scenarios and compares,
 and checks the timing. `lane build` refuses it for now: tasks run on a
 target under Lane's own kernel, which isn't built yet (LN-511).
 
@@ -29,13 +30,12 @@ target under Lane's own kernel, which isn't built yet (LN-511).
 
 | File | What it holds |
 |------|---------------|
-| `lane.bakery` | the program with tasks (its `clock`, not a `main`), its three shared values and one channel, its four tasks, one interrupt, and health step, every time, and the target core `lane timing` uses |
+| `lane.bakery` | the program with tasks (its `clock`, not a `main`), its three shared values and one channel, its four tasks, one interrupt, and health step, every time, the target core `lane timing` uses, and the test program |
 | `idle_speed.recipe` | the units (microseconds, milliseconds, the release clock, rpm, percent) and the tasks' state records |
 | `idle_speed.lane` | the six steps, and the starting states |
-| `idle_speed.script` | what the test feeds the system and when, and what it watches |
-| `idle_speed.expected` | what the run prints |
-| `idle_speed_faults.script` | the same, with a job that overruns its budget and an interrupt that bounces |
-| `idle_speed_faults.expected` | what that run prints |
+| `idle_speed_test.lane` | the test program: two scenarios, what the test feeds the system and when, and what it watches |
+| `idle_speed.expected` | what the scenario `idled` prints |
+| `idle_speed_faults.expected` | what the scenario `faulted` prints: a job that overruns its budget and an interrupt that bounces |
 
 ## How it is written
 
@@ -83,6 +83,54 @@ order, and the interrupt is above every task (LN-506):
 `overspeed_switch`, `fault_logger`, `monitor`, `speed_input`,
 `idle_control`, `throttle_actuator`.
 
+## How it is tested
+
+A program with tasks has no main: a **test program** drives it (LN-1265).
+The bakery declares it with the program it tests and its scenario:
+
+```
+program idle_speed_test {
+    tests: idle_speed,
+    main: idled,
+}
+```
+
+`idle_speed_test.lane` is compiled with `idle_speed.lane` as one
+program, so it sees the controller's constants and types. Its scenarios
+are Lane procedures whose parameters are the connections they feed or
+watch, named and ranged as the steps' are. A scenario is the world
+outside the program: it publishes the raw speed the sensor's hardware
+would, raises the overspeed switch, and runs the system until a time, a
+reading of the clock named as a constant:
+
+```
+procedure idled(raw_speed__rpm_i_shared range 0 .. 8000,
+        demand__percent_i_shared range 0 .. 100) {
+    watch(demand__percent_i_shared);
+    publish(raw_speed__rpm_i_shared, SLOW__RPM_I);
+    run_until(SPEED_UP__RELEASE_MICROSECONDS_I);
+    publish(raw_speed__rpm_i_shared, FAST__RPM_I);
+    run_until(TRIPPED__RELEASE_MICROSECONDS_I);
+    raise(OVERSPEED_SWITCH__TASK_PART);
+    run_until(SLOW_DOWN__RELEASE_MICROSECONDS_I);
+    publish(raw_speed__rpm_i_shared, ON_TARGET__RPM_I);
+    run_until(END__RELEASE_MICROSECONDS_I);
+    return;
+}
+```
+
+- `run_until(t)` runs every instant before `t`; the scenario then acts
+  at `t`, before anything else happens then.
+- `publish` on `raw_speed__rpm_i_shared`, which the bakery marks
+  `outside: true`, is seen at once: the scenario is not a job, so there
+  is no deadline to wait for. It can't write the demand, which a step
+  writes (L0865).
+- `watch(demand__percent_i_shared)` writes each value the demand takes
+  as it becomes visible (the `:=` lines below); `latest` would read it,
+  so a scenario can check a value and give a failing status.
+- `raise` and `overrun` name the interrupt or task by its member of
+  `Task_Part`.
+
 ## What the run shows
 
 ```
@@ -103,7 +151,7 @@ order, and the interrupt is above every task (LN-506):
 - **The throttle moves at most 5% a release**, so it lags the demand,
   and each time it falls short it sends a fault event on the channel,
   which releases the fault logger at once (channels deliver at once).
-- **The interrupt** is raised by the script at 55.25 ms; its handler
+- **The interrupt** is raised by the scenario at 55.25 ms; its handler
   sends an overspeed event, and the logger reports it in the same
   instant.
 - **A full channel drops its oldest item** (LN-504): the channel holds 4
@@ -112,15 +160,14 @@ order, and the interrupt is above every task (LN-506):
 
 ## With faults
 
-`idle_speed_faults.script` makes the control law's job released at
-30 ms overrun its budget, and raises the overspeed switch three times
-within its separation. The VM has no real time, so the script says
-which job overruns (LN-508, LN-1302):
+The scenario `faulted` makes the control law's job released at 30 ms
+overrun its budget, and raises the overspeed switch three times within
+its separation. The VM has no real time, so the scenario says which job
+overruns (LN-508, LN-1302):
 
 ```
-overrun idle_control {
-    at__milliseconds: 30,
-}
+    run_until(OVERRUN__RELEASE_MICROSECONDS_I);
+    overrun(IDLE_CONTROL__TASK_PART);
 ```
 
 ```
@@ -246,11 +293,11 @@ example meets:
 - LN-1260: a bakery time names its unit in its key
   (`every__milliseconds: 5,`), as `memory__mebibytes` does.
 - LN-1262: `outside: true` marks a connection the world outside the
-  program writes (the raw speed here), which only a script feeds on the
-  VM.
+  program writes (the raw speed here), which only a test program's
+  scenario feeds on the VM.
 - LN-1263: a connection's range is written on every step's parameter,
   and must agree.
-- LN-1265: the script's form.
+- LN-1265: the test is a test program, its scenarios Lane procedures.
 - LN-1266: on the VM every job takes no logical time.
 
 From the health step and timing, LN-1300 to LN-1315:
@@ -258,7 +305,7 @@ From the health step and timing, LN-1300 to LN-1315:
 - LN-1300: the health step is a `health` block.
 - LN-1301: what it is told, a `Task_Fault`, whose source names a task
   or channel by a member of `Task_Part`.
-- LN-1302: a script's `overrun` line stops a job at its end.
+- LN-1302: a scenario's `overrun` stops a job at its end.
 - LN-1306: the core's speed and costs are in a `target` block, which
   needs no `system`.
 - LN-1311: the coupling report is part of `lane timing`.

@@ -14,7 +14,7 @@ program idle_speed {
 }
 
 // The raw speed, written by the sensor's hardware: on the VM, by the
-// script.
+// test program's scenario.
 shared raw_speed__rpm_i_shared {
     program: idle_speed,
     initial: 0,
@@ -105,4 +105,12 @@ health monitor {
 target ecu {
     cycles_per__microseconds: 100,
     cost_div: 40,
+}
+
+// The test program (LN-1265): compiled with the program it tests, as one
+// program, and its main is a scenario that drives the tasks in logical
+// time. `faulted`, the other scenario, runs with `--main faulted`.
+program idle_speed_test {
+    tests: idle_speed,
+    main: idled,
 }

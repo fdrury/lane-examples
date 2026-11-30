@@ -13,10 +13,10 @@
 //                      reports (a job stopped at its budget, a channel's
 //                      first drop, an interrupt raised again too soon)
 //
-// Run it in logical time with its script, and with one that makes a
-// job overrun its budget; see its timing:
-//   lane run idle_speed.lane --script idle_speed.script
-//   lane run idle_speed.lane --script idle_speed_faults.script
+// Run it in logical time with its test program's scenarios, the second
+// making a job overrun its budget; see its timing:
+//   lane run idle_speed_test.lane
+//   lane run idle_speed_test.lane --main faulted
 //   lane timing idle_speed.lane
 
 constant SAMPLES__COUNT_I := 4;
@@ -50,7 +50,7 @@ constant HEALTHY__HEALTH_LOG := Health_Log {
 
 // The speed sensor, every 5 ms: keeps the last four raw readings and
 // publishes their mean. The raw speed comes from outside the program (on
-// the VM, from the script).
+// the VM, from the test program's scenario).
 procedure filtered__speed_filter(old__speed_filter,
         raw_speed__rpm_i_shared range 0 .. 8000,
         speed__rpm_i_shared range 0 .. 8000) {
