@@ -84,3 +84,13 @@ health monitor {
     deadline__milliseconds: 1,
     budget__microseconds: 20,
 }
+
+// The engine controller's core, for `lane timing` (LN-510): a simple core
+// at 100 MHz, 100 cycles in a microsecond, with the abstract core's cost
+// for each instruction but division, which this core does in 40 cycles.
+// It has no `system`: Lane analyses its timing, and builds for it once it
+// has a back end for its core (LN-511).
+target ecu {
+    cycles_per__microseconds: 100,
+    cost_div: 40,
+}
