@@ -27,8 +27,9 @@ constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1;
 // The Ackermann function for m from 0 to 3 and n from 0 to 4. Inside, n
 // and the values stay within the value limit for those. Each call makes
 // the pair (m, n) smaller in order: m falls, or m stays and n falls. The
-// depth is the number of pairs below the largest, (3, 1000), a chain of
-// calls can't be longer (LN-989).
+// depth is the number of pairs below the largest, (3, 1000), which a
+// chain of calls can't be longer than: 4 * 1001 - 1, as a proven build
+// shows (LN-989).
 constant ACKERMANN_M_LIMIT__COUNT_I := 3;
 constant ACKERMANN_N_LIMIT__COUNT_I := 4;
 constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000;

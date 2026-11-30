@@ -57,8 +57,8 @@ before bounded recursion was built, which took 44 and 26 lines against
 problems with no small depth. Ackermann's measure is the pair
 `m__count_i, n__count_i`, compared in order (LN-773), as SPARK's
 `Subprogram_Variant` allows; its stated depth, 4,003, the number of
-pairs below the largest it can start at, is far above the 126 calls it
-reaches (LN-774), and what depth a pair proves is LN-989.
+pairs below the largest it can start at, which a proven build shows
+(LN-989), is far above the 126 calls it reaches (LN-774).
 fannkuch-redux for 10 elements takes 0.45 s natively (0.83 s before the
 native optimisation rules of design notes 13.1a) and 34 s on the VM
 (LN-708).
