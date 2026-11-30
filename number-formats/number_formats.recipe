@@ -10,12 +10,12 @@ unit celsius is reading of kelvin offset 27_315/100;
 unit fahrenheit is reading of rankine offset 45_967/100;
 
 // How the run ends: the receipt's items add up to its total, or not.
-choice Number_Formats_Status {
+choice number_formats_status {
     BALANCED__NUMBER_FORMATS_STATUS,
     UNBALANCED__NUMBER_FORMATS_STATUS,
 }
 
-encoding Number_Formats_Status exit_code {
+encoding number_formats_status exit_code {
     BALANCED__NUMBER_FORMATS_STATUS := 0,
     UNBALANCED__NUMBER_FORMATS_STATUS := 1,
 }

@@ -2,7 +2,7 @@
 // lists, with their comments there.
 
 function empty_ring__byte_ring(void) {
-    return Byte_Ring {
+    return byte_ring {
         bytes__byte := { all := to_byte(0) },
         oldest__count_i := 0,
         held__count_i := 0,

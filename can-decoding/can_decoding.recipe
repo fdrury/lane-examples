@@ -8,14 +8,14 @@ unit kilometres_per_hour;
 unit celsius;
 
 // The engine frame: speed, coolant temperature, and the gear.
-record Engine_Frame {
+record engine_frame {
     speed__quarter_revolutions_per_minute_i range 0 .. 65_535;
     coolant__celsius_i range -88 .. 167;
     gear__gear_state_n;
 }
 
 // The wheel frame: four wheel speeds.
-record Wheel_Frame {
+record wheel_frame {
     front_left__kilometres_per_hour_i range 0 .. 4095;
     front_right__kilometres_per_hour_i range 0 .. 4095;
     rear_left__kilometres_per_hour_i range 0 .. 4095;
@@ -23,10 +23,10 @@ record Wheel_Frame {
 }
 
 // A gear's name, for the printed output.
-type Gear_Name is text[7];
+type gear_name is text[7];
 
 // The gear, sent in 2 bits. The raw value 3 is no gear.
-choice Gear_State {
+choice gear_state {
     PARK__GEAR_STATE,
     DRIVE__GEAR_STATE,
     REVERSE__GEAR_STATE,
@@ -34,18 +34,18 @@ choice Gear_State {
 
 // How the example program ends: every frame re-encoded to the same bytes,
 // or one did not.
-choice Can_Decoding_Status {
+choice can_decoding_status {
     OK__CAN_DECODING_STATUS,
     BAD_FRAME__CAN_DECODING_STATUS,
 }
 
-encoding Can_Decoding_Status exit_code {
+encoding can_decoding_status exit_code {
     OK__CAN_DECODING_STATUS := 0,
     BAD_FRAME__CAN_DECODING_STATUS := 1,
 }
 
 // Each gear's raw value; 3 decodes to no member, so the gear is null.
-encoding Gear_State engine_can {
+encoding gear_state engine_can {
     PARK__GEAR_STATE := 0b00,
     DRIVE__GEAR_STATE := 0b01,
     REVERSE__GEAR_STATE := 0b10,
@@ -54,7 +54,7 @@ encoding Gear_State engine_can {
 
 // Big-endian (Motorola) engine frame: speed in bytes 0 and 1, coolant in
 // byte 2 (signed, value = raw + 40), gear in the top 2 bits of byte 3.
-encoding Engine_Frame engine_can {
+encoding engine_frame engine_can {
     byte[8],
     MOST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_MOST_SIGNIFICANT__BIT_NUMBERING,
@@ -65,7 +65,7 @@ encoding Engine_Frame engine_can {
 }
 
 // Little-endian (Intel) wheel frame: four 12-bit speeds, then unused bits.
-encoding Wheel_Frame wheel_can {
+encoding wheel_frame wheel_can {
     byte[8],
     LEAST_SIGNIFICANT_FIRST__BYTE_ORDER,
     ZERO_IS_LEAST_SIGNIFICANT__BIT_NUMBERING,

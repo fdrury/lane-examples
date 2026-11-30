@@ -63,7 +63,7 @@ procedure kalman_filter__kalman_filter_status(void) {
     variable seed__count_i range 0 .. 2_147_483_647 := SEED_START__COUNT_I;
     variable true_position__metres_f := 0.0f;
     variable true_velocity__metres_per_second_f := START_VELOCITY__METRES_PER_SECOND_F;
-    variable now__estimate := Estimate {
+    variable now__estimate := estimate {
         position__metres_f := 0.0f,
         velocity__metres_per_second_f := 0.0f,
         variance_position__metres_squared_f := START_VARIANCE_POSITION__METRES_SQUARED_F,

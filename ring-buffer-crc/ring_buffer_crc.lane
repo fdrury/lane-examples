@@ -61,7 +61,7 @@ function crcs_through_ring__crc_pair(message__text[])
         } end context_step
         restart context_flow;
     } end context_flow
-    return Crc_Pair {
+    return crc_pair {
         crc32__bits32 := crc32_finished__bits32(crc32__bits32),
         crc16__bits16 := crc16__bits16,
     };

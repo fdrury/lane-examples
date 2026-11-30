@@ -194,7 +194,7 @@ function problem_9__right_triangle_n(void) {
             constant B__COUNT_I := A__COUNT_I + context_b.restarts() + 1;
             constant C__COUNT_I := PERIMETER__COUNT_I - (A__COUNT_I + B__COUNT_I);
             start context_right if ((A__COUNT_I * A__COUNT_I) + (B__COUNT_I * B__COUNT_I)) == (C__COUNT_I * C__COUNT_I) {
-                return Right_Triangle {
+                return right_triangle {
                     a__count_i := A__COUNT_I,
                     b__count_i := B__COUNT_I,
                     c__count_i := C__COUNT_I,

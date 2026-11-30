@@ -12,7 +12,7 @@ unit metres_squared_per_second_squared is metres_squared_per_second / seconds;
 // The filter's belief: a position and a velocity, and the 2 by 2
 // covariance between them. The covariance is symmetric, so one
 // off-diagonal entry, `covariance`, holds both off-diagonal cells.
-record Estimate {
+record estimate {
     position__metres_f;
     velocity__metres_per_second_f;
     variance_position__metres_squared_f;
@@ -22,12 +22,12 @@ record Estimate {
 
 // What the run reports: whether the estimate tracked the measurements to
 // within the limit in the summary, or not.
-choice Kalman_Filter_Status {
+choice kalman_filter_status {
     TRACKED__KALMAN_FILTER_STATUS,
     LOST__KALMAN_FILTER_STATUS,
 }
 
-encoding Kalman_Filter_Status exit_code {
+encoding kalman_filter_status exit_code {
     TRACKED__KALMAN_FILTER_STATUS := 0,
     LOST__KALMAN_FILTER_STATUS := 1,
 }

@@ -2,7 +2,7 @@
 
 // Three sides of a right triangle, shortest first, as Problem 9 searches
 // for them: `a` squared plus `b` squared is `c` squared.
-record Right_Triangle {
+record right_triangle {
     a__count_i range 1 .. 1000;
     b__count_i range 1 .. 1000;
     c__count_i range 1 .. 1000;
@@ -10,10 +10,10 @@ record Right_Triangle {
 
 // Every answer is computed and printed; the program can't fail, so it has
 // one status (R122), as `true` has.
-choice Project_Euler_Status {
+choice project_euler_status {
     ANSWERED__PROJECT_EULER_STATUS,
 }
 
-encoding Project_Euler_Status exit_code {
+encoding project_euler_status exit_code {
     ANSWERED__PROJECT_EULER_STATUS := 0,
 }

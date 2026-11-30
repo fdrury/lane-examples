@@ -129,7 +129,7 @@ procedure idled(raw_speed__rpm_i_shared range 0 .. 8000,
   as it becomes visible (the `:=` lines below); `latest` would read it,
   so a scenario can check a value and give a failing status.
 - `raise` and `overrun` name the interrupt or task by its member of
-  `Task_Part`.
+  `task_part`.
 
 ## What the run shows
 
@@ -185,8 +185,8 @@ overruns (LN-508, LN-1302):
   next job, at 40 ms, starts from the old state.
 - **The health step** (`health monitor { ... }` in the bakery, LN-1300)
   is released by each fault, on its own fault channel, and takes a
-  `Task_Fault`: what went wrong, its source, and when (LN-1301). The
-  source names the task or channel: it is a member of `Task_Part`, a
+  `task_fault`: what went wrong, its source, and when (LN-1301). The
+  source names the task or channel: it is a member of `task_part`, a
   choice the compiler makes from the bakery, one member per task,
   interrupt, and health step (`IDLE_CONTROL__TASK_PART`) and per channel
   (`FAULTS__TASK_PART`), so reordering the bakery changes nothing. The
@@ -303,8 +303,8 @@ example meets:
 From the health step and timing, LN-1300 to LN-1315:
 
 - LN-1300: the health step is a `health` block.
-- LN-1301: what it is told, a `Task_Fault`, whose source names a task
-  or channel by a member of `Task_Part`.
+- LN-1301: what it is told, a `task_fault`, whose source names a task
+  or channel by a member of `task_part`.
 - LN-1302: a scenario's `overrun` stops a job at its end.
 - LN-1306: the core's speed and costs are in a `target` block, which
   needs no `system`.

@@ -1,7 +1,7 @@
 // The PID law: the bodies of the functions that pid.liner lists.
 
 function switched_on__pid_state(void) {
-    return Pid_State {
+    return pid_state {
         integral__metres_f := 0.0f,
         previous_error__metres_per_second_f := 0.0f,
     };
@@ -61,9 +61,9 @@ function stepped__pid_step(now__pid_state, error__metres_per_second_f, dt__secon
     constant INTEGRAL_TERM__NEWTONS_F := KI__NEWTONS_PER_METRE_F * INTEGRAL__METRES_F;
     constant DERIVATIVE__NEWTONS_F := KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_F * RATE__METRES_PER_SECOND_PER_SECOND_F;
     constant FORCE__NEWTONS_F := (PROPORTIONAL__NEWTONS_F + INTEGRAL_TERM__NEWTONS_F) + DERIVATIVE__NEWTONS_F;
-    return Pid_Step {
+    return pid_step {
         throttle__newtons_f := saturated__newtons_f(FORCE__NEWTONS_F),
-        state__pid_state := Pid_State {
+        state__pid_state := pid_state {
             integral__metres_f := INTEGRAL__METRES_F,
             previous_error__metres_per_second_f := error__metres_per_second_f,
         },

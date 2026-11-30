@@ -7,7 +7,7 @@ function predicted__estimate(now__estimate) {
     constant MOVED__METRES_F := now__estimate.position__metres_f + (DT__SECONDS_F * now__estimate.velocity__metres_per_second_f);
     constant COV__METRES_SQUARED_PER_SECOND_F := now__estimate.covariance__metres_squared_per_second_f;
     constant VAR_V__METRES_SQUARED_PER_SECOND_SQUARED_F := now__estimate.variance_velocity__metres_squared_per_second_squared_f;
-    return Estimate {
+    return estimate {
         position__metres_f := MOVED__METRES_F,
         velocity__metres_per_second_f := now__estimate.velocity__metres_per_second_f,
         variance_position__metres_squared_f := now__estimate.variance_position__metres_squared_f
@@ -32,7 +32,7 @@ function updated__estimate(ahead__estimate, measured__metres_f) {
     constant S__METRES_SQUARED_F := ahead__estimate.variance_position__metres_squared_f + MEASUREMENT__METRES_SQUARED_F;
     constant P00__METRES_SQUARED_F := ahead__estimate.variance_position__metres_squared_f;
     constant P01__METRES_SQUARED_PER_SECOND_F := ahead__estimate.covariance__metres_squared_per_second_f;
-    return Estimate {
+    return estimate {
         position__metres_f := ahead__estimate.position__metres_f + ((P00__METRES_SQUARED_F * INNOVATION__METRES_F) / S__METRES_SQUARED_F),
         velocity__metres_per_second_f := ahead__estimate.velocity__metres_per_second_f
             + ((P01__METRES_SQUARED_PER_SECOND_F * INNOVATION__METRES_F) / S__METRES_SQUARED_F),

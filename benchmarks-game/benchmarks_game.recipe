@@ -4,18 +4,18 @@
 // permutation's flips, added for the even-numbered permutations and
 // taken away for the odd ones, counting from 0) and the most flips any
 // permutation needs. For up to 12 elements, both stay within these.
-record Fannkuch_Result {
+record fannkuch_result {
     checksum__count_i range -10_000_000_000 .. 10_000_000_000;
     maximum_flips__count_i range 0 .. 1000;
 }
 
 // How the run ends: the results match the published output, or not.
-choice Benchmarks_Game_Status {
+choice benchmarks_game_status {
     MATCHED__BENCHMARKS_GAME_STATUS,
     DIFFERED__BENCHMARKS_GAME_STATUS,
 }
 
-encoding Benchmarks_Game_Status exit_code {
+encoding benchmarks_game_status exit_code {
     MATCHED__BENCHMARKS_GAME_STATUS := 0,
     DIFFERED__BENCHMARKS_GAME_STATUS := 1,
 }

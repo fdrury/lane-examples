@@ -2,7 +2,7 @@
 // end and come out at the oldest. Each operation gives the changed ring,
 // so a caller writes `ring__byte_ring := ring__byte_ring.pushed__byte_ring(b);`.
 
-// How many bytes a ring holds; `Byte_Ring` in the recipe repeats it.
+// How many bytes a ring holds; `byte_ring` in the recipe repeats it.
 constant RING_CAPACITY__COUNT_I := 4;
 
 // A ring that holds nothing.

@@ -6,26 +6,26 @@
 // last slot to the first. A recipe can't name a constant (LN-370), so
 // the capacity, 4, is written here and again as `RING_CAPACITY__COUNT_I`
 // in ring.liner.
-record Byte_Ring {
+record byte_ring {
     bytes__byte[4];
     oldest__count_i range 0 .. 3;
     held__count_i range 0 .. 4;
 }
 
 // Both CRCs of one message.
-record Crc_Pair {
+record crc_pair {
     crc32__bits32;
     crc16__bits16;
 }
 
 // How the check ends: every CRC matched its published check value, or
 // at least one didn't.
-choice Ring_Buffer_Crc_Status {
+choice ring_buffer_crc_status {
     PASSED__RING_BUFFER_CRC_STATUS,
     FAILED__RING_BUFFER_CRC_STATUS,
 }
 
-encoding Ring_Buffer_Crc_Status exit_code {
+encoding ring_buffer_crc_status exit_code {
     PASSED__RING_BUFFER_CRC_STATUS := 0,
     FAILED__RING_BUFFER_CRC_STATUS := 1,
 }

@@ -15,25 +15,25 @@ unit newton_seconds_per_metres_per_second is (newtons * seconds) / metres_per_se
 // What the controller remembers between steps: the integral of the
 // error so far (to a tenth of a millimetre), and the error at the last
 // step (to a millimetre a second).
-record Pid_State {
+record pid_state {
     integral__metres_q range -1000.0 .. 1000.0 delta 0.0001;
     previous_error__metres_per_second_q range -2000.0 .. 2000.0 delta 0.001;
 }
 
 // One step's answer: the throttle force, to a hundredth of a newton, and
 // the memory after the step.
-record Pid_Step {
+record pid_step {
     throttle__newtons_q range 0.0 .. 2000.0 delta 0.01;
     state__pid_state;
 }
 
 // How the run ends: the speed settled within 2% of the setpoint, or not.
-choice Pid_Controller_Fixed_Status {
+choice pid_controller_fixed_status {
     SETTLED__PID_CONTROLLER_FIXED_STATUS,
     NOT_SETTLED__PID_CONTROLLER_FIXED_STATUS,
 }
 
-encoding Pid_Controller_Fixed_Status exit_code {
+encoding pid_controller_fixed_status exit_code {
     SETTLED__PID_CONTROLLER_FIXED_STATUS := 0,
     NOT_SETTLED__PID_CONTROLLER_FIXED_STATUS := 1,
 }

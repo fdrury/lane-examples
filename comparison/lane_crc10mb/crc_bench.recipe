@@ -1,9 +1,9 @@
-choice Crc_Bench_Status {
+choice crc_bench_status {
     PASSED__CRC_BENCH_STATUS,
     FAILED__CRC_BENCH_STATUS,
 }
 
-encoding Crc_Bench_Status exit_code {
+encoding crc_bench_status exit_code {
     PASSED__CRC_BENCH_STATUS := 0,
     FAILED__CRC_BENCH_STATUS := 1,
 }

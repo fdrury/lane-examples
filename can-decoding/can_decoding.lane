@@ -63,7 +63,7 @@ constant HEX_DIGITS__TEXT := "0123456789ABCDEF";
 constant SIXTEEN__COUNT_I := 16;
 
 // The gear's name, for each member.
-constant GEAR_NAMES__GEAR_NAME[Gear_State] := {
+constant GEAR_NAMES__GEAR_NAME[gear_state] := {
     PARK__GEAR_STATE := "park",
     DRIVE__GEAR_STATE := "drive",
     REVERSE__GEAR_STATE := "reverse",

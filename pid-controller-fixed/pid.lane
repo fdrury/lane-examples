@@ -4,7 +4,7 @@
 // ties to even, where it is stored.
 
 function switched_on__pid_state(void) {
-    return Pid_State {
+    return pid_state {
         integral__metres_q := 0,
         previous_error__metres_per_second_q := 0,
     };
@@ -40,9 +40,9 @@ function stepped__pid_step(now__pid_state, error__metres_per_second_q range -200
     constant INTEGRAL_TERM__NEWTONS_Q delta 0.01 := (KI__NEWTONS_PER_METRE_Q * INTEGRAL__METRES_Q).round_nearest_even();
     constant DERIVATIVE__NEWTONS_Q delta 0.01 := (KD__NEWTON_SECONDS_PER_METRES_PER_SECOND_Q * RATE__METRES_PER_SECOND_PER_SECOND_Q).round_nearest_even();
     constant FORCE__NEWTONS_Q delta 0.01 := PROPORTIONAL__NEWTONS_Q + INTEGRAL_TERM__NEWTONS_Q + DERIVATIVE__NEWTONS_Q;
-    return Pid_Step {
+    return pid_step {
         throttle__newtons_q := saturated__newtons_q(FORCE__NEWTONS_Q),
-        state__pid_state := Pid_State {
+        state__pid_state := pid_state {
             integral__metres_q := INTEGRAL__METRES_Q,
             previous_error__metres_per_second_q := error__metres_per_second_q,
         },

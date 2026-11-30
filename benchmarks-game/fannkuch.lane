@@ -11,7 +11,7 @@ function fannkuch__fannkuch_result(elements__count_i range 1 .. ELEMENT_LIMIT__C
     variable counts__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I := { all := 0 };
     variable rotated__count_i range 1 .. ELEMENT_LIMIT__COUNT_I := elements__count_i;
     variable permutations__count_i range 0 .. 1_000_000_000 := 0;
-    variable result__fannkuch_result := Fannkuch_Result {
+    variable result__fannkuch_result := fannkuch_result {
         checksum__count_i := 0,
         maximum_flips__count_i := 0,
     };

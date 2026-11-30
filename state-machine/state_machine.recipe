@@ -8,7 +8,7 @@ unit ticks;
 // "don't walk". `FAULT` flashes amber to cars and shows nothing to
 // walkers, the safe state when a lamp fails; `ALL_RED` holds everyone
 // for a moment after a fault is reset.
-choice Crossing_State {
+choice crossing_state {
     CARS_GREEN__CROSSING_STATE,
     CARS_AMBER__CROSSING_STATE,
     WALK__CROSSING_STATE,
@@ -19,7 +19,7 @@ choice Crossing_State {
 
 // What the controller reacts to: a clock tick, a walker pressing the
 // button, a lamp failing, and an engineer resetting the controller.
-choice Crossing_Event {
+choice crossing_event {
     TICK__CROSSING_EVENT,
     BUTTON__CROSSING_EVENT,
     LAMP_FAULT__CROSSING_EVENT,
@@ -29,7 +29,7 @@ choice Crossing_Event {
 // The controller: its state, how long it has been in it (counted up to
 // the longest time any state waits for), and whether a walker is
 // waiting to cross.
-record Crossing {
+record crossing {
     state__crossing_state;
     in_state__ticks_i range 0 .. 10;
     waiting__flag;
@@ -37,28 +37,28 @@ record Crossing {
 
 // One transition: the state it starts from and the event that drives
 // it. There are 6 times 4, 24.
-record Transition {
+record transition {
     from__crossing_state;
     event__crossing_event;
 }
 
 // One step of a test script: an event, given a number of times in a row.
-record Script_Step {
+record script_step {
     event__crossing_event;
     times__count_i range 1 .. 20;
 }
 
 // Names for the trace.
-type State_Name is text[11];
-type Event_Name is text[10];
+type state_name is text[11];
+type event_name is text[10];
 
 // How the run ends: every transition was taken, or some never were.
-choice State_Machine_Status {
+choice state_machine_status {
     COVERED__STATE_MACHINE_STATUS,
     NOT_COVERED__STATE_MACHINE_STATUS,
 }
 
-encoding State_Machine_Status exit_code {
+encoding state_machine_status exit_code {
     COVERED__STATE_MACHINE_STATUS := 0,
     NOT_COVERED__STATE_MACHINE_STATUS := 1,
 }

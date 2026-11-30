@@ -4,7 +4,7 @@
 
 // The controller just entered `state__crossing_state`.
 function entered__crossing(state__crossing_state, waiting__flag) {
-    return Crossing {
+    return crossing {
         state__crossing_state := state__crossing_state,
         in_state__ticks_i := 0,
         waiting__flag := waiting__flag,

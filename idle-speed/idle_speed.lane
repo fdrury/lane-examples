@@ -30,21 +30,21 @@ constant STEP__PERCENT_I := 5;
 constant SEEN_LIMIT__COUNT_I := 65_535;
 
 // Starting states, which the bakery names.
-constant SPEED_START__SPEED_FILTER := Speed_Filter {
+constant SPEED_START__SPEED_FILTER := speed_filter {
     samples__rpm_i := { all := 0 },
     slot__count_i := 0,
 };
-constant CONTROL_START__IDLE_CONTROL := Idle_Control {
+constant CONTROL_START__IDLE_CONTROL := idle_control {
     integral__rpm_i := 0,
 };
-constant SERVO_START__THROTTLE_SERVO := Throttle_Servo {
+constant SERVO_START__THROTTLE_SERVO := throttle_servo {
     position__percent_i := 0,
 };
-constant EMPTY__FAULT_LOG := Fault_Log {
+constant EMPTY__FAULT_LOG := fault_log {
     seen__count_i := 0,
     last__fault_event_n := null,
 };
-constant HEALTHY__HEALTH_LOG := Health_Log {
+constant HEALTHY__HEALTH_LOG := health_log {
     faults__count_i := 0,
 };
 
@@ -94,7 +94,7 @@ procedure moved__throttle_servo(old__throttle_servo,
     new__throttle_servo.position__percent_i := maximum(WAS__PERCENT_I - STEP__PERCENT_I,
             minimum(WAS__PERCENT_I + STEP__PERCENT_I, DEMAND__PERCENT_I));
     start context_short if new__throttle_servo.position__percent_i != DEMAND__PERCENT_I {
-        send(faults__fault_event_channel, Fault_Event {
+        send(faults__fault_event_channel, fault_event {
             kind__fault_kind := THROTTLE_LIMITED__FAULT_KIND,
             at__release_microseconds_i := NOW__RELEASE_MICROSECONDS_I,
         });
@@ -106,7 +106,7 @@ procedure moved__throttle_servo(old__throttle_servo,
 
 // The overspeed switch's interrupt handler: no state, one report.
 procedure tripped(faults__fault_event_channel) {
-    send(faults__fault_event_channel, Fault_Event {
+    send(faults__fault_event_channel, fault_event {
         kind__fault_kind := OVERSPEED__FAULT_KIND,
         at__release_microseconds_i := release_time(),
     });
@@ -165,7 +165,7 @@ procedure handled__health_log(old__health_log, fault__task_fault) {
     return new__health_log;
 }
 
-// Which part of the system a fault came from: `Task_Part` names each
+// Which part of the system a fault came from: `task_part` names each
 // task, interrupt, health step, and channel of the bakery (LN-1301), so
 // adding a task to the bakery makes this `on` name it too.
 procedure written(source__task_part) {
