@@ -54,10 +54,13 @@ procedure controlled__idle_control(old__idle_control,
 }
 ```
 
-The bakery says when each step runs and how the steps connect:
+The bakery says when each step runs and how the steps connect. Each
+block names the program it belongs to, since a project may hold several
+programs with tasks, two ECUs' for one vehicle (LN-1261):
 
 ```
 task idle_control {
+    program: idle_speed,
     step: controlled__idle_control,
     initial: CONTROL_START__IDLE_CONTROL,
     every__milliseconds: 10,
@@ -153,7 +156,7 @@ of the proposal):
 
 ```
 $ lane timing idle_speed.lane
-target ecu (cycles_per__microseconds: 100, the cost table with 1 opcode changed); times in microseconds
+program idle_speed: target ecu (cycles_per__microseconds: 100, the cost table with 1 opcode changed); times in microseconds
 
 steps (WCET in cycles, and in the clock's unit rounded up)
   step                      task               WCET cycles  WCET  budget  verdict

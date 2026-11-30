@@ -6,7 +6,9 @@ project idle_speed {
 }
 
 // A program with tasks names its clock, the unit its times are in,
-// instead of a main procedure: its entry points are the steps.
+// instead of a main procedure: its entry points are the steps. Each
+// block below names it, `program: idle_speed,`: a project may hold
+// several programs with tasks (LN-1261).
 program idle_speed {
     clock: release_microseconds,
 }
@@ -14,24 +16,29 @@ program idle_speed {
 // The raw speed, written by the sensor's hardware: on the VM, by the
 // script.
 shared raw_speed__rpm_i_shared {
+    program: idle_speed,
     initial: 0,
     outside: true,
 }
 
 shared speed__rpm_i_shared {
+    program: idle_speed,
     initial: 0,
 }
 
 shared demand__percent_i_shared {
+    program: idle_speed,
     initial: 0,
 }
 
 // A full channel drops its oldest event and counts it (LN-504).
 channel faults__fault_event_channel {
+    program: idle_speed,
     capacity: 4,
 }
 
 interrupt overspeed_switch {
+    program: idle_speed,
     step: tripped,
     vector: exti3,
     separation__microseconds: 500,
@@ -40,6 +47,7 @@ interrupt overspeed_switch {
 }
 
 task speed_input {
+    program: idle_speed,
     step: filtered__speed_filter,
     initial: SPEED_START__SPEED_FILTER,
     every__milliseconds: 5,
@@ -48,6 +56,7 @@ task speed_input {
 }
 
 task idle_control {
+    program: idle_speed,
     step: controlled__idle_control,
     initial: CONTROL_START__IDLE_CONTROL,
     every__milliseconds: 10,
@@ -56,6 +65,7 @@ task idle_control {
 }
 
 task throttle_actuator {
+    program: idle_speed,
     step: moved__throttle_servo,
     initial: SERVO_START__THROTTLE_SERVO,
     every__milliseconds: 10,
@@ -65,6 +75,7 @@ task throttle_actuator {
 }
 
 task fault_logger {
+    program: idle_speed,
     step: logged__fault_log,
     initial: EMPTY__FAULT_LOG,
     on: faults__fault_event_channel,
@@ -77,6 +88,7 @@ task fault_logger {
 // stopped at its budget, each channel's first drop, and each interrupt
 // raised again while one waits.
 health monitor {
+    program: idle_speed,
     step: handled__health_log,
     initial: HEALTHY__HEALTH_LOG,
     capacity: 4,
