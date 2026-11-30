@@ -70,12 +70,12 @@ function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000 {
     // From the right: a digit smaller than the one after it is taken away.
     start loop_letters if loop_letters.restarts() < numeral__roman_numeral.used() {
         constant LETTER__CHARACTER := numeral__roman_numeral[last - loop_letters.restarts()];
-        constant DIGIT__COUNT_I_N := DIGITS__TEXT.find(LETTER__CHARACTER);
+        constant DIGIT__INDEX_I_N := DIGITS__TEXT.find(LETTER__CHARACTER);
         // A guard can't come before the value it proves present is
         // declared (R97, LN-013), so the value is read in a context.
-        return null if DIGIT__COUNT_I_N is null;
+        return null if DIGIT__INDEX_I_N is null;
         start context_digit {
-            constant VALUE__COUNT_I := DIGIT_VALUES__COUNT_I[first + DIGIT__COUNT_I_N];
+            constant VALUE__COUNT_I := DIGIT_VALUES__COUNT_I[DIGIT__INDEX_I_N];
             start context_sign if VALUE__COUNT_I < previous__count_i {
                 total__count_i := total__count_i - VALUE__COUNT_I;
                 leave context_sign;
