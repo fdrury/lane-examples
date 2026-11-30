@@ -231,7 +231,11 @@ written (by a step, or from outside with `outside: true`) and read
 starting values of the right type (L0858), times that convert exactly to
 the clock and deadlines within their periods (L0863), and no
 module-level variables (L0864). A connection is never stored, returned,
-compared, or given to a function (L0854).
+compared, or given to a function (L0854). It also reports a step whose
+WCET has no bound (L0875), which needs no timing model: every loop a
+step runs needs a bound from the source (LN-1310). `lane timing` gives
+the rest, and `lane build --proven` will refuse a program whose timing
+isn't shown sound once tasks can be built.
 
 ## Findings
 
