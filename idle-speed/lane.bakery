@@ -72,3 +72,15 @@ task fault_logger {
     deadline__milliseconds: 1,
     budget__microseconds: 50,
 }
+
+// The health step (LN-508): told, on its own fault channel, of each job
+// stopped at its budget, each channel's first drop, and each interrupt
+// raised again while one waits.
+health monitor {
+    step: handled__health_log,
+    initial: HEALTHY__HEALTH_LOG,
+    capacity: 4,
+    separation__milliseconds: 1,
+    deadline__milliseconds: 1,
+    budget__microseconds: 20,
+}

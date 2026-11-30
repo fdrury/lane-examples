@@ -46,3 +46,8 @@ record Fault_Log {
     seen__count_i range 0 .. 65_535;
     last__fault_event_n;
 }
+
+// The health step's count of the faults the runtime reported (LN-508).
+record Health_Log {
+    faults__count_i range 0 .. 65_535;
+}

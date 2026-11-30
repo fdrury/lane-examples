@@ -9,9 +9,15 @@
 //   throttle_actuator  every 10 ms, 5 ms after: moves the throttle
 //   fault_logger       on each fault event: counts and reports it
 //   overspeed_switch   an interrupt: reports an overspeed
+//   monitor            the health step: told of each fault the runtime
+//                      reports (a job stopped at its budget, a channel's
+//                      first drop, an interrupt raised again too soon)
 //
-// Run it in logical time with its script:
+// Run it in logical time with its script, and with one that makes a
+// job overrun its budget; see its timing:
 //   lane run idle_speed.lane --script idle_speed.script
+//   lane run idle_speed.lane --script idle_speed_faults.script
+//   lane timing idle_speed.lane
 
 constant SAMPLES__COUNT_I := 4;
 constant TARGET__RPM_I := 800;
@@ -37,6 +43,9 @@ constant SERVO_START__THROTTLE_SERVO := Throttle_Servo {
 constant EMPTY__FAULT_LOG := Fault_Log {
     seen__count_i := 0,
     last__fault_event_n := null,
+};
+constant HEALTHY__HEALTH_LOG := Health_Log {
+    faults__count_i := 0,
 };
 
 // The speed sensor, every 5 ms: keeps the last four raw readings and
@@ -127,4 +136,30 @@ procedure logged__fault_log(old__fault_log, event__fault_event,
         leave context_lost;
     } end context_lost
     return new__fault_log;
+}
+
+// The health step, released by each fault the runtime reports (LN-508):
+// it counts them and says which. A stopped job's task kept its old
+// state, so the system goes on; a real controller might command its safe
+// state after too many.
+procedure handled__health_log(old__health_log, fault__task_fault) {
+    constant AT__RELEASE_MICROSECONDS_I := fault__task_fault.at__release_microseconds_i;
+    constant SOURCE__COUNT_I := fault__task_fault.source__count_i;
+    variable new__health_log := old__health_log;
+    new__health_log.faults__count_i := minimum(old__health_log.faults__count_i + 1, SEEN_LIMIT__COUNT_I);
+    start context_kind on fault__task_fault.kind__task_fault_kind {
+        OVERRUN__TASK_FAULT_KIND {
+            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: task {SOURCE__COUNT_I} was stopped at its budget\n");
+            leave context_kind;
+        }
+        DROPPED__TASK_FAULT_KIND {
+            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: channel {SOURCE__COUNT_I} dropped an item\n");
+            leave context_kind;
+        }
+        EARLY__TASK_FAULT_KIND {
+            write_output("{AT__RELEASE_MICROSECONDS_I} us: health: interrupt {SOURCE__COUNT_I} was raised again too soon\n");
+            leave context_kind;
+        }
+    } end context_kind
+    return new__health_log;
 }

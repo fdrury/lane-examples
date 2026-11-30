@@ -1,0 +1,42 @@
+// The idle speed controller with faults, in logical time (LN-508): the
+// same engine as `idle_speed.script`, but the control law's job released
+// at 30 ms runs past its budget and is stopped, and the overspeed switch
+// bounces, raised three times within its separation. The VM has no real
+// time, so the script says which job overruns.
+
+run {
+    until__milliseconds: 60,
+}
+
+publish raw_speed__rpm_i_shared {
+    at__milliseconds: 0,
+    value: 650,
+}
+
+publish raw_speed__rpm_i_shared {
+    at__milliseconds: 40,
+    value: 950,
+}
+
+// Stopped at its budget, 200 microseconds after its release: the task
+// keeps its old state, and the demand it computed is never seen.
+overrun idle_control {
+    at__milliseconds: 30,
+}
+
+// The first is handled at once; the second waits for the separation; the
+// third finds one waiting, so the two are handled once, a fault.
+interrupt overspeed_switch {
+    at__microseconds: 45_000,
+}
+
+interrupt overspeed_switch {
+    at__microseconds: 45_100,
+}
+
+interrupt overspeed_switch {
+    at__microseconds: 45_200,
+}
+
+watch demand__percent_i_shared {
+}
