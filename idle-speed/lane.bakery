@@ -109,8 +109,11 @@ target ecu {
 
 // The test program (LN-1265): compiled with the program it tests, as one
 // program, and its main is a scenario that drives the tasks in logical
-// time. `faulted`, the other scenario, runs with `--main faulted`.
+// time. `faulted`, the other scenario, is a test too: `lane test` runs
+// both, and `lane run idle_speed_test.lane --main faulted` the second
+// (LN-1107).
 program idle_speed_test {
     tests: idle_speed,
     main: idled,
+    test_faulted: faulted,
 }
