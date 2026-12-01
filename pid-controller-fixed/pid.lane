@@ -10,31 +10,31 @@ function switched_on__pid_state(void) {
     };
 }
 
-function tracking_error__metres_per_second_q(setpoint__metres_per_second_q range 0.0 .. 1000.0__metres_per_second_q delta 0.001,
-        measured__metres_per_second_q range -1000.0__metres_per_second_q .. 1000.0__metres_per_second_q delta 0.001)
-        range -2000.0__metres_per_second_q .. 2000.0__metres_per_second_q delta 0.001 {
+function tracking_error__metres_per_second_q(setpoint__metres_per_second_q range 0.0 .. 1_000.0__metres_per_second_q delta 0.001,
+        measured__metres_per_second_q range -1_000.0__metres_per_second_q .. 1_000.0__metres_per_second_q delta 0.001)
+        range -2_000.0__metres_per_second_q .. 2_000.0__metres_per_second_q delta 0.001 {
     return setpoint__metres_per_second_q - measured__metres_per_second_q;
 }
 
 // The integral after one more step, clamped to its limit (anti-windup).
-function integrated__metres_q(previous_integral__metres_q range -1000.0__metres_q .. 1000.0__metres_q delta 0.0001,
-        error__metres_per_second_q range -2000.0__metres_per_second_q .. 2000.0__metres_per_second_q delta 0.001,
+function integrated__metres_q(previous_integral__metres_q range -1_000.0__metres_q .. 1_000.0__metres_q delta 0.000_1,
+        error__metres_per_second_q range -2_000.0__metres_per_second_q .. 2_000.0__metres_per_second_q delta 0.001,
         dt__seconds_q range 0.01__seconds_q .. 1.0__seconds_q delta 0.01)
-        range -1000.0__metres_q .. 1000.0__metres_q delta 0.0001 {
-    constant STEP__METRES_Q delta 0.0001 := (error__metres_per_second_q * dt__seconds_q).round_nearest_even();
-    constant SUM__METRES_Q delta 0.0001 := previous_integral__metres_q + STEP__METRES_Q;
+        range -1_000.0__metres_q .. 1_000.0__metres_q delta 0.000_1 {
+    constant STEP__METRES_Q delta 0.000_1 := (error__metres_per_second_q * dt__seconds_q).round_nearest_even();
+    constant SUM__METRES_Q delta 0.000_1 := previous_integral__metres_q + STEP__METRES_Q;
     return minimum(maximum(SUM__METRES_Q, -INTEGRAL_LIMIT__METRES_Q), INTEGRAL_LIMIT__METRES_Q);
 }
 
 // The force, clamped to 0 up to what the drive can give.
 function saturated__newtons_q(force__newtons_q range -1_000_000.0__newtons_q .. 1_000_000.0__newtons_q delta 0.01)
-        range 0.0 .. 2000.0__newtons_q delta 0.01 {
+        range 0.0 .. 2_000.0__newtons_q delta 0.01 {
     return minimum(maximum(force__newtons_q, 0), MAX_THROTTLE__NEWTONS_Q);
 }
 
-function stepped__pid_step(now__pid_state, error__metres_per_second_q range -2000.0__metres_per_second_q .. 2000.0__metres_per_second_q delta 0.001,
+function stepped__pid_step(now__pid_state, error__metres_per_second_q range -2_000.0__metres_per_second_q .. 2_000.0__metres_per_second_q delta 0.001,
         dt__seconds_q range 0.01__seconds_q .. 1.0__seconds_q delta 0.01) {
-    constant INTEGRAL__METRES_Q delta 0.0001 := integrated__metres_q(now__pid_state.integral__metres_q, error__metres_per_second_q, dt__seconds_q);
+    constant INTEGRAL__METRES_Q delta 0.000_1 := integrated__metres_q(now__pid_state.integral__metres_q, error__metres_per_second_q, dt__seconds_q);
     constant RATE__METRES_PER_SECOND_PER_SECOND_Q delta 0.001 := ((error__metres_per_second_q - now__pid_state.previous_error__metres_per_second_q) / dt__seconds_q).round_nearest_even();
     constant PROPORTIONAL__NEWTONS_Q delta 0.01 := (KP__NEWTONS_PER_METRES_PER_SECOND_Q * error__metres_per_second_q).round_nearest_even();
     constant INTEGRAL_TERM__NEWTONS_Q delta 0.01 := (KI__NEWTONS_PER_METRE_Q * INTEGRAL__METRES_Q).round_nearest_even();

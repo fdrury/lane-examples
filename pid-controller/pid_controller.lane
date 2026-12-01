@@ -17,7 +17,7 @@ constant SECOND_SETPOINT__METRES_PER_SECOND_F := 12.0__metres_per_second_f;
 constant TWO_PERCENT__COUNT_F := 0.02__count_f;
 
 // The setpoint at a step.
-function setpoint_at__metres_per_second_f(step__count_i range 0 .. 1000__count_i) {
+function setpoint_at__metres_per_second_f(step__count_i range 0 .. 1_000__count_i) {
     return FIRST_SETPOINT__METRES_PER_SECOND_F if step__count_i < SWITCH_STEP__COUNT_I;
     return SECOND_SETPOINT__METRES_PER_SECOND_F;
 }

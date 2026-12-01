@@ -21,7 +21,7 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
     } end loop_start
     start loop_permutations {
         variable flipped__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1__count_i := permutation__count_i;
-        variable flips__count_i range 0 .. 1000__count_i := 0;
+        variable flips__count_i range 0 .. 1_000__count_i := 0;
         // Reset the counter's digits below the one that just moved.
         start loop_reset if rotated__count_i > 1__count_i {
             counts__count_i[first + (rotated__count_i - 1__count_i)] := rotated__count_i;

@@ -28,7 +28,7 @@ constant END__RELEASE_MICROSECONDS_I := 100_000__release_microseconds_i;
 // The engine idles slow, then fast, then on target; the overspeed switch
 // trips once. Each value the controller's demand takes is written as it
 // becomes visible.
-procedure idled(raw_speed__rpm_i_shared range 0 .. 8000__rpm_i,
+procedure idled(raw_speed__rpm_i_shared range 0 .. 8_000__rpm_i,
         demand__percent_i_shared range 0 .. 100__percent_i) {
     watch(demand__percent_i_shared);
     publish(raw_speed__rpm_i_shared, SLOW__RPM_I);
@@ -49,7 +49,7 @@ procedure idled(raw_speed__rpm_i_shared range 0 .. 8000__rpm_i,
 // handled at once, the second waits for the separation, and the third
 // finds one waiting, so the two are handled once, a fault. The VM has no
 // real time, so the scenario says which job overruns.
-procedure faulted(raw_speed__rpm_i_shared range 0 .. 8000__rpm_i,
+procedure faulted(raw_speed__rpm_i_shared range 0 .. 8_000__rpm_i,
         demand__percent_i_shared range 0 .. 100__percent_i) {
     watch(demand__percent_i_shared);
     publish(raw_speed__rpm_i_shared, SLOW__RPM_I);

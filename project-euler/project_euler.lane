@@ -6,7 +6,7 @@ use local numbers { prime__flag, greatest_common_divisor__count_i, reversed__cou
 // Run: lane run project_euler.lane --main project_euler__project_euler_status
 
 // Problem 1: numbers below 1000 that 3 or 5 divides.
-constant PROBLEM_1_LIMIT__COUNT_I := 1000__count_i;
+constant PROBLEM_1_LIMIT__COUNT_I := 1_000__count_i;
 constant THREE__COUNT_I := 3__count_i;
 constant FIVE__COUNT_I := 5__count_i;
 
@@ -56,7 +56,7 @@ constant THOUSAND_DIGITS__TEXT :=
         "71636269561882670428252483600823257530420752963450";
 
 // Problem 9: the perimeter of the right triangle.
-constant PERIMETER__COUNT_I := 1000__count_i;
+constant PERIMETER__COUNT_I := 1_000__count_i;
 
 // Problem 10: primes below two million.
 constant PROBLEM_10_LIMIT__COUNT_I := 2_000_000__count_i;

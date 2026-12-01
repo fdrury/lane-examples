@@ -8,7 +8,7 @@ constant DT__SECONDS_F := 1.0__seconds_f;
 // Process noise: the unmodelled acceleration, with variance 0.25 metres
 // per second squared, over one step, as the 2 by 2 matrix
 // [[1/4, 1/2], [1/2, 1]] times that variance.
-constant PROCESS_POSITION__METRES_SQUARED_F := 0.0625__metres_squared_f;
+constant PROCESS_POSITION__METRES_SQUARED_F := 0.062_5__metres_squared_f;
 constant PROCESS_COVARIANCE__METRES_SQUARED_PER_SECOND_F := 0.125__metres_squared_per_second_f;
 constant PROCESS_VELOCITY__METRES_SQUARED_PER_SECOND_SQUARED_F := 0.25__metres_squared_per_second_squared_f;
 

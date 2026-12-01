@@ -32,7 +32,7 @@ constant HANOI_DEPTH__COUNT_I := HANOI_DISKS__COUNT_I - 1__count_i;
 // shows (LN-989).
 constant ACKERMANN_M_LIMIT__COUNT_I := 3__count_i;
 constant ACKERMANN_N_LIMIT__COUNT_I := 4__count_i;
-constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1000__count_i;
+constant ACKERMANN_VALUE_LIMIT__COUNT_I := 1_000__count_i;
 constant ACKERMANN_DEPTH__COUNT_I := (ACKERMANN_M_LIMIT__COUNT_I * (ACKERMANN_VALUE_LIMIT__COUNT_I + 1__count_i))
         + ACKERMANN_VALUE_LIMIT__COUNT_I;
 
@@ -50,10 +50,10 @@ constant DIGIT_FOLD__COUNT_I := 9__count_i;
 
 // Roman numerals: numbers to write, and numerals to read (the last
 // holds a letter that isn't a Roman digit).
-constant ROMAN_A__COUNT_I := 1990__count_i;
-constant ROMAN_B__COUNT_I := 2008__count_i;
-constant ROMAN_C__COUNT_I := 1666__count_i;
-constant ROMAN_D__COUNT_I := 3999__count_i;
+constant ROMAN_A__COUNT_I := 1_990__count_i;
+constant ROMAN_B__COUNT_I := 2_008__count_i;
+constant ROMAN_C__COUNT_I := 1_666__count_i;
+constant ROMAN_D__COUNT_I := 3_999__count_i;
 constant NUMERAL_A__ROMAN_NUMERAL := "MCMXC";
 constant NUMERAL_B__ROMAN_NUMERAL := "MMVIII";
 constant NUMERAL_C__ROMAN_NUMERAL := "MDCLXVI";
@@ -246,7 +246,7 @@ procedure show_luhn(number__text[]) {
     return;
 }
 
-procedure show_roman(number__count_i range 1__count_i .. 3999__count_i) {
+procedure show_roman(number__count_i range 1__count_i .. 3_999__count_i) {
     constant NUMERAL__ROMAN_NUMERAL := roman_of__roman_numeral(number__count_i);
     write_output("{number__count_i} is {NUMERAL__ROMAN_NUMERAL}\n");
     return;

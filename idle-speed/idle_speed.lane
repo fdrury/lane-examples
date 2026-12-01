@@ -52,8 +52,8 @@ constant HEALTHY__HEALTH_LOG := health_log {
 // publishes their mean. The raw speed comes from outside the program (on
 // the VM, from the test program's scenario).
 procedure filtered__speed_filter(old__speed_filter,
-        raw_speed__rpm_i_shared range 0 .. 8000__rpm_i,
-        speed__rpm_i_shared range 0 .. 8000__rpm_i) {
+        raw_speed__rpm_i_shared range 0 .. 8_000__rpm_i,
+        speed__rpm_i_shared range 0 .. 8_000__rpm_i) {
     constant SLOT__COUNT_I := old__speed_filter.slot__count_i;
     variable new__speed_filter := old__speed_filter;
     variable sum__rpm_i range 0 .. 32_000__rpm_i := 0;
@@ -68,7 +68,7 @@ procedure filtered__speed_filter(old__speed_filter,
 // error. It reads the speed as it was at its release, and its demand is
 // seen at its deadline (logical execution time, LN-503).
 procedure controlled__idle_control(old__idle_control,
-        speed__rpm_i_shared range 0 .. 8000__rpm_i,
+        speed__rpm_i_shared range 0 .. 8_000__rpm_i,
         demand__percent_i_shared range 0 .. 100__percent_i) {
     constant ERROR__RPM_I := TARGET__RPM_I - latest(speed__rpm_i_shared);
     variable new__idle_control := old__idle_control;

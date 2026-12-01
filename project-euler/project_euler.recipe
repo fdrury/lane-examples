@@ -3,9 +3,9 @@
 // Three sides of a right triangle, shortest first, as Problem 9 searches
 // for them: `a` squared plus `b` squared is `c` squared.
 record right_triangle {
-    a__count_i range 1__count_i .. 1000__count_i;
-    b__count_i range 1__count_i .. 1000__count_i;
-    c__count_i range 1__count_i .. 1000__count_i;
+    a__count_i range 1__count_i .. 1_000__count_i;
+    b__count_i range 1__count_i .. 1_000__count_i;
+    c__count_i range 1__count_i .. 1_000__count_i;
 }
 
 // Every answer is computed and printed; the program can't fail, so it has

@@ -6,7 +6,7 @@
 // permutation needs. For up to 12 elements, both stay within these.
 record fannkuch_result {
     checksum__count_i range -10_000_000_000__count_i .. 10_000_000_000__count_i;
-    maximum_flips__count_i range 0 .. 1000__count_i;
+    maximum_flips__count_i range 0 .. 1_000__count_i;
 }
 
 // How the run ends: the results match the published output, or not.

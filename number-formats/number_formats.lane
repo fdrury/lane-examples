@@ -12,7 +12,7 @@ constant CABLE__TEXT := "cable, 30 m";
 constant SERVICE__TEXT := "install";
 constant TOTAL__TEXT := "total";
 constant ROUTER__CENTS_I := 1_234_550__cents_i;
-constant CABLE__CENTS_I := 4999__cents_i;
+constant CABLE__CENTS_I := 4_999__cents_i;
 constant SERVICE__CENTS_I := 25_000__cents_i;
 constant PRINTED_TOTAL__CENTS_I := 1_264_549__cents_i;
 

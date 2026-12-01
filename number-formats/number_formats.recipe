@@ -3,7 +3,7 @@
 unit cents;
 unit dollars equals 100 * cents;
 unit metres;
-unit feet equals 381/1250 * metres;
+unit feet equals 381/1_250 * metres;
 unit kelvin;
 unit rankine equals 5/9 * kelvin;
 unit celsius is reading of kelvin offset 27_315/100;

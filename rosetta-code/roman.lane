@@ -19,7 +19,7 @@ constant SYMBOLS__ROMAN_SYMBOL[13__count_i] := {
     "I",
 };
 constant SYMBOL_VALUES__COUNT_I[13__count_i] := {
-    1000__count_i,
+    1_000__count_i,
     900__count_i,
     500__count_i,
     400__count_i,
@@ -43,7 +43,7 @@ constant DIGIT_VALUES__COUNT_I[7__count_i] := {
     50__count_i,
     100__count_i,
     500__count_i,
-    1000__count_i,
+    1_000__count_i,
 };
 
 function roman_of__roman_numeral(number__count_i range 1__count_i .. ROMAN_LIMIT__COUNT_I) {
@@ -66,7 +66,7 @@ function roman_of__roman_numeral(number__count_i range 1__count_i .. ROMAN_LIMIT
 
 function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000__count_i {
     variable total__count_i range 0 .. 15_000__count_i := 0;
-    variable previous__count_i range 0 .. 1000__count_i := 0;
+    variable previous__count_i range 0 .. 1_000__count_i := 0;
     // From the right: a digit smaller than the one after it is taken away.
     start loop_letters if loop_letters.restarts() < numeral__roman_numeral.used() {
         constant LETTER__CHARACTER := numeral__roman_numeral[last - loop_letters.restarts()];

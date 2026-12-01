@@ -16,10 +16,10 @@ record engine_frame {
 
 // The wheel frame: four wheel speeds.
 record wheel_frame {
-    front_left__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
-    front_right__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
-    rear_left__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
-    rear_right__kilometres_per_hour_i range 0 .. 4095__kilometres_per_hour_i;
+    front_left__kilometres_per_hour_i range 0 .. 4_095__kilometres_per_hour_i;
+    front_right__kilometres_per_hour_i range 0 .. 4_095__kilometres_per_hour_i;
+    rear_left__kilometres_per_hour_i range 0 .. 4_095__kilometres_per_hour_i;
+    rear_right__kilometres_per_hour_i range 0 .. 4_095__kilometres_per_hour_i;
 }
 
 // A gear's name, for the printed output.

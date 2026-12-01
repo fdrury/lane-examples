@@ -3,7 +3,7 @@
 // Time: the tasks are released on a clock counting microseconds from
 // start-up, a reading of microseconds (R101), which the bakery names.
 unit microseconds;
-unit milliseconds equals 1000 * microseconds;
+unit milliseconds equals 1_000 * microseconds;
 unit release_microseconds is reading of microseconds;
 
 // The engine's speed, the throttle's opening, and the control law's gain
@@ -14,7 +14,7 @@ unit rpm_per_percent is rpm / percent;
 
 // The speed sensor's last four raw readings, oldest overwritten first.
 record speed_filter {
-    samples__rpm_i[4__count_i] range 0 .. 8000__rpm_i;
+    samples__rpm_i[4__count_i] range 0 .. 8_000__rpm_i;
     slot__count_i range 0 .. 3__count_i;
 }
 
