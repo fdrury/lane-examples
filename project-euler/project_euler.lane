@@ -1,6 +1,6 @@
 use local numbers { prime__flag, greatest_common_divisor__count_i, reversed__count_i };
 
-// Project Euler, problems 1 to 10 (https://projecteuler.net/archives),
+// Project Euler, problems 1 to 10, 48 and 97 (https://projecteuler.net/archives),
 // each computed from its problem's numbers; the program prints only the
 // answers. Problem 8's 1000-digit number is the problem's own data.
 // Run: lane run project_euler.lane --main project_euler__project_euler_status
@@ -57,6 +57,19 @@ constant THOUSAND_DIGITS__TEXT :=
 
 // Problem 9: the perimeter of the right triangle.
 constant PERIMETER__COUNT_I := 1_000__count_i;
+
+// Problems 48 and 97 keep the last ten digits of numbers far too large to
+// hold, multiplying two of them at a time: a product below 10^20, which
+// is beyond 64 bits, so its range makes it a 128-bit number (LN-1403).
+constant TEN_DIGITS__COUNT_I := 10_000_000_000__count_i;
+constant LARGEST_PRODUCT__COUNT_I := 99_999_999_980_000_000_001__count_i;
+
+// Problem 48: the last ten digits of 1^1 + 2^2 + ... + 1000^1000.
+constant PROBLEM_48_LIMIT__COUNT_I := 1_000__count_i;
+
+// Problem 97: the last ten digits of 28433 * 2^7830457 + 1.
+constant PROBLEM_97_FACTOR__COUNT_I := 28_433__count_i;
+constant PROBLEM_97_EXPONENT__COUNT_I := 7_830_457__count_i;
 
 // Problem 10: primes below two million.
 constant PROBLEM_10_LIMIT__COUNT_I := 2_000_000__count_i;
@@ -236,6 +249,52 @@ function problem_10__count_i(void) range 0 .. 1_000_000_000_000_000__count_i {
     return sum__count_i;
 }
 
+// `a * b`, its last ten digits: the product held in 128 bits.
+function product_mod__count_i(a__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i,
+        b__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i)
+        range 0 .. TEN_DIGITS__COUNT_I - 1__count_i {
+    variable product__count_i range 0 .. LARGEST_PRODUCT__COUNT_I := a__count_i;
+    product__count_i := product__count_i * b__count_i;
+    return product__count_i rem TEN_DIGITS__COUNT_I;
+}
+
+// `base` to the power `exponent`, its last ten digits: by squaring, one
+// bit of the exponent at a time.
+function power_mod__count_i(base__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i,
+        exponent__count_i range 0 .. PROBLEM_97_EXPONENT__COUNT_I)
+        range 0 .. TEN_DIGITS__COUNT_I - 1__count_i {
+    variable result__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i := 1__count_i;
+    variable square__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i := base__count_i;
+    variable left__count_i range 0 .. PROBLEM_97_EXPONENT__COUNT_I := exponent__count_i;
+    start loop_bits if left__count_i > 0 {
+        -- decreases left__count_i;
+        start context_odd if (left__count_i rem 2__count_i) == 1__count_i {
+            result__count_i := product_mod__count_i(result__count_i, square__count_i);
+            leave context_odd;
+        } end context_odd
+        square__count_i := product_mod__count_i(square__count_i, square__count_i);
+        left__count_i := (left__count_i / 2__count_i).round_toward_zero();
+        restart loop_bits;
+    } end loop_bits
+    return result__count_i;
+}
+
+// Each power's last ten digits, added up, keeping the last ten digits.
+function problem_48__count_i(void) range 0 .. TEN_DIGITS__COUNT_I - 1__count_i {
+    variable sum__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__count_i := 0;
+    start loop_powers if loop_powers.restarts() < PROBLEM_48_LIMIT__COUNT_I {
+        constant N__COUNT_I := loop_powers.restarts() + 1__count_i;
+        sum__count_i := (sum__count_i + power_mod__count_i(N__COUNT_I, N__COUNT_I)) rem TEN_DIGITS__COUNT_I;
+        restart loop_powers;
+    } end loop_powers
+    return sum__count_i;
+}
+
+function problem_97__count_i(void) range 0 .. TEN_DIGITS__COUNT_I - 1__count_i {
+    constant POWER__COUNT_I := power_mod__count_i(2__count_i, PROBLEM_97_EXPONENT__COUNT_I);
+    return (product_mod__count_i(PROBLEM_97_FACTOR__COUNT_I, POWER__COUNT_I) + 1__count_i) rem TEN_DIGITS__COUNT_I;
+}
+
 procedure project_euler__project_euler_status(void) {
     constant ANSWER_1__COUNT_I := problem_1__count_i();
     constant ANSWER_2__COUNT_I := problem_2__count_i();
@@ -247,6 +306,8 @@ procedure project_euler__project_euler_status(void) {
     constant ANSWER_8__COUNT_I := problem_8__count_i();
     constant TRIANGLE__RIGHT_TRIANGLE_N := problem_9__right_triangle_n();
     constant ANSWER_10__COUNT_I := problem_10__count_i();
+    constant ANSWER_48__COUNT_I := problem_48__count_i();
+    constant ANSWER_97__COUNT_I := problem_97__count_i();
     write_output("Problem 1: {ANSWER_1__COUNT_I}\n");
     write_output("Problem 2: {ANSWER_2__COUNT_I}\n");
     write_output("Problem 3: {ANSWER_3__COUNT_I}\n");
@@ -268,5 +329,7 @@ procedure project_euler__project_euler_status(void) {
         }
     } end context_triangle
     write_output("Problem 10: {ANSWER_10__COUNT_I}\n");
+    write_output("Problem 48: {ANSWER_48__COUNT_I}\n");
+    write_output("Problem 97: {ANSWER_97__COUNT_I}\n");
     return ANSWERED__PROJECT_EULER_STATUS;
 }
