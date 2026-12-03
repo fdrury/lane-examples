@@ -73,7 +73,7 @@ function next__crossing(now__crossing, event__crossing_event) {
             } end context_event
         }
         CARS_AMBER__CROSSING_STATE {
-            start context_event on event__crossing_event {
+            start context_event_2 on event__crossing_event {
                 TICK__CROSSING_EVENT {
                     return ticked__crossing(now__crossing, AMBER__TICKS_I, WALK__CROSSING_STATE, false);
                 }
@@ -84,10 +84,10 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // The walk is coming already.
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event_2
         }
         WALK__CROSSING_STATE {
-            start context_event on event__crossing_event {
+            start context_event_3 on event__crossing_event {
                 TICK__CROSSING_EVENT {
                     return ticked__crossing(now__crossing, WALK__TICKS_I, WALK_ENDING__CROSSING_STATE, false);
                 }
@@ -98,10 +98,10 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // Walkers are crossing now.
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event_3
         }
         WALK_ENDING__CROSSING_STATE {
-            start context_event on event__crossing_event {
+            start context_event_4 on event__crossing_event {
                 TICK__CROSSING_EVENT {
                     return ticked__crossing(now__crossing, WALK_ENDING__TICKS_I, CARS_GREEN__CROSSING_STATE, now__crossing.waiting__flag);
                 }
@@ -115,10 +115,10 @@ function next__crossing(now__crossing, event__crossing_event) {
                 RESET__CROSSING_EVENT {
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event_4
         }
         FAULT__CROSSING_STATE {
-            start context_event on event__crossing_event {
+            start context_event_5 on event__crossing_event {
                 RESET__CROSSING_EVENT {
                     return entered__crossing(ALL_RED__CROSSING_STATE, false);
                 }
@@ -126,10 +126,10 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // Only an engineer's reset leaves the safe state.
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event_5
         }
         ALL_RED__CROSSING_STATE {
-            start context_event on event__crossing_event {
+            start context_event_6 on event__crossing_event {
                 TICK__CROSSING_EVENT {
                     return ticked__crossing(now__crossing, ALL_RED__TICKS_I, CARS_GREEN__CROSSING_STATE, now__crossing.waiting__flag);
                 }
@@ -142,7 +142,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                 RESET__CROSSING_EVENT {
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event_6
         }
     } end context_state
 }
