@@ -11,7 +11,7 @@ function prime__flag(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I) {
         return false if (number__count_i rem divisor__count_i) == 0;
         divisor__count_i := divisor__count_i + 1__count_i;
         restart loop_divisors;
-    } end loop_divisors
+    } end loop_divisors;
     return true;
 }
 
@@ -24,7 +24,7 @@ function greatest_common_divisor__count_i(a__count_i range 0 .. NUMBER_LIMIT__CO
         larger__count_i := smaller__count_i;
         smaller__count_i := REMAINDER__COUNT_I;
         restart loop_euclid;
-    } end loop_euclid
+    } end loop_euclid;
     return larger__count_i;
 }
 
@@ -36,6 +36,6 @@ function reversed__count_i(number__count_i range 0 .. NUMBER_LIMIT__COUNT_I)
         backwards__count_i := (backwards__count_i * DECIMAL_BASE__COUNT_I) + (rest__count_i rem DECIMAL_BASE__COUNT_I);
         rest__count_i := (rest__count_i / DECIMAL_BASE__COUNT_I).round_toward_zero();
         restart loop_digits;
-    } end loop_digits
+    } end loop_digits;
     return backwards__count_i;
 }

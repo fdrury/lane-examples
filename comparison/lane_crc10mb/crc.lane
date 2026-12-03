@@ -28,9 +28,9 @@ function crc32_after__bits32(crc__bits32, byte__byte) {
         } else {
             value__bits32 := value__bits32 >> 1__count_i;
             leave context_bit;
-        } end context_bit
+        } end context_bit;
         restart loop_bits;
-    } end loop_bits
+    } end loop_bits;
     return value__bits32;
 }
 
@@ -47,9 +47,9 @@ function crc16_after__bits16(crc__bits16, byte__byte) {
         } else {
             value__bits16 := value__bits16 << 1__count_i;
             leave context_bit;
-        } end context_bit
+        } end context_bit;
         restart loop_bits;
-    } end loop_bits
+    } end loop_bits;
     return value__bits16;
 }
 
@@ -61,6 +61,6 @@ function hex_digits__text(value__bits32, digits__count_i range 1__count_i .. 8__
         constant DIGIT__CHARACTER := HEX_ALPHABET__TEXT[first + DIGIT__COUNT_I];
         digits__text := "{digits__text}{DIGIT__CHARACTER}";
         restart loop_digits;
-    } end loop_digits
+    } end loop_digits;
     return digits__text;
 }

@@ -54,12 +54,12 @@ procedure pid_controller_fixed__pid_controller_fixed_status(void) {
         start context_row if (step__count_i rem EVERY__COUNT_I) == 0 {
             write_row(TIME__SECONDS_Q, SETPOINT__METRES_PER_SECOND_Q, speed__metres_per_second_q, STEP__PID_STEP.throttle__newtons_q);
             leave context_row;
-        } end context_row
+        } end context_row;
         speed__metres_per_second_q := next__metres_per_second_q(speed__metres_per_second_q, STEP__PID_STEP.throttle__newtons_q, DT__SECONDS_Q);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
         step__count_i := step__count_i + 1__count_i;
         restart loop_steps;
-    } end loop_steps
+    } end loop_steps;
     // Fixed point is exact, so the band is two plain comparisons.
     start context_settled if (speed__metres_per_second_q >= LOW__METRES_PER_SECOND_Q)
             and (speed__metres_per_second_q <= HIGH__METRES_PER_SECOND_Q) {
@@ -69,6 +69,6 @@ procedure pid_controller_fixed__pid_controller_fixed_status(void) {
     } else {
         write_output("settled within 2% of the setpoint: no\n");
         leave context_settled;
-    } end context_settled
+    } end context_settled;
     return status__pid_controller_fixed_status;
 }

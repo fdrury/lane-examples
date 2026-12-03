@@ -91,7 +91,7 @@ procedure write_frame(frame__byte[]) {
         write_output(hex_digit__character(high_nibble__count_i(byte__byte)));
         write_output(hex_digit__character(low_nibble__count_i(byte__byte)));
         restart loop_bytes;
-    } end loop_bytes
+    } end loop_bytes;
     return;
 }
 
@@ -119,14 +119,14 @@ procedure show_engine__can_decoding_status(frame__byte[]) {
             write_output("  gear: {GEAR__GEAR_NAME}\n");
             leave context_gear;
         }
-    } end context_gear
+    } end context_gear;
     start context_same if SAME__FLAG {
         write_output("  encoded again: same bytes\n");
         return OK__CAN_DECODING_STATUS;
     } else {
         write_output("  encoded again: DIFFERENT bytes\n");
         return BAD_FRAME__CAN_DECODING_STATUS;
-    } end context_same
+    } end context_same;
 }
 
 // Decodes a wheel frame, prints its four speeds with their units, encodes
@@ -149,7 +149,7 @@ procedure show_wheels__can_decoding_status(frame__byte[]) {
     } else {
         write_output("  encoded again: DIFFERENT bytes\n");
         return BAD_FRAME__CAN_DECODING_STATUS;
-    } end context_same
+    } end context_same;
 }
 
 procedure can_decoding__can_decoding_status(void) {

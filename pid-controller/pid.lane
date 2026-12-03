@@ -21,7 +21,7 @@ function integrated__metres_f(previous_integral__metres_f, error__metres_per_sec
         overlap, above {
             leave context_low;
         }
-    } end context_low
+    } end context_low;
     start context_high on compare(SUM__METRES_F, INTEGRAL_LIMIT__METRES_F) {
         above {
             return INTEGRAL_LIMIT__METRES_F;
@@ -29,7 +29,7 @@ function integrated__metres_f(previous_integral__metres_f, error__metres_per_sec
         overlap, below {
             leave context_high;
         }
-    } end context_high
+    } end context_high;
     return SUM__METRES_F;
 }
 
@@ -42,7 +42,7 @@ function saturated__newtons_f(force__newtons_f) {
         overlap, above {
             leave context_floor;
         }
-    } end context_floor
+    } end context_floor;
     start context_ceiling on compare(force__newtons_f, MAX_THROTTLE__NEWTONS_F) {
         above {
             return MAX_THROTTLE__NEWTONS_F;
@@ -50,7 +50,7 @@ function saturated__newtons_f(force__newtons_f) {
         overlap, below {
             leave context_ceiling;
         }
-    } end context_ceiling
+    } end context_ceiling;
     return force__newtons_f;
 }
 

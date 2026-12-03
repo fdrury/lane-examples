@@ -18,7 +18,7 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
     start loop_start if loop_start.restarts() < elements__count_i {
         permutation__count_i[first + loop_start.restarts()] := loop_start.restarts();
         restart loop_start;
-    } end loop_start
+    } end loop_start;
     start loop_permutations {
         variable flipped__count_i[ELEMENT_LIMIT__COUNT_I] range 0 .. ELEMENT_LIMIT__COUNT_I - 1__count_i := permutation__count_i;
         variable flips__count_i range 0 .. 1_000__count_i := 0;
@@ -27,7 +27,7 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
             counts__count_i[first + (rotated__count_i - 1__count_i)] := rotated__count_i;
             rotated__count_i := rotated__count_i - 1__count_i;
             restart loop_reset;
-        } end loop_reset
+        } end loop_reset;
         // Flip until 0 is first.
         start loop_flips if flipped__count_i[first] != 0 {
             variable low__count_i range 0 .. ELEMENT_LIMIT__COUNT_I := 0;
@@ -39,10 +39,10 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
                 low__count_i := low__count_i + 1__count_i;
                 high__count_i := high__count_i - 1__count_i;
                 restart loop_reverse;
-            } end loop_reverse
+            } end loop_reverse;
             flips__count_i := flips__count_i + 1__count_i;
             restart loop_flips;
-        } end loop_flips
+        } end loop_flips;
         result__fannkuch_result.maximum_flips__count_i := maximum(result__fannkuch_result.maximum_flips__count_i, flips__count_i);
         start context_sign if (permutations__count_i rem EVEN__COUNT_I) == 0 {
             result__fannkuch_result.checksum__count_i := result__fannkuch_result.checksum__count_i + flips__count_i;
@@ -50,7 +50,7 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
         } else {
             result__fannkuch_result.checksum__count_i := result__fannkuch_result.checksum__count_i - flips__count_i;
             leave context_sign;
-        } end context_sign
+        } end context_sign;
         // The next permutation: rotate, and carry while a digit runs out.
         start loop_next {
             return result__fannkuch_result if rotated__count_i == elements__count_i;
@@ -59,16 +59,16 @@ function fannkuch__fannkuch_result(elements__count_i range 1__count_i .. ELEMENT
                 start loop_shift if loop_shift.restarts() < rotated__count_i {
                     permutation__count_i[first + loop_shift.restarts()] := permutation__count_i[first + (loop_shift.restarts() + 1__count_i)];
                     restart loop_shift;
-                } end loop_shift
+                } end loop_shift;
                 permutation__count_i[first + rotated__count_i] := FIRST__COUNT_I;
                 counts__count_i[first + rotated__count_i] := counts__count_i[first + rotated__count_i] - 1__count_i;
                 leave context_rotate;
-            } end context_rotate
+            } end context_rotate;
             leave loop_next if counts__count_i[first + rotated__count_i] > 0;
             rotated__count_i := rotated__count_i + 1__count_i;
             restart loop_next;
-        } end loop_next
+        } end loop_next;
         permutations__count_i := permutations__count_i + 1__count_i;
         restart loop_permutations;
-    } end loop_permutations
+    } end loop_permutations;
 }

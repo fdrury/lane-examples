@@ -29,7 +29,7 @@ function ticked__crossing(now__crossing, duration__ticks_i range 1__ticks_i .. 1
         // Only a waiting walker at the end of a long green gets here:
         // green's time stops counting at its minimum, so it is due.
         return entered__crossing(then__crossing_state, then_waiting__flag);
-    } end context_due
+    } end context_due;
 }
 
 // Green, one tick later: green lasts its minimum, then until a walker
@@ -38,7 +38,7 @@ function green_ticked__crossing(now__crossing) {
     variable later__crossing := now__crossing;
     start context_waiting if now__crossing.waiting__flag {
         return ticked__crossing(now__crossing, MINIMUM_GREEN__TICKS_I, CARS_AMBER__CROSSING_STATE, true);
-    } end context_waiting
+    } end context_waiting;
     later__crossing.in_state__ticks_i := minimum(now__crossing.in_state__ticks_i + 1__ticks_i, MINIMUM_GREEN__TICKS_I);
     return later__crossing;
 }
@@ -70,7 +70,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                 RESET__CROSSING_EVENT {
                     return now__crossing;
                 }
-            } end context_event
+            } end context_event;
         }
         CARS_AMBER__CROSSING_STATE {
             start context_event_2 on event__crossing_event {
@@ -84,7 +84,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // The walk is coming already.
                     return now__crossing;
                 }
-            } end context_event_2
+            } end context_event_2;
         }
         WALK__CROSSING_STATE {
             start context_event_3 on event__crossing_event {
@@ -98,7 +98,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // Walkers are crossing now.
                     return now__crossing;
                 }
-            } end context_event_3
+            } end context_event_3;
         }
         WALK_ENDING__CROSSING_STATE {
             start context_event_4 on event__crossing_event {
@@ -115,7 +115,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                 RESET__CROSSING_EVENT {
                     return now__crossing;
                 }
-            } end context_event_4
+            } end context_event_4;
         }
         FAULT__CROSSING_STATE {
             start context_event_5 on event__crossing_event {
@@ -126,7 +126,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                     // Only an engineer's reset leaves the safe state.
                     return now__crossing;
                 }
-            } end context_event_5
+            } end context_event_5;
         }
         ALL_RED__CROSSING_STATE {
             start context_event_6 on event__crossing_event {
@@ -142,7 +142,7 @@ function next__crossing(now__crossing, event__crossing_event) {
                 RESET__CROSSING_EVENT {
                     return now__crossing;
                 }
-            } end context_event_6
+            } end context_event_6;
         }
-    } end context_state
+    } end context_state;
 }

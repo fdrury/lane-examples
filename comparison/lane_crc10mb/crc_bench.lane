@@ -12,10 +12,10 @@ procedure crc_bench__crc_bench_status(void) {
         crc__bits32 := crc32_after__bits32(crc__bits32, to_byte(index__count_i rem PERIOD__COUNT_I));
         index__count_i := index__count_i + 1__count_i;
         restart loop_bytes;
-    } end loop_bytes
+    } end loop_bytes;
     start context_report {
         constant HEX__TEXT := hex_digits__text(crc32_finished__bits32(crc__bits32), 8__count_i);
         write_output("{HEX__TEXT}\n");
         return PASSED__CRC_BENCH_STATUS;
-    } end context_report
+    } end context_report;
 }

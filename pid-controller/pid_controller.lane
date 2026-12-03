@@ -42,12 +42,12 @@ procedure pid_controller__pid_controller_status(void) {
         start context_row if ROW__FLAG {
             write_output("{TIME__SECONDS_F:column}{SETPOINT__METRES_PER_SECOND_F:column}{speed__metres_per_second_f:column}{STEP__PID_STEP.throttle__newtons_f:column}\n");
             leave context_row;
-        } end context_row
+        } end context_row;
         speed__metres_per_second_f := next__metres_per_second_f(speed__metres_per_second_f, STEP__PID_STEP.throttle__newtons_f, DT__SECONDS_F);
         pid__pid_state := STEP__PID_STEP.state__pid_state;
         step__count_i := step__count_i + 1__count_i;
         restart loop_steps;
-    } end loop_steps
+    } end loop_steps;
     start context_settled on compare(speed__metres_per_second_f, LOW__METRES_PER_SECOND_F) {
         below {
             leave context_settled;
@@ -61,9 +61,9 @@ procedure pid_controller__pid_controller_status(void) {
                     status__pid_controller_status := SETTLED__PID_CONTROLLER_STATUS;
                     leave context_settled;
                 }
-            } end context_top
+            } end context_top;
         }
-    } end context_settled
+    } end context_settled;
     start context_report on status__pid_controller_status {
         SETTLED__PID_CONTROLLER_STATUS {
             write_output("settled within 2% of the setpoint: yes\n");
@@ -73,6 +73,6 @@ procedure pid_controller__pid_controller_status(void) {
             write_output("settled within 2% of the setpoint: no\n");
             leave context_report;
         }
-    } end context_report
+    } end context_report;
     return status__pid_controller_status;
 }
