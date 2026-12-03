@@ -99,7 +99,7 @@ procedure moved__throttle_servo(old__throttle_servo,
             at__release_microseconds_i := NOW__RELEASE_MICROSECONDS_I,
         });
         leave context_short;
-    } end context_short
+    } end context_short;
     write_output("{NOW__RELEASE_MICROSECONDS_I} us: throttle {new__throttle_servo.position__percent_i}%, demand {DEMAND__PERCENT_I}%\n");
     return new__throttle_servo;
 }
@@ -130,11 +130,11 @@ procedure logged__fault_log(old__fault_log, event__fault_event,
         THROTTLE_LIMITED__FAULT_KIND {
             leave context_kind;
         }
-    } end context_kind
+    } end context_kind;
     start context_lost if DROPPED__COUNT_I > 0 {
         write_output("fault events dropped so far: {DROPPED__COUNT_I}\n");
         leave context_lost;
-    } end context_lost
+    } end context_lost;
     return new__fault_log;
 }
 
@@ -161,7 +161,7 @@ procedure handled__health_log(old__health_log, fault__task_fault) {
             write_output(" was raised again too soon\n");
             leave context_kind;
         }
-    } end context_kind
+    } end context_kind;
     return new__health_log;
 }
 
@@ -198,6 +198,6 @@ procedure written(source__task_part) {
             write_output("the fault channel");
             leave context_source;
         }
-    } end context_source
+    } end context_source;
     return;
 }

@@ -81,9 +81,9 @@ function problem_1__count_i(void) range 0 .. 1_000_000__count_i {
         start context_add if ((NUMBER__COUNT_I rem THREE__COUNT_I) == 0) or ((NUMBER__COUNT_I rem FIVE__COUNT_I) == 0) {
             sum__count_i := sum__count_i + NUMBER__COUNT_I;
             leave context_add;
-        } end context_add
+        } end context_add;
         restart loop_numbers;
-    } end loop_numbers
+    } end loop_numbers;
     return sum__count_i;
 }
 
@@ -96,11 +96,11 @@ function problem_2__count_i(void) range 0 .. 100_000_000__count_i {
         start context_add if (larger__count_i rem EVEN__COUNT_I) == 0 {
             sum__count_i := sum__count_i + larger__count_i;
             leave context_add;
-        } end context_add
+        } end context_add;
         smaller__count_i := larger__count_i;
         larger__count_i := NEXT__COUNT_I;
         restart loop_terms;
-    } end loop_terms
+    } end loop_terms;
     return sum__count_i;
 }
 
@@ -116,9 +116,9 @@ function problem_3__count_i(void) range 1__count_i .. PROBLEM_3_NUMBER__COUNT_I 
         } else {
             factor__count_i := factor__count_i + 1__count_i;
             leave context_divide;
-        } end context_divide
+        } end context_divide;
         restart loop_factors;
-    } end loop_factors
+    } end loop_factors;
     return rest__count_i;
 }
 
@@ -135,13 +135,13 @@ function problem_4__count_i(void) range 0 .. 1_000_000__count_i {
             start context_palindrome if reversed__count_i(PRODUCT__COUNT_I) == PRODUCT__COUNT_I {
                 best__count_i := PRODUCT__COUNT_I;
                 leave context_palindrome;
-            } end context_palindrome
+            } end context_palindrome;
             b__count_i := b__count_i - 1__count_i;
             restart loop_b;
-        } end loop_b
+        } end loop_b;
         a__count_i := a__count_i - 1__count_i;
         restart loop_a;
-    } end loop_a
+    } end loop_a;
     return best__count_i;
 }
 
@@ -153,7 +153,7 @@ function problem_5__count_i(void) range 1__count_i .. 1_000_000_000_000__count_i
         constant SHARED__COUNT_I := greatest_common_divisor__count_i(multiple__count_i, NUMBER__COUNT_I);
         multiple__count_i := (multiple__count_i / SHARED__COUNT_I).round_toward_zero() * NUMBER__COUNT_I;
         restart loop_numbers;
-    } end loop_numbers
+    } end loop_numbers;
     return multiple__count_i;
 }
 
@@ -165,7 +165,7 @@ function problem_6__count_i(void) range 0 .. 100_000_000__count_i {
         sum__count_i := sum__count_i + NUMBER__COUNT_I;
         sum_of_squares__count_i := sum_of_squares__count_i + (NUMBER__COUNT_I * NUMBER__COUNT_I);
         restart loop_numbers;
-    } end loop_numbers
+    } end loop_numbers;
     return (sum__count_i * sum__count_i) - sum_of_squares__count_i;
 }
 
@@ -177,9 +177,9 @@ function problem_7__count_i(void) range 2__count_i .. 1_000_000__count_i {
         start context_count if prime__flag(number__count_i) {
             found__count_i := found__count_i + 1__count_i;
             leave context_count;
-        } end context_count
+        } end context_count;
         restart loop_numbers;
-    } end loop_numbers
+    } end loop_numbers;
     return number__count_i;
 }
 
@@ -191,10 +191,10 @@ function problem_8__count_i(void) range 0 .. 2_541_865_828_329__count_i {
         start loop_digits for digit__character in THOUSAND_DIGITS__TEXT[first + loop_windows.restarts() .. first + loop_windows.restarts() + (ADJACENT_DIGITS__COUNT_I - 1__count_i)] {
             product__count_i := product__count_i * (character_code(digit__character) - character_code("0"));
             restart loop_digits;
-        } end loop_digits
+        } end loop_digits;
         best__count_i := maximum(best__count_i, product__count_i);
         restart loop_windows;
-    } end loop_windows
+    } end loop_windows;
     return best__count_i;
 }
 
@@ -212,11 +212,11 @@ function problem_9__right_triangle_n(void) {
                     b__count_i := B__COUNT_I,
                     c__count_i := C__COUNT_I,
                 };
-            } end context_right
+            } end context_right;
             restart loop_b;
-        } end loop_b
+        } end loop_b;
         restart loop_a;
-    } end loop_a
+    } end loop_a;
     return null;
 }
 
@@ -232,20 +232,20 @@ function problem_10__count_i(void) range 0 .. 1_000_000_000_000_000__count_i {
                 composite__flag[first + multiple__count_i] := true;
                 multiple__count_i := multiple__count_i + prime__count_i;
                 restart loop_multiples;
-            } end loop_multiples
+            } end loop_multiples;
             leave context_mark;
-        } end context_mark
+        } end context_mark;
         prime__count_i := prime__count_i + 1__count_i;
         restart loop_primes;
-    } end loop_primes
+    } end loop_primes;
     start loop_sum if loop_sum.restarts() < PROBLEM_10_LIMIT__COUNT_I {
         constant NUMBER__COUNT_I := loop_sum.restarts();
         start context_add if (NUMBER__COUNT_I >= SMALLEST_PRIME__COUNT_I) and (not composite__flag[first + NUMBER__COUNT_I]) {
             sum__count_i := sum__count_i + NUMBER__COUNT_I;
             leave context_add;
-        } end context_add
+        } end context_add;
         restart loop_sum;
-    } end loop_sum
+    } end loop_sum;
     return sum__count_i;
 }
 
@@ -271,11 +271,11 @@ function power_mod__count_i(base__count_i range 0 .. TEN_DIGITS__COUNT_I - 1__co
         start context_odd if (left__count_i rem 2__count_i) == 1__count_i {
             result__count_i := product_mod__count_i(result__count_i, square__count_i);
             leave context_odd;
-        } end context_odd
+        } end context_odd;
         square__count_i := product_mod__count_i(square__count_i, square__count_i);
         left__count_i := (left__count_i / 2__count_i).round_toward_zero();
         restart loop_bits;
-    } end loop_bits
+    } end loop_bits;
     return result__count_i;
 }
 
@@ -286,7 +286,7 @@ function problem_48__count_i(void) range 0 .. TEN_DIGITS__COUNT_I - 1__count_i {
         constant N__COUNT_I := loop_powers.restarts() + 1__count_i;
         sum__count_i := (sum__count_i + power_mod__count_i(N__COUNT_I, N__COUNT_I)) rem TEN_DIGITS__COUNT_I;
         restart loop_powers;
-    } end loop_powers
+    } end loop_powers;
     return sum__count_i;
 }
 
@@ -327,7 +327,7 @@ procedure project_euler__project_euler_status(void) {
             write_output("Problem 9: {PRODUCT__COUNT_I}\n");
             leave context_triangle;
         }
-    } end context_triangle
+    } end context_triangle;
     write_output("Problem 10: {ANSWER_10__COUNT_I}\n");
     write_output("Problem 48: {ANSWER_48__COUNT_I}\n");
     write_output("Problem 97: {ANSWER_97__COUNT_I}\n");

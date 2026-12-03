@@ -225,11 +225,11 @@ procedure state_machine__state_machine_status(void) {
             });
             now__crossing := now__crossing.next__crossing(step__script_step.event__crossing_event);
             restart loop_times;
-        } end loop_times
+        } end loop_times;
         to__state_name := STATE_NAMES__STATE_NAME[now__crossing.state__crossing_state];
         write_output("{TIMES__COUNT_I} x {EVENT__EVENT_NAME}: {FROM__STATE_NAME} -> {to__state_name}\n");
         restart loop_steps;
-    } end loop_steps
+    } end loop_steps;
     start loop_states for state__crossing_state in ALL_STATES__CROSSING_STATE {
         start loop_events for event__crossing_event in ALL_EVENTS__CROSSING_EVENT {
             constant SEEN__FLAG := covered__transition_set.contains(transition {
@@ -241,11 +241,11 @@ procedure state_machine__state_machine_status(void) {
                 constant EVENT__EVENT_NAME := EVENT_NAMES__EVENT_NAME[event__crossing_event];
                 write_output("never taken: {EVENT__EVENT_NAME} in {STATE__STATE_NAME}\n");
                 leave context_missing;
-            } end context_missing
+            } end context_missing;
             restart loop_events;
-        } end loop_events
+        } end loop_events;
         restart loop_states;
-    } end loop_states
+    } end loop_states;
     start context_summary {
         constant COVERED__COUNT_I := covered__transition_set.used();
         write_output("{COVERED__COUNT_I} of {TRANSITIONS__COUNT_I} transitions taken\n");
@@ -253,6 +253,6 @@ procedure state_machine__state_machine_status(void) {
             return COVERED__STATE_MACHINE_STATUS;
         } else {
             return NOT_COVERED__STATE_MACHINE_STATUS;
-        } end context_status
-    } end context_summary
+        } end context_status;
+    } end context_summary;
 }

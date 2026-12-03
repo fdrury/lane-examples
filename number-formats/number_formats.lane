@@ -74,7 +74,7 @@ procedure number_formats__number_formats_status(void) {
     start context_balance if TOTAL__CENTS_I == PRINTED_TOTAL__CENTS_I {
         status__number_formats_status := BALANCED__NUMBER_FORMATS_STATUS;
         leave context_balance;
-    } end context_balance
+    } end context_balance;
     start context_report on status__number_formats_status {
         BALANCED__NUMBER_FORMATS_STATUS {
             write_output("\nthe items add up to the total\n");
@@ -84,6 +84,6 @@ procedure number_formats__number_formats_status(void) {
             write_output("\nthe items don't add up to the total\n");
             leave context_report;
         }
-    } end context_report
+    } end context_report;
     return status__number_formats_status;
 }

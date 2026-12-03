@@ -55,7 +55,7 @@ function root__metres_f(value__metres_squared_f) {
     start loop_newton if loop_newton.restarts() < NEWTON_STEPS__COUNT_I {
         guess__metres_f := guess__metres_f + ((value__metres_squared_f - (guess__metres_f * guess__metres_f)) / (guess__metres_f + guess__metres_f));
         restart loop_newton;
-    } end loop_newton
+    } end loop_newton;
     return guess__metres_f;
 }
 
@@ -80,7 +80,7 @@ procedure kalman_filter__kalman_filter_status(void) {
         start context_turn if STEP__COUNT_I == TURN_STEP__COUNT_I {
             true_velocity__metres_per_second_f := TURN_VELOCITY__METRES_PER_SECOND_F;
             leave context_turn;
-        } end context_turn
+        } end context_turn;
         true_position__metres_f := true_position__metres_f + (DT__SECONDS_F * true_velocity__metres_per_second_f);
         seed__count_i := next_seed__count_i(seed__count_i);
         measured__metres_f := true_position__metres_f + noise__metres_f(seed__count_i);
@@ -92,9 +92,9 @@ procedure kalman_filter__kalman_filter_status(void) {
         start context_report if (STEP__COUNT_I rem REPORT_EVERY__COUNT_I) == 0 {
             write_output("{STEP__COUNT_I:number}{true_position__metres_f:metres}{measured__metres_f:metres}{now__estimate.position__metres_f:metres}\n");
             leave context_report;
-        } end context_report
+        } end context_report;
         restart loop_steps;
-    } end loop_steps
+    } end loop_steps;
     start context_summary {
         constant MEAN_SQUARED__METRES_SQUARED_F := sum_squared_error__metres_squared_f / to_float(STEPS__COUNT_I);
         constant RMSE__METRES_F := root__metres_f(MEAN_SQUARED__METRES_SQUARED_F);
@@ -106,6 +106,6 @@ procedure kalman_filter__kalman_filter_status(void) {
             above, overlap {
                 return LOST__KALMAN_FILTER_STATUS;
             }
-        } end context_check
-    } end context_summary
+        } end context_check;
+    } end context_summary;
 }

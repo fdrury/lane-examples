@@ -58,9 +58,9 @@ function crcs_through_ring__crc_pair(message__text[])
         } else {
             // Every byte is sent and taken.
             leave loop_flow;
-        } end context_step
+        } end context_step;
         restart loop_flow;
-    } end loop_flow
+    } end loop_flow;
     return crc_pair {
         crc32__bits32 := crc32_finished__bits32(crc32__bits32),
         crc16__bits16 := crc16__bits16,
@@ -78,7 +78,7 @@ procedure checked__flag(name__text[], message__text[], crc__bits32, expected__bi
     } else {
         write_output("{name__text} \"{message__text}\": {GOT__TEXT} (expected {WANTED__TEXT}) FAILED\n");
         return false;
-    } end context_match
+    } end context_match;
 }
 
 // Both CRCs of a message through the ring, each checked; gives whether
@@ -101,5 +101,5 @@ procedure ring_buffer_crc__ring_buffer_crc_status(void) {
         return PASSED__RING_BUFFER_CRC_STATUS;
     } else {
         return FAILED__RING_BUFFER_CRC_STATUS;
-    } end context_status
+    } end context_status;
 }

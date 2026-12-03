@@ -20,12 +20,12 @@ function bubble_sorted__count_i(values__count_i[] range -1_000_000__count_i .. 1
                 list__count_i[first + AT__COUNT_I + 1__count_i] := LEFT__COUNT_I;
                 swapped__flag := true;
                 leave context_swap;
-            } end context_swap
+            } end context_swap;
             restart loop_pairs;
-        } end loop_pairs
+        } end loop_pairs;
         restart loop_passes if swapped__flag;
         leave loop_passes;
-    } end loop_passes
+    } end loop_passes;
     return list__count_i;
 }
 
@@ -48,8 +48,8 @@ function position__count_i_n(sorted__count_i[] range -1_000_000__count_i .. 1_00
         } else {
             // Found: neither smaller nor larger.
             return MIDDLE__COUNT_I;
-        } end context_compare
+        } end context_compare;
         restart loop_halve;
-    } end loop_halve
+    } end loop_halve;
     return null;
 }

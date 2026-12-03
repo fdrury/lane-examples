@@ -55,12 +55,12 @@ function roman_of__roman_numeral(number__count_i range 1__count_i .. ROMAN_LIMIT
             start loop_letters for letter__character in symbol__roman_symbol[first .. first + (symbol__roman_symbol.used() - 1__count_i)] {
                 numeral__roman_numeral := "{numeral__roman_numeral}{letter__character}";
                 restart loop_letters;
-            } end loop_letters
+            } end loop_letters;
             rest__count_i := rest__count_i - VALUE__COUNT_I;
             restart loop_repeat;
-        } end loop_repeat
+        } end loop_repeat;
         restart loop_symbols;
-    } end loop_symbols
+    } end loop_symbols;
     return numeral__roman_numeral;
 }
 
@@ -82,11 +82,11 @@ function number_of__count_i_n(numeral__roman_numeral) range 0 .. 15_000__count_i
             } else {
                 total__count_i := total__count_i + VALUE__COUNT_I;
                 leave context_sign;
-            } end context_sign
+            } end context_sign;
             previous__count_i := VALUE__COUNT_I;
             leave context_digit;
-        } end context_digit
+        } end context_digit;
         restart loop_letters;
-    } end loop_letters
+    } end loop_letters;
     return total__count_i;
 }
